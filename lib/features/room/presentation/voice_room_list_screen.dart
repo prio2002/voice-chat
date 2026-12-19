@@ -71,11 +71,16 @@ class _VoiceRoomListScreenState extends State<VoiceRoomListScreen> {
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     )
-                  : ListView.separated(
+                  : GridView.builder(
                       padding: const EdgeInsets.only(bottom: 24),
                       itemCount: rooms.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 14),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.84,
+                      ),
                       itemBuilder: (context, index) =>
                           VoiceRoomCard(room: rooms[index]),
                     ),

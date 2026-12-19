@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 
-/// 4Fun-inspired per-user Profile screen with Bengali labels, numeric ID,
-/// stats row, wealth/charm levels, Bangladesh flag, wallet, SVIP, and menus.
+/// Original MyVoice Midnight-Aurora per-user Profile screen.
+/// Features a curved Indigo-Cyan header, floating identity card with 4 tinted stat tiles,
+/// 2x2 quick-access hub (Wallet, Moments, SVIP, Store), and grouped rounded menu cards.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -17,12 +19,10 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  static const Color _pageBg = Color(0xFFF4F5F9);
+  static const Color _pageBg = Color(0xFFF3F4FA);
   static const Color _cardBg = Colors.white;
-  static const Color _inkDark = Color(0xFF1E2230);
-  static const Color _inkMuted = Color(0xFF8A8F9E);
-  static const Color _goldIcon = Color(0xFFE59536);
-  static const Color _dividerColor = Color(0xFFEEEFF4);
+  static const Color _inkDark = Color(0xFF171A2B);
+  static const Color _inkMuted = Color(0xFF7B8196);
 
   bool _showCompletionBanner = true;
   String? _editedName;
@@ -64,7 +64,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) {
         return Padding(
@@ -130,7 +130,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Navigator.of(sheetContext).pop();
                 },
                 style: FilledButton.styleFrom(
-                  backgroundColor: _goldIcon,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
@@ -158,6 +158,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'MV';
+    if (parts.length == 1) {
+      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final profile = _buildProfile();
@@ -170,73 +179,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // 1. Royal Red Banner + Floating Completion Card
+              // 1. Original MyVoice Aurora Indigo-Cyan Curved Header
               SliverToBoxAdapter(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.only(
-                        top: MediaQuery.paddingOf(context).top + 10,
-                        left: 16,
-                        right: 16,
-                        bottom: _showCompletionBanner ? 52 : 20,
-                      ),
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF7B0C18),
-                            Color(0xFFC1202F),
-                            Color(0xFF8F1222),
-                          ],
-                        ),
-                      ),
-                      child: Row(
+                child: Container(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.paddingOf(context).top + 10,
+                    left: 16,
+                    right: 16,
+                    bottom: 24,
+                  ),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF150E36),
+                        Color(0xFF421F9E),
+                        Color(0xFF0E7490),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(30),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      // Top Bar Row
+                      Row(
                         children: [
                           InkWell(
-                            onTap: () => context.go(AppRoutes.friends),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.all(6),
-                                  child: Icon(
-                                    Icons.person_add_alt_1_outlined,
+                            onTap: () => context.push(AppRoutes.friends),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  const Icon(
+                                    Icons.person_add_alt_1_rounded,
                                     color: Colors.white,
-                                    size: 24,
+                                    size: 20,
                                   ),
-                                ),
-                                Positioned(
-                                  right: -2,
-                                  top: -2,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 1.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFF9800),
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 1,
+                                  Positioned(
+                                    right: -6,
+                                    top: -6,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
                                       ),
-                                    ),
-                                    child: const Text(
-                                      '3',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.accentPink,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: const Text(
+                                        '3',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                           const Expanded(
@@ -246,140 +257,59 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
-                          IconButton(
-                            onPressed: () => _copyId(profile.numericId),
-                            icon: const Icon(
-                              Icons.share_outlined,
-                              color: Colors.white,
-                              size: 22,
+                          InkWell(
+                            onTap: () => _copyId(profile.numericId),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: const Icon(
+                                Icons.share_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                             ),
-                            tooltip: 'Share Profile',
                           ),
                         ],
                       ),
-                    ),
-                    if (_showCompletionBanner)
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: -24,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _cardBg.withValues(alpha: 0.96),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'আপনি ${profile.completionPercent}% প্রোফাইল ইনফরমেশন কমপ্লিট করেছেন',
-                                  style: const TextStyle(
-                                    color: _inkDark,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.35,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              OutlinedButton(
-                                onPressed: () => _openEditProfileSheet(profile),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: _goldIcon,
-                                  side: const BorderSide(color: _goldIcon),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 6,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'পূরণ করো',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              InkWell(
-                                onTap: () {
-                                  setState(() => _showCompletionBanner = false);
-                                },
-                                child: const Padding(
-                                  padding: EdgeInsets.all(4),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 18,
-                                    color: _inkMuted,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                      const SizedBox(height: 18),
 
-              // 2. Identity + Numeric ID + 4 Stats + Level & Flag Badges
-              SliverToBoxAdapter(
-                child: Container(
-                  color: _cardBg,
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    _showCompletionBanner ? 40 : 18,
-                    18,
-                    18,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Avatar + Name + Edit Subtitle + Chevron
+                      // User Identity Row inside Aurora Hero
                       InkWell(
                         onTap: () => _openEditProfileSheet(profile),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                         child: Row(
                           children: [
                             Container(
                               width: 72,
                               height: 72,
+                              padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
                                   colors: [
-                                    Color(0xFFF3B352),
-                                    Color(0xFFF9D796),
+                                    AppColors.secondary,
+                                    AppColors.accentPink,
                                   ],
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.person_rounded,
-                                size: 46,
-                                color: Color(0xFFFFF4DC),
+                              child: CircleAvatar(
+                                backgroundColor: const Color(0xFF23194D),
+                                child: Text(
+                                  _initials(profile.displayName),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -392,137 +322,288 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: _inkDark,
+                                      color: Colors.white,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  const Text(
-                                    'আপনার প্রোফাইল দেখুন বা সম্পাদনা করুন',
-                                    style: TextStyle(
-                                      color: _inkMuted,
-                                      fontSize: 13,
-                                    ),
+                                  Wrap(
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.18,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          'ID ${profile.numericId}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: () => _copyId(profile.numericId),
+                                        child: const Icon(
+                                          Icons.copy_rounded,
+                                          size: 14,
+                                          color: Color(0xCCFFFFFF),
+                                        ),
+                                      ),
+                                      Text(
+                                        '@${profile.username}',
+                                        style: const TextStyle(
+                                          color: Color(0xCCFFFFFF),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      _AuroraLevelPill(
+                                        label: 'Lv.${profile.wealthLevel}',
+                                        icon: Icons.bolt_rounded,
+                                        color: const Color(0xFF7C4DFF),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _AuroraLevelPill(
+                                        label: 'Lv.${profile.charmLevel}',
+                                        icon: Icons.auto_awesome_rounded,
+                                        color: const Color(0xFF00B8D9),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const _BangladeshFlag(),
+                                    ],
                                   ),
                                 ],
                               ),
                             ),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              color: _inkDark,
-                              size: 26,
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.edit_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
+              ),
 
-                      // ID Shield + Numeric ID + Copy + @username
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        runSpacing: 4,
+              // 2. 4-Column Tinted Stats Card
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _cardBg,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF171A2B).withValues(alpha: 0.05),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _StatTile(
+                            value: '${profile.followingCount}',
+                            label: 'অনুগামী',
+                          ),
+                        ),
+                        Expanded(
+                          child: _StatTile(
+                            value: '${profile.followersCount}',
+                            label: 'অনুসরণকারী',
+                          ),
+                        ),
+                        Expanded(
+                          child: _StatTile(
+                            value: '${profile.likesCount}',
+                            label: 'লাইক',
+                          ),
+                        ),
+                        Expanded(
+                          child: _StatTile(
+                            value: '${profile.visitorsCount}',
+                            label: 'ভিজিটর',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 3. Profile Completion Slim Banner
+              if (_showCompletionBanner)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary.withValues(alpha: 0.12),
+                            AppColors.secondary.withValues(alpha: 0.12),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFB5BAC6), Color(0xFF7D8494)],
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'ID',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
+                          Expanded(
+                            child: Text(
+                              'আপনি ${profile.completionPercent}% প্রোফাইল কমপ্লিট করেছেন',
+                              style: const TextStyle(
+                                color: _inkDark,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          Text(
-                            profile.numericId,
-                            style: const TextStyle(
-                              color: _inkMuted,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: () => _openEditProfileSheet(profile),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              minimumSize: Size.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                            child: const Text(
+                              'পূরণ করো',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           InkWell(
-                            onTap: () => _copyId(profile.numericId),
-                            child: const Icon(
-                              Icons.copy_rounded,
-                              size: 15,
-                              color: _inkMuted,
-                            ),
-                          ),
-                          Text(
-                            '• @${profile.username}',
-                            style: const TextStyle(
-                              color: _inkMuted,
-                              fontSize: 12,
+                            onTap: () =>
+                                setState(() => _showCompletionBanner = false),
+                            child: const Padding(
+                              padding: EdgeInsets.only(left: 6),
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: _inkMuted,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                    ),
+                  ),
+                ),
 
-                      // 4-Column Stats Row
+              // 4. Original 2x2 Quick-Hub Cards (ওয়ালেট, মুহূর্ত, SVIP, দোকান)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
                       Row(
                         children: [
                           Expanded(
-                            child: _StatColumn(
-                              value: '${profile.followingCount}',
-                              label: 'অনুগামী',
+                            child: _QuickHubCard(
+                              title: 'ওয়ালেট',
+                              subtitle:
+                                  '🪙 ${profile.beansBalance} • 💎 ${profile.diamondsBalance}',
+                              icon: Icons.account_balance_wallet_rounded,
+                              colors: const [
+                                Color(0xFF7C4DFF),
+                                Color(0xFF5B21B6),
+                              ],
+                              onTap: () => context.push(AppRoutes.wallet),
                             ),
                           ),
-                          _verticalDivider(),
+                          const SizedBox(width: 12),
                           Expanded(
-                            child: _StatColumn(
-                              value: '${profile.followersCount}',
-                              label: 'অনুসরণকারী',
-                            ),
-                          ),
-                          _verticalDivider(),
-                          Expanded(
-                            child: _StatColumn(
-                              value: '${profile.likesCount}',
-                              label: 'লাইক',
-                            ),
-                          ),
-                          _verticalDivider(),
-                          Expanded(
-                            child: _StatColumn(
-                              value: '${profile.visitorsCount}',
-                              label: 'ভিজিটর',
+                            child: _QuickHubCard(
+                              title: 'মুহূর্ত',
+                              subtitle: 'পোস্টে চলুন',
+                              icon: Icons.auto_awesome_rounded,
+                              colors: const [
+                                Color(0xFF0EA5E9),
+                                Color(0xFF0369A1),
+                              ],
+                              onTap: () => context.go(AppRoutes.moments),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-
-                      // Wealth Level + Charm Level + Bangladesh Flag
+                      const SizedBox(height: 12),
                       Row(
                         children: [
-                          _LevelPill(
-                            label: 'Lv.${profile.wealthLevel}',
-                            icon: Icons.change_history_rounded,
-                            bgColor: const Color(0xFF6B707B),
-                            badgeColor: const Color(0xFF3E424B),
+                          Expanded(
+                            child: _QuickHubCard(
+                              title: 'SVIP',
+                              subtitle: 'VIP+ 💎 ${profile.svipRechargeTarget}',
+                              icon: Icons.workspace_premium_rounded,
+                              colors: const [
+                                Color(0xFFEC4899),
+                                Color(0xFF9D174D),
+                              ],
+                              onTap: () => _showFeatureNotice('SVIP'),
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          _LevelPill(
-                            label: 'Lv.${profile.charmLevel}',
-                            icon: Icons.star_rounded,
-                            bgColor: const Color(0xFF9EA5B2),
-                            badgeColor: const Color(0xFF7D8594),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _QuickHubCard(
+                              title: 'দোকান',
+                              subtitle: 'ফ্রেম ও গিফট',
+                              icon: Icons.storefront_rounded,
+                              colors: const [
+                                Color(0xFF10B981),
+                                Color(0xFF047857),
+                              ],
+                              onTap: () => _showFeatureNotice('দোকান'),
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          const _BangladeshFlag(),
                         ],
                       ),
                     ],
@@ -530,224 +611,100 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 10)),
-
-              // 3. Moments Section
-              SliverToBoxAdapter(
-                child: _MenuSection(
-                  children: [
-                    _ProfileMenuRow(
-                      icon: Icons.explore_outlined,
-                      iconColor: _goldIcon,
-                      title: 'মুহূর্ত',
-                      trailing: const Text(
-                        'পোস্টে চলুন',
-                        style: TextStyle(color: _inkMuted, fontSize: 13),
+              // 5. Grouped Social Features Card
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: _GroupedMenuCard(
+                    children: [
+                      _AuroraMenuRow(
+                        icon: Icons.military_tech_rounded,
+                        badgeBg: const Color(0xFFEDE9FE),
+                        iconColor: const Color(0xFF7C3AED),
+                        title: 'ব্যাজ ও আভিজাত্য',
+                        onTap: () => _showFeatureNotice('ব্যাজ ও আভিজাত্য'),
                       ),
-                      onTap: () => _showFeatureNotice('মুহূর্ত'),
-                    ),
-                  ],
+                      _AuroraMenuRow(
+                        icon: Icons.favorite_rounded,
+                        badgeBg: const Color(0xFFFCE7F3),
+                        iconColor: const Color(0xFFDB2777),
+                        title: 'সিপি ও ক্লাব',
+                        onTap: () => _showFeatureNotice('সিপি ও ক্লাব'),
+                      ),
+                      _AuroraMenuRow(
+                        icon: Icons.diamond_rounded,
+                        badgeBg: const Color(0xFFE0F2FE),
+                        iconColor: const Color(0xFF0284C7),
+                        title: 'লেভেল',
+                        onTap: () => _showFeatureNotice('লেভেল'),
+                      ),
+                      _AuroraMenuRow(
+                        icon: Icons.event_available_rounded,
+                        badgeBg: const Color(0xFFDCFCE7),
+                        iconColor: const Color(0xFF16A34A),
+                        title: 'দৈনিক টাস্ক',
+                        trailingText: 'ফ্রি পুরস্কার',
+                        showDivider: false,
+                        onTap: () => _showFeatureNotice('দৈনিক টাস্ক'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 10)),
-
-              // 4. Wallet, Badges, Nobility, SVIP, CP, Club, Store, Level, Daily Tasks
-              SliverToBoxAdapter(
-                child: _MenuSection(
-                  children: [
-                    _ProfileMenuRow(
-                      icon: Icons.account_balance_wallet_outlined,
-                      iconColor: _goldIcon,
-                      title: 'ওয়ালেট',
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.monetization_on_rounded,
-                            size: 16,
-                            color: Color(0xFFF5A623),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${profile.beansBalance}',
-                            style: const TextStyle(
-                              color: _inkDark,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Icon(
-                            Icons.diamond_rounded,
-                            size: 16,
-                            color: Color(0xFF9B51E0),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${profile.diamondsBalance}',
-                            style: const TextStyle(
-                              color: _inkDark,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
+              // 6. Support, Settings & Sign Out Card
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                sliver: SliverToBoxAdapter(
+                  child: _GroupedMenuCard(
+                    children: [
+                      _AuroraMenuRow(
+                        icon: Icons.support_agent_rounded,
+                        badgeBg: const Color(0xFFF1F5F9),
+                        iconColor: const Color(0xFF475569),
+                        title: 'সাহায্য এবং প্রতিক্রিয়া',
+                        onTap: () =>
+                            _showFeatureNotice('সাহায্য এবং প্রতিক্রিয়া'),
                       ),
-                      onTap: () => context.push(AppRoutes.wallet),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.workspace_premium_outlined,
-                      iconColor: _goldIcon,
-                      title: 'ব্যাজ',
-                      onTap: () => _showFeatureNotice('ব্যাজ'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.military_tech_outlined,
-                      iconColor: _goldIcon,
-                      title: 'আভিজাত্য',
-                      onTap: () => _showFeatureNotice('আভিজাত্য'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.verified_outlined,
-                      iconColor: _goldIcon,
-                      title: 'SVIP',
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFFF4D4F),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'VIP+ পেতে 💎 ${profile.svipRechargeTarget} রিচার্জ করুন',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: _goldIcon,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
+                      _AuroraMenuRow(
+                        icon: Icons.tune_rounded,
+                        badgeBg: const Color(0xFFF1F5F9),
+                        iconColor: const Color(0xFF475569),
+                        title: 'সেটিংস',
+                        onTap: () => _openEditProfileSheet(profile),
                       ),
-                      onTap: () => _showFeatureNotice('SVIP'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.favorite_border_rounded,
-                      iconColor: _goldIcon,
-                      title: 'সিপি',
-                      onTap: () => _showFeatureNotice('সিপি'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.shield_outlined,
-                      iconColor: _goldIcon,
-                      title: 'ক্লাব',
-                      onTap: () => _showFeatureNotice('ক্লাব'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.storefront_outlined,
-                      iconColor: _goldIcon,
-                      title: 'দোকান',
-                      onTap: () => _showFeatureNotice('দোকান'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.diamond_outlined,
-                      iconColor: _goldIcon,
-                      title: 'লেভেল',
-                      onTap: () => _showFeatureNotice('লেভেল'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.calendar_today_outlined,
-                      iconColor: _goldIcon,
-                      title: 'দৈনিক টাস্ক',
-                      trailing: const Text(
-                        'বিনামূল্যে বিনিময় পুরস্কার',
-                        style: TextStyle(
-                          color: _goldIcon,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      _AuroraMenuRow(
+                        icon: Icons.logout_rounded,
+                        badgeBg: const Color(0xFFFEE2E2),
+                        iconColor: const Color(0xFFEF4444),
+                        title: 'Sign Out',
+                        titleColor: const Color(0xFFEF4444),
+                        showDivider: false,
+                        onTap: authState.isLoading
+                            ? null
+                            : () async {
+                                final signedOut = await ref
+                                    .read(authControllerProvider.notifier)
+                                    .signOut();
+                                if (signedOut && context.mounted) {
+                                  context.go(AppRoutes.login);
+                                }
+                              },
                       ),
-                      showDivider: false,
-                      onTap: () => _showFeatureNotice('দৈনিক টাস্ক'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: 10)),
-
-              // 5. Help & Feedback, Settings, Sign Out
-              SliverToBoxAdapter(
-                child: _MenuSection(
-                  children: [
-                    _ProfileMenuRow(
-                      icon: Icons.help_outline_rounded,
-                      iconColor: _inkMuted,
-                      title: 'সাহায্য এবং প্রতিক্রিয়া',
-                      onTap: () => _showFeatureNotice('সাহায্য এবং প্রতিক্রিয়া'),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.settings_outlined,
-                      iconColor: _inkMuted,
-                      title: 'সেটিংস',
-                      onTap: () => _openEditProfileSheet(profile),
-                    ),
-                    _ProfileMenuRow(
-                      icon: Icons.logout_rounded,
-                      iconColor: const Color(0xFFEF4444),
-                      title: 'Sign Out',
-                      titleColor: const Color(0xFFEF4444),
-                      showDivider: false,
-                      trailing: authState.isLoading
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : null,
-                      onTap: authState.isLoading
-                          ? null
-                          : () async {
-                              final signedOut = await ref
-                                  .read(authControllerProvider.notifier)
-                                  .signOut();
-                              if (signedOut && context.mounted) {
-                                context.go(AppRoutes.login);
-                              }
-                            },
-                    ),
-                  ],
-                ),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: 28)),
             ],
           ),
         ),
       ),
     );
   }
-
-  Widget _verticalDivider() {
-    return Container(
-      width: 1,
-      height: 28,
-      color: _dividerColor,
-    );
-  }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.value, required this.label});
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -759,20 +716,20 @@ class _StatColumn extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF1E2230),
+            color: Color(0xFF171A2B),
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: Color(0xFF8A8F9E),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+            color: Color(0xFF7B8196),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -780,46 +737,36 @@ class _StatColumn extends StatelessWidget {
   }
 }
 
-class _LevelPill extends StatelessWidget {
-  const _LevelPill({
+class _AuroraLevelPill extends StatelessWidget {
+  const _AuroraLevelPill({
     required this.label,
     required this.icon,
-    required this.bgColor,
-    required this.badgeColor,
+    required this.color,
   });
 
   final String label;
   final IconData icon;
-  final Color bgColor;
-  final Color badgeColor;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(right: 8, top: 2, bottom: 2, left: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: bgColor,
+        color: color.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              color: badgeColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 11, color: Colors.white),
-          ),
-          const SizedBox(width: 4),
+          Icon(icon, size: 11, color: Colors.white),
+          const SizedBox(width: 3),
           Text(
             label,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -834,16 +781,16 @@ class _BangladeshFlag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 24,
-      height: 16,
+      width: 22,
+      height: 15,
       decoration: BoxDecoration(
         color: const Color(0xFF006A4E),
         borderRadius: BorderRadius.circular(3),
       ),
       child: Center(
         child: Container(
-          width: 8,
-          height: 8,
+          width: 7.5,
+          height: 7.5,
           decoration: const BoxDecoration(
             color: Color(0xFFF42A41),
             shape: BoxShape.circle,
@@ -854,36 +801,137 @@ class _BangladeshFlag extends StatelessWidget {
   }
 }
 
-class _MenuSection extends StatelessWidget {
-  const _MenuSection({required this.children});
+class _QuickHubCard extends StatelessWidget {
+  const _QuickHubCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: colors,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: colors.first.withValues(alpha: 0.25),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupedMenuCard extends StatelessWidget {
+  const _GroupedMenuCard({required this.children});
 
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      child: Column(children: children),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF171A2B).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
     );
   }
 }
 
-class _ProfileMenuRow extends StatelessWidget {
-  const _ProfileMenuRow({
+class _AuroraMenuRow extends StatelessWidget {
+  const _AuroraMenuRow({
     required this.icon,
+    required this.badgeBg,
     required this.iconColor,
     required this.title,
-    this.titleColor = const Color(0xFF1E2230),
-    this.trailing,
+    this.titleColor = const Color(0xFF171A2B),
+    this.trailingText,
     this.showDivider = true,
     required this.onTap,
   });
 
   final IconData icon;
+  final Color badgeBg;
   final Color iconColor;
   final String title;
   final Color titleColor;
-  final Widget? trailing;
+  final String? trailingText;
   final bool showDivider;
   final VoidCallback? onTap;
 
@@ -894,30 +942,40 @@ class _ProfileMenuRow extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             child: Row(
               children: [
-                Icon(icon, color: iconColor, size: 22),
-                const SizedBox(width: 14),
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: titleColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(11),
                   ),
+                  child: Icon(icon, color: iconColor, size: 19),
                 ),
-                const SizedBox(width: 10),
-                if (trailing != null) ...[
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: trailing,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      color: titleColor,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ] else
-                  const Spacer(),
-                const SizedBox(width: 6),
+                ),
+                if (trailingText != null) ...[
+                  Text(
+                    trailingText!,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: Color(0xFFC2C6D2),
@@ -928,8 +986,8 @@ class _ProfileMenuRow extends StatelessWidget {
           ),
           if (showDivider)
             const Padding(
-              padding: EdgeInsets.only(left: 54),
-              child: Divider(height: 1, color: Color(0xFFEEEFF4)),
+              padding: EdgeInsets.only(left: 64),
+              child: Divider(height: 1, color: Color(0xFFF0F1F6)),
             ),
         ],
       ),

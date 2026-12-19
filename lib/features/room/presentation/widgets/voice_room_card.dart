@@ -1,12 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/animated_speaker_avatar.dart';
-import '../../../../core/widgets/glass_card.dart';
 import '../../domain/voice_room_models.dart';
 
-/// Reusable room card widget used on Home Screen and Voice Room List Screen.
+/// Original MyVoice 2-column visual voice room cover card with Aurora frame,
+/// room level badge, live equalizer listener counter, and Bangladesh flag title.
 class VoiceRoomCard extends StatelessWidget {
   const VoiceRoomCard({
     super.key,
@@ -17,143 +15,245 @@ class VoiceRoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final frameGradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        room.accentColor,
+        const Color(0xFF00D4FF),
+        room.accentColor.withValues(alpha: 0.7),
+      ],
+    );
 
-    return GlassCard(
-      gradient: AppColors.roomCardGradient,
+    return InkWell(
       onTap: () => context.push('/room/${room.id}', extra: room),
+      borderRadius: BorderRadius.circular(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  gradient: AppColors.liveBadgeGradient,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
+          // Square Cover Art with Original Aurora Neon Frame
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(2.5),
+              decoration: BoxDecoration(
+                gradient: frameGradient,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: room.accentColor.withValues(alpha: 0.24),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Icon(Icons.graphic_eq_rounded, size: 13, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'LIVE',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                    // Artwork cover (or smooth fallback gradient)
+                    if (room.coverAsset != null)
+                      Image.asset(
+                        room.coverAsset!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _fallbackCover(),
+                      )
+                    else
+                      _fallbackCover(),
+
+                    // Subtle bottom vignette for crisp badge contrast
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.55, 1.0],
+                          colors: [
+                            Colors.transparent,
+                            Color(0xC80D0B1A),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Top-left Tag Pill (HOT / Activity / Music / LIVE)
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              room.accentColor,
+                              room.accentColor.withValues(alpha: 0.8),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          room.badgeTag,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Top-right Room Level Badge
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xCC131126),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: const Color(0xFF00D4FF).withValues(
+                              alpha: 0.75,
+                            ),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 11,
+                              color: Color(0xFF00D4FF),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${room.roomLevel}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Bottom-left Host Seat Counter Pill
+                    Positioned(
+                      left: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.mic_rounded,
+                              size: 11,
+                              color: Color(0xFF22C55E),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${room.speakerCount}/8',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Bottom-right Live Equalizer + Listener Count
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.graphic_eq_rounded,
+                              size: 12,
+                              color: Color(0xFF00D4FF),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${room.listenerCount}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          // Bangladesh Flag + Room Title
+          Row(
+            children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                width: 18,
+                height: 12,
                 decoration: BoxDecoration(
-                  color: room.accentColor.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(999),
+                  color: const Color(0xFF006A4E),
+                  borderRadius: BorderRadius.circular(2.5),
                 ),
-                child: Text(
-                  room.category,
-                  style: TextStyle(
-                    color: room.accentColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                child: Center(
+                  child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF42A41),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
-              Icon(
-                Icons.headphones_rounded,
-                size: 15,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '${room.listenerCount}',
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            room.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            room.description,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              AnimatedSpeakerAvatar(
-                initials: room.hostInitials,
-                color: room.accentColor,
-                size: 36,
-                isHost: true,
-              ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 6),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      room.hostName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '${room.speakerCount}/8 seats active',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: const Text(
-                  'Join',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
+                child: Text(
+                  room.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF181A2A),
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -161,6 +261,31 @@ class VoiceRoomCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _fallbackCover() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            room.accentColor,
+            const Color(0xFF1A1042),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Text(
+          room.hostInitials,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
       ),
     );
   }

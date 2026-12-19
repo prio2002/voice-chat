@@ -215,9 +215,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF7B0C18),
-                    Color(0xFFC1202F),
-                    Color(0xFF8F1222),
+                    Color(0xFF18113A),
+                    Color(0xFF3E1E94),
+                    Color(0xFF0E7490),
                   ],
                 ),
               ),
@@ -495,35 +495,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
 
-          // Responsive Room List / Grid
+          // Responsive 2-Column Visual Room Cover Grid
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 96),
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.crossAxisExtent;
                 final crossAxisCount = width >= 1000
-                    ? 3
+                    ? 4
                     : width >= 640
-                        ? 2
-                        : 1;
-
-                if (crossAxisCount == 1) {
-                  return SliverList.separated(
-                    itemCount: rooms.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) =>
-                        VoiceRoomCard(room: rooms[index]),
-                  );
-                }
+                        ? 3
+                        : 2;
 
                 return SliverGrid.builder(
                   itemCount: rooms.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
-                    mainAxisSpacing: 12,
+                    mainAxisSpacing: 14,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 214,
+                    childAspectRatio: 0.84,
                   ),
                   itemBuilder: (context, index) =>
                       VoiceRoomCard(room: rooms[index]),

@@ -47,9 +47,9 @@ class _GamesScreenState extends State<GamesScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF7B0C18),
-                        Color(0xFFC1202F),
-                        Color(0xFF8F1222),
+                        Color(0xFF18113A),
+                        Color(0xFF3E1E94),
+                        Color(0xFF0E7490),
                       ],
                     ),
                   ),

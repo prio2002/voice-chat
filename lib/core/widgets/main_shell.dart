@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// 5-tab responsive navigation shell matching the royal crimson Bengali footer:
-/// বাড়ি (Home), খেলা (Games), মুহূর্ত (Moments), বার্তা (Messages), আমাকে (Profile).
+/// Original MyVoice 5-tab navigation shell:
+/// Floating Midnight-Aurora Glass Pill Bar on mobile, Aurora NavigationRail on wide screens.
 class MainShell extends StatelessWidget {
   const MainShell({
     super.key,
@@ -16,8 +16,8 @@ class MainShell extends StatelessWidget {
   static const _destinations = [
     (
       label: 'বাড়ি',
-      icon: Icons.emoji_events_outlined,
-      activeIcon: Icons.emoji_events_rounded,
+      icon: Icons.graphic_eq_outlined,
+      activeIcon: Icons.graphic_eq_rounded,
       badge: 0,
       hasDot: false,
     ),
@@ -30,15 +30,15 @@ class MainShell extends StatelessWidget {
     ),
     (
       label: 'মুহূর্ত',
-      icon: Icons.explore_outlined,
-      activeIcon: Icons.explore_rounded,
+      icon: Icons.auto_awesome_outlined,
+      activeIcon: Icons.auto_awesome_rounded,
       badge: 0,
       hasDot: false,
     ),
     (
       label: 'বার্তা',
-      icon: Icons.mark_email_unread_outlined,
-      activeIcon: Icons.mark_email_unread_rounded,
+      icon: Icons.chat_bubble_outline_rounded,
+      activeIcon: Icons.chat_bubble_rounded,
       badge: 2,
       hasDot: false,
     ),
@@ -67,18 +67,18 @@ class MainShell extends StatelessWidget {
         body: Row(
           children: [
             NavigationRail(
-              backgroundColor: const Color(0xFF7B0C18),
-              indicatorColor: const Color(0xFFFFC107).withValues(alpha: 0.25),
-              selectedIconTheme: const IconThemeData(color: Color(0xFFFFD54F)),
+              backgroundColor: const Color(0xFF131126),
+              indicatorColor: AppColors.primary.withValues(alpha: 0.28),
+              selectedIconTheme: const IconThemeData(color: AppColors.secondary),
               unselectedIconTheme: IconThemeData(
-                color: Colors.white.withValues(alpha: 0.8),
+                color: Colors.white.withValues(alpha: 0.65),
               ),
               selectedLabelTextStyle: const TextStyle(
-                color: Color(0xFFFFD54F),
+                color: AppColors.secondary,
                 fontWeight: FontWeight.w700,
               ),
               unselectedLabelTextStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
+                color: Colors.white.withValues(alpha: 0.65),
               ),
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onSelect,
@@ -101,29 +101,30 @@ class MainShell extends StatelessWidget {
     }
 
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFA31626),
-              Color(0xFF720916),
-            ],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 12,
-              offset: Offset(0, -3),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: Container(
             height: 66,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xF514112B),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.45),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0D0B1A).withValues(alpha: 0.35),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
             child: Row(
               children: List.generate(_destinations.length, (index) {
                 final item = _destinations[index];
@@ -131,97 +132,106 @@ class MainShell extends StatelessWidget {
                 return Expanded(
                   child: InkWell(
                     onTap: () => _onSelect(index),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: active
-                                  ? BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFFFFD54F),
-                                          Color(0xFFFF9800),
-                                        ],
-                                      ),
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFFFFC107)
-                                              .withValues(alpha: 0.45),
-                                          blurRadius: 10,
-                                        ),
-                                      ],
-                                    )
-                                  : null,
-                              child: Icon(
+                    borderRadius: BorderRadius.circular(20),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 6,
+                      ),
+                      decoration: active
+                          ? BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.primary,
+                                  AppColors.secondary,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.secondary.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            )
+                          : null,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Icon(
                                 active ? item.activeIcon : item.icon,
-                                size: active ? 22 : 23,
+                                size: active ? 22 : 21,
                                 color: active
-                                    ? const Color(0xFF5D0A14)
-                                    : const Color(0xFFFFE082),
+                                    ? Colors.white
+                                    : const Color(0xFFA9A4C7),
                               ),
-                            ),
-                            if (item.badge > 0)
-                              Positioned(
-                                right: -4,
-                                top: -2,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFF3B30),
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 1,
+                              if (item.badge > 0)
+                                Positioned(
+                                  right: -8,
+                                  top: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.accentPink,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: const Color(0xFF14112B),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${item.badge}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
                                   ),
-                                  child: Text(
-                                    '${item.badge}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
+                                )
+                              else if (item.hasDot && !active)
+                                Positioned(
+                                  right: -3,
+                                  top: -2,
+                                  child: Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.secondary,
+                                      shape: BoxShape.circle,
                                     ),
                                   ),
                                 ),
-                              )
-                            else if (item.hasDot)
-                              Positioned(
-                                right: -1,
-                                top: 0,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFFF3B30),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight:
-                                active ? FontWeight.w800 : FontWeight.w500,
-                            color: active
-                                ? const Color(0xFFFFD54F)
-                                : Colors.white.withValues(alpha: 0.92),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight:
+                                  active ? FontWeight.w800 : FontWeight.w500,
+                              color: active
+                                  ? Colors.white
+                                  : const Color(0xFFA9A4C7),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
