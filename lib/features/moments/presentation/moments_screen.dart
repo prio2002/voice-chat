@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_languages.dart';
 
 class _MomentPost {
   _MomentPost({
@@ -23,16 +26,16 @@ class _MomentPost {
   bool isLiked = false;
 }
 
-/// Moments social feed screen (মুহূর্ত) matching the Following / Featured layout.
-class MomentsScreen extends StatefulWidget {
+/// Moments social feed screen (মুহূর্ত) with live 17-language support.
+class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key});
 
   @override
-  State<MomentsScreen> createState() => _MomentsScreenState();
+  ConsumerState<MomentsScreen> createState() => _MomentsScreenState();
 }
 
-class _MomentsScreenState extends State<MomentsScreen> {
-  int _selectedTab = 1; // 0 = অনুসরণকারী, 1 = বৈশিষ্ট্য
+class _MomentsScreenState extends ConsumerState<MomentsScreen> {
+  int _selectedTab = 1; // 0 = following, 1 = featured
 
   final List<_MomentPost> _posts = [
     _MomentPost(
@@ -65,6 +68,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
   ];
 
   void _openComposeSheet() {
+    final strings = ref.read(appStringsProvider);
     final controller = TextEditingController();
     showModalBottomSheet<void>(
       context: context,
@@ -85,9 +89,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'নতুন মুহূর্ত পোস্ট করুন',
-                style: TextStyle(
+              Text(
+                strings.t('new_moment'),
+                style: const TextStyle(
                   color: Color(0xFF1E2230),
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -99,7 +103,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                 maxLines: 3,
                 style: const TextStyle(color: Color(0xFF1E2230)),
                 decoration: InputDecoration(
-                  hintText: 'আপনার মনের কথা লিখুন...',
+                  hintText: '...',
                   filled: true,
                   fillColor: const Color(0xFFF4F5F9),
                   border: OutlineInputBorder(
@@ -136,7 +140,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(46),
                 ),
-                child: const Text('পোস্ট করুন'),
+                child: Text(strings.t('post_btn')),
               ),
             ],
           ),
@@ -147,6 +151,8 @@ class _MomentsScreenState extends State<MomentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
       floatingActionButton: FloatingActionButton(
@@ -160,7 +166,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // Royal Red Header with অনুসরণকারী / বৈশিষ্ট্য
+              // Aurora Header with Following / Featured
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.only(
@@ -186,7 +192,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                       InkWell(
                         onTap: () => setState(() => _selectedTab = 0),
                         child: Text(
-                          'অনুসরণকারী',
+                          strings.t('following'),
                           style: TextStyle(
                             color: _selectedTab == 0
                                 ? Colors.white
@@ -202,7 +208,7 @@ class _MomentsScreenState extends State<MomentsScreen> {
                       InkWell(
                         onTap: () => setState(() => _selectedTab = 1),
                         child: Text(
-                          'বৈশিষ্ট্য',
+                          strings.t('featured'),
                           style: TextStyle(
                             color: _selectedTab == 1
                                 ? Colors.white
@@ -308,7 +314,9 @@ class _MomentsScreenState extends State<MomentsScreen> {
                                 ),
                               ),
                               child: Text(
-                                post.isFollowing ? 'অনুসরণ করছেন' : 'অনুসরণ করা',
+                                post.isFollowing
+                                    ? strings.t('following_btn')
+                                    : strings.t('follow'),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,

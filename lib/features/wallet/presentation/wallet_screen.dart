@@ -333,6 +333,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -343,9 +345,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
           onPressed: () => context.pop(),
           icon: const Icon(Icons.chevron_left_rounded, color: _inkDark, size: 30),
         ),
-        title: const Text(
-          'ওয়ালেট',
-          style: TextStyle(
+        title: Text(
+          strings.t('wallet'),
+          style: const TextStyle(
             color: _inkDark,
             fontSize: 19,
             fontWeight: FontWeight.w800,
@@ -355,9 +357,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
         actions: [
           TextButton(
             onPressed: _showHistorySheet,
-            child: const Text(
-              'রেকর্ড করুন',
-              style: TextStyle(
+            child: Text(
+              strings.t('record'),
+              style: const TextStyle(
                 color: _inkDark,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
@@ -379,10 +381,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),
-          tabs: const [
-            Tab(text: 'ডায়মন্ড'),
-            Tab(text: 'বিনস'),
-            Tab(text: 'মুদ্রা'),
+          tabs: [
+            Tab(text: strings.t('diamonds')),
+            Tab(text: strings.t('beans')),
+            Tab(text: strings.t('coins')),
           ],
         ),
       ),
@@ -392,9 +394,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
           child: TabBarView(
             controller: _tabController,
             children: [
-              _buildDiamondsTab(),
-              _buildBeansTab(),
-              _buildCoinsTab(),
+              _buildDiamondsTab(strings),
+              _buildBeansTab(strings),
+              _buildCoinsTab(strings),
             ],
           ),
         ),
@@ -403,9 +405,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Tab 1: ডায়মন্ড (Diamonds)
+  // Tab 1: Diamonds
   // ---------------------------------------------------------------------------
-  Widget _buildDiamondsTab() {
+  Widget _buildDiamondsTab(AppStrings strings) {
     final currency = ref.watch(appCurrencyProvider);
     final selected = _packages[_selectedPackageIndex];
     final selectedPriceLabel = selected.formattedPrice(currency);
@@ -418,7 +420,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
             children: [
               _WalletBalanceBanner(
                 balance: _formatNumber(_diamondsBalance),
-                subtitle: 'অ্যাকাউন্টের ব্যালেন্স',
+                subtitle: strings.t('balance'),
+                historyLabel: strings.t('history'),
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -430,7 +433,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
               ),
               const SizedBox(height: 16),
 
-              // প্রথম চার্জ Promo Header + 3-column Packages Grid
+              // First Charge Promo Header + 3-column Packages Grid
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -445,28 +448,28 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
-                              children: const [
-                                Icon(
+                              children: [
+                                const Icon(
                                   Icons.card_giftcard_rounded,
                                   color: Color(0xFFE53935),
                                   size: 26,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'প্রথম চার্জ',
-                                  style: TextStyle(
+                                  strings.t('first_charge'),
+                                  style: const TextStyle(
                                     color: Color(0xFFE07A16),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                SizedBox(width: 8),
-                                _PromoMiniBadge(
+                                const SizedBox(width: 8),
+                                const _PromoMiniBadge(
                                   label: 'x400',
                                   icon: Icons.diamond_rounded,
                                 ),
-                                SizedBox(width: 6),
-                                _PromoMiniBadge(
+                                const SizedBox(width: 6),
+                                const _PromoMiniBadge(
                                   label: 'x3D',
                                   icon: Icons.verified_rounded,
                                 ),
@@ -610,9 +613,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
             children: [
               Row(
                 children: [
-                  const Text(
-                    'মোট: ',
-                    style: TextStyle(
+                  Text(
+                    '${strings.t('total')} ',
+                    style: const TextStyle(
                       color: _inkDark,
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
@@ -633,9 +636,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                     ),
                   ),
                   const Spacer(),
-                  const Text(
-                    'বিস্তারিত',
-                    style: TextStyle(color: _inkMuted, fontSize: 13),
+                  Text(
+                    strings.t('details'),
+                    style: const TextStyle(color: _inkMuted, fontSize: 13),
                   ),
                   const SizedBox(width: 4),
                   const Icon(
@@ -664,7 +667,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                     ),
                   ),
                   child: Text(
-                    '$selectedPriceLabel রিচার্জ করুন',
+                    '$selectedPriceLabel ${strings.t('recharge_action')}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -680,9 +683,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Tab 2: বিনস (Beans)
+  // Tab 2: Beans
   // ---------------------------------------------------------------------------
-  Widget _buildBeansTab() {
+  Widget _buildBeansTab(AppStrings strings) {
     final convertibleDiamonds = _beansBalance ~/ 4;
 
     return ListView(
@@ -690,7 +693,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
       children: [
         _WalletBalanceBanner(
           balance: _formatNumber(_beansBalance),
-          subtitle: 'অ্যাকাউন্ট ব্যালেন্স',
+          subtitle: strings.t('balance'),
+          historyLabel: strings.t('history'),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -735,10 +739,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                         ),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'বিনকে হীরাতে বদলান',
-                          style: TextStyle(
+                          strings.t('convert_beans'),
+                          style: const TextStyle(
                             color: _inkDark,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -766,19 +770,22 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Row(
                         children: [
                           Flexible(
                             child: Text(
-                              '*4 Beans = 1 ডায়মন্ড',
+                              '*4 ${strings.t('beans')} = 1 ${strings.t('diamonds')}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: _inkMuted, fontSize: 13),
+                              style: const TextStyle(
+                                color: _inkMuted,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Icon(
+                          const SizedBox(width: 4),
+                          const Icon(
                             Icons.help_outline_rounded,
                             size: 16,
                             color: _inkMuted,
@@ -788,7 +795,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '= $convertibleDiamonds ডায়মন্ড',
+                      '= $convertibleDiamonds ${strings.t('diamonds')}',
                       style: const TextStyle(
                         color: _inkDark,
                         fontSize: 13,
@@ -816,7 +823,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
             ),
             icon: const Icon(Icons.account_balance_rounded),
             label: Text(
-              'উইথড্র করুন (${ref.watch(appCurrencyProvider).currencyCode})',
+              '${strings.t('withdraw_action')} (${ref.watch(appCurrencyProvider).currencyCode})',
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
             ),
           ),
@@ -826,15 +833,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Tab 3: মুদ্রা (Coins)
+  // Tab 3: Coins
   // ---------------------------------------------------------------------------
-  Widget _buildCoinsTab() {
+  Widget _buildCoinsTab(AppStrings strings) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _WalletBalanceBanner(
           balance: _formatNumber(_coinsBalance),
-          subtitle: 'অ্যাকাউন্ট ব্যালেন্স',
+          subtitle: strings.t('balance'),
+          historyLabel: strings.t('history'),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -869,7 +877,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'ডায়মন্ডের ব্যালেন্স: $_diamondsBalance',
+                            '${strings.t('diamonds')}: $_diamondsBalance',
                             style: const TextStyle(
                               color: _inkDark,
                               fontWeight: FontWeight.w700,
@@ -880,9 +888,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                       ],
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      '💎 ১ টি ডায়মন্ড = 🪙 ১০ মুদ্রা',
-                      style: TextStyle(color: _inkMuted, fontSize: 12),
+                    Text(
+                      '💎 1 ${strings.t('diamonds')} = 🪙 10 ${strings.t('coins')}',
+                      style: const TextStyle(color: _inkMuted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -890,7 +898,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
               const SizedBox(width: 8),
               OutlinedButton(
                 onPressed: () {
-                  _showNotice('কাস্টম বিনিময়: ১ ডায়মন্ড = ১০ মুদ্রা');
+                  _showNotice('1 ${strings.t('diamonds')} = 10 ${strings.t('coins')}');
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFFE07A16),
@@ -903,9 +911,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-                child: const Text(
-                  'বিনিময় কাস্টমাইজ করুন',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                child: Text(
+                  strings.t('custom_exchange'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -970,15 +981,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
         }),
 
         const SizedBox(height: 20),
-        const Text(
-          'যদি আপনার রিচার্জ সম্পূর্ণ না হয় তবে সাহায্যের জন্য এখানে ক্লিক করুন',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: _inkMuted, fontSize: 12),
-        ),
-        const SizedBox(height: 10),
         Center(
           child: OutlinedButton(
-            onPressed: () => _showNotice('হেল্প সেন্টার: support@myvoice.app'),
+            onPressed: () => _showNotice('support@myvoice.app'),
             style: OutlinedButton.styleFrom(
               foregroundColor: _accentGold,
               side: const BorderSide(color: _accentGold),
@@ -986,9 +991,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            child: const Text(
-              'হেল্প সেন্টার',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            child: Text(
+              strings.t('help_center'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -1002,6 +1007,7 @@ class _WalletBalanceBanner extends StatelessWidget {
   const _WalletBalanceBanner({
     required this.balance,
     required this.subtitle,
+    required this.historyLabel,
     required this.gradient,
     required this.icon,
     required this.iconColor,
@@ -1010,6 +1016,7 @@ class _WalletBalanceBanner extends StatelessWidget {
 
   final String balance;
   final String subtitle;
+  final String historyLabel;
   final Gradient gradient;
   final IconData icon;
   final Color iconColor;
@@ -1041,18 +1048,18 @@ class _WalletBalanceBanner extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.24),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'ইতিহাস',
-                      style: TextStyle(
+                      historyLabel,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Icon(
+                    const Icon(
                       Icons.chevron_right_rounded,
                       color: Colors.white,
                       size: 16,

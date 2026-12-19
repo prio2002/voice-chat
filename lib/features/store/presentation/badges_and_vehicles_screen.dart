@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
 
@@ -34,6 +35,7 @@ class _BadgesAndVehiclesScreenState
   @override
   Widget build(BuildContext context) {
     final custom = ref.watch(profileCustomizationProvider);
+    final strings = ref.watch(appStringsProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4FA),
@@ -44,20 +46,23 @@ class _BadgesAndVehiclesScreenState
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text(
-          'ব্যাজ ও যানবাহন স্টোর',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          strings.t('store_title'),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.secondary,
           unselectedLabelColor: Colors.white70,
           indicatorColor: AppColors.secondary,
-          tabs: const [
-            Tab(icon: Icon(Icons.military_tech_rounded), text: 'ইয়ার ব্যাজ'),
+          tabs: [
             Tab(
-              icon: Icon(Icons.directions_car_filled_rounded),
-              text: 'যানবাহন / রাইড',
+              icon: const Icon(Icons.military_tech_rounded),
+              text: strings.t('year_badges'),
+            ),
+            Tab(
+              icon: const Icon(Icons.directions_car_filled_rounded),
+              text: strings.t('vehicles_rides'),
             ),
           ],
         ),
@@ -149,7 +154,7 @@ class _BadgesAndVehiclesScreenState
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        '${badge.title} প্রোফাইলে যুক্ত হয়েছে!',
+                                        '${badge.title} — ${strings.t('equipped')}',
                                       ),
                                     ),
                                   );
@@ -161,7 +166,11 @@ class _BadgesAndVehiclesScreenState
                               borderRadius: BorderRadius.circular(999),
                             ),
                           ),
-                          child: Text(equipped ? 'যুক্ত আছে' : 'ব্যবহার করুন'),
+                          child: Text(
+                            equipped
+                                ? strings.t('equipped')
+                                : strings.t('equip_btn'),
+                          ),
                         ),
                       ],
                     ),
@@ -246,7 +255,7 @@ class _BadgesAndVehiclesScreenState
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          '${vehicle.name} রাইড চালু হয়েছে!',
+                                          '${vehicle.name} — ${strings.t('equipped')}',
                                         ),
                                       ),
                                     );
@@ -260,7 +269,9 @@ class _BadgesAndVehiclesScreenState
                               ),
                             ),
                             child: Text(
-                              equipped ? 'চালু আছে' : 'চালু করুন',
+                              equipped
+                                  ? strings.t('equipped')
+                                  : strings.t('equip_btn'),
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),

@@ -1,22 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../home/presentation/home_screen.dart';
 
-/// Notifications & Messages screen (বার্তা / প্রজ্ঞাপন) matching the inbox screenshot.
-class MessagesScreen extends StatefulWidget {
+/// Notifications & Messages screen (বার্তা / প্রজ্ঞাপন) with live 17-language support.
+class MessagesScreen extends ConsumerStatefulWidget {
   const MessagesScreen({super.key});
 
   @override
-  State<MessagesScreen> createState() => _MessagesScreenState();
+  ConsumerState<MessagesScreen> createState() => _MessagesScreenState();
 }
 
-class _MessagesScreenState extends State<MessagesScreen> {
+class _MessagesScreenState extends ConsumerState<MessagesScreen> {
   bool _showNotificationBanner = true;
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
       body: Center(
@@ -24,7 +28,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // Royal Red Header: প্রজ্ঞাপন
+              // Aurora Header
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.only(
@@ -44,10 +48,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       ],
                     ),
                   ),
-                  child: const Text(
-                    'প্রজ্ঞাপন',
+                  child: Text(
+                    strings.t('notifications'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
@@ -71,10 +75,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Text(
-                                  'নোটিফিকেশন চালু করুন, বন্ধুদের মেসেজ আর কখনো মিস করবেন না',
-                                  style: TextStyle(
+                                  strings.t('enable_notif'),
+                                  style: const TextStyle(
                                     color: Color(0xFF1E2230),
                                     fontSize: 13,
                                     height: 1.35,
@@ -100,9 +104,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                 ),
-                                child: const Text(
-                                  'সেটিংসে যান',
-                                  style: TextStyle(
+                                child: Text(
+                                  strings.t('go_settings'),
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -126,7 +130,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         const SizedBox(height: 12),
                       ],
 
-                      // 3 Quick Action Tiles: কমেন্ট, লাইক, অনুগামী
+                      // 3 Quick Action Tiles: Comments, Likes, Followers
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         decoration: BoxDecoration(
@@ -139,19 +143,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             _QuickCategoryTile(
                               icon: Icons.chat_bubble_rounded,
                               color: const Color(0xFF6482E6),
-                              label: 'কমেন্ট',
+                              label: strings.t('comments'),
                               onTap: () => context.go(AppRoutes.moments),
                             ),
                             _QuickCategoryTile(
                               icon: Icons.thumb_up_rounded,
                               color: const Color(0xFFFF4D67),
-                              label: 'লাইক',
+                              label: strings.t('likes'),
                               onTap: () => context.go(AppRoutes.moments),
                             ),
                             _QuickCategoryTile(
                               icon: Icons.people_alt_rounded,
                               color: const Color(0xFF22C55E),
-                              label: 'অনুগামী',
+                              label: strings.t('followers'),
                               onTap: () => context.push(AppRoutes.friends),
                             ),
                           ],
@@ -159,7 +163,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Inbox List: সিস্টেম, এক্টিভিটি, MyVoice Team
+                      // Inbox List: System, Activity, MyVoice Team
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -170,16 +174,16 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             _InboxRow(
                               icon: Icons.notifications_rounded,
                               color: const Color(0xFFFF9800),
-                              title: 'সিস্টেম',
-                              subtitle: 'MyVoice-এ স্বাগতম!',
+                              title: strings.t('system'),
+                              subtitle: 'Welcome to MyVoice!',
                               onTap: () {},
                             ),
                             const Divider(height: 1, indent: 72),
                             _InboxRow(
                               icon: Icons.flag_rounded,
                               color: const Color(0xFFFF6B6B),
-                              title: 'এক্টিভিটি',
-                              subtitle: '৫-জন লাইভ ভয়েস টেস্ট রুমে জয়েন করুন!',
+                              title: strings.t('activity'),
+                              subtitle: strings.t('test_room_title'),
                               dateLabel: '19/12 2026',
                               unreadCount: 2,
                               onTap: () => context.push(
@@ -192,7 +196,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               icon: Icons.headset_mic_rounded,
                               color: const Color(0xFF22C55E),
                               title: 'MyVoice Team',
-                              subtitle: 'যেকোনো সাহায্যের জন্য মেসেজ করুন',
+                              subtitle: strings.t('help_feedback'),
                               onTap: () => context.push(AppRoutes.friends),
                             ),
                           ],

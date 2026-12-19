@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
@@ -25,7 +26,7 @@ const VoiceRoomItem fiveUserTestRoom = VoiceRoomItem(
       '৫ জন ইউজার একসাথে এই রুমে জয়েন করে সিট নিয়ে সরাসরি কথা বলুন।',
 );
 
-/// Home Screen (বাড়ি) matching the royal red top tabs, Ranking/Club/CP cards,
+/// Home Screen (বাড়ি) with Aurora Indigo-Cyan top tabs, Ranking/Club/CP cards,
 /// and Popular Voice Rooms feed.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -35,14 +36,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  static const _topTabs = ['আমার', 'জনপ্রিয়', 'অনুসন্ধান'];
-  static const _filterChips = ['সুপারিশ করুন', 'নতুন', 'Chill', 'Music', 'Gaming'];
+  static const _topTabKeys = ['mine', 'popular', 'discover'];
+  static const _filterIds = ['recommended', 'new_tag', 'Chill', 'Music', 'Gaming'];
 
-  int _selectedTopTab = 1; // জনপ্রিয়
-  String _selectedFilter = 'সুপারিশ করুন';
+  int _selectedTopTab = 1; // popular
+  String _selectedFilter = 'recommended';
 
   List<VoiceRoomItem> get _filteredRooms {
-    if (_selectedFilter == 'সুপারিশ করুন' || _selectedFilter == 'নতুন') {
+    if (_selectedFilter == 'recommended' || _selectedFilter == 'new_tag') {
       return sampleVoiceRooms;
     }
     return sampleVoiceRooms
@@ -195,13 +196,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final rooms = _filteredRooms;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
       body: CustomScrollView(
         slivers: [
-          // Royal Crimson Top Header with আমার / জনপ্রিয় / অনুসন্ধান
+          // Aurora Indigo-Cyan Top Header
           SliverToBoxAdapter(
             child: Container(
               padding: EdgeInsets.only(
@@ -229,7 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Icons.add_home_work_rounded,
                       color: Colors.white,
                     ),
-                    tooltip: 'রুম তৈরি করুন',
+                    tooltip: strings.t('create_game_room'),
                   ),
                   Expanded(
                     child: Center(
@@ -237,46 +239,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: List.generate(_topTabs.length, (i) {
-                        final active = _selectedTopTab == i;
-                        return InkWell(
-                          onTap: () => setState(() => _selectedTopTab = i),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _topTabs[i],
-                                  style: TextStyle(
-                                    color: active
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.78),
-                                    fontSize: active ? 18 : 15,
-                                    fontWeight: active
-                                        ? FontWeight.w800
-                                        : FontWeight.w500,
-                                  ),
+                          children: List.generate(_topTabKeys.length, (i) {
+                            final active = _selectedTopTab == i;
+                            return InkWell(
+                              onTap: () => setState(() => _selectedTopTab = i),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
                                 ),
-                                if (active)
-                                  Container(
-                                    margin: const EdgeInsets.only(top: 3),
-                                    width: 18,
-                                    height: 3,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(99),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      strings.t(_topTabKeys[i]),
+                                      style: TextStyle(
+                                        color: active
+                                            ? Colors.white
+                                            : Colors.white
+                                                .withValues(alpha: 0.78),
+                                        fontSize: active ? 18 : 15,
+                                        fontWeight: active
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
+                                    if (active)
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 3),
+                                        width: 18,
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(99),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
                         ),
                       ),
                     ),
@@ -284,14 +288,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   IconButton(
                     onPressed: () => context.push(AppRoutes.rooms),
                     icon: const Icon(Icons.search_rounded, color: Colors.white),
-                    tooltip: 'অনুসন্ধান',
+                    tooltip: strings.t('discover'),
                   ),
                 ],
               ),
             ),
           ),
 
-          // 3 Feature Promo Cards: র‍্যাঙ্কিং, ক্লাব, সিপি
+          // 3 Feature Promo Cards: Ranking, Club, CP
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
             sliver: SliverToBoxAdapter(
@@ -299,7 +303,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   Expanded(
                     child: _PromoTile(
-                      title: 'র‍্যাঙ্কিং',
+                      title: strings.t('ranking'),
                       subtitle: 'TOP 3',
                       icon: Icons.emoji_events_rounded,
                       colors: const [Color(0xFFFFC107), Color(0xFFFF9800)],
@@ -312,7 +316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _PromoTile(
-                      title: 'ক্লাব',
+                      title: strings.t('club'),
                       subtitle: 'FAMILY',
                       icon: Icons.groups_rounded,
                       colors: const [Color(0xFF29B6F6), Color(0xFF0288D1)],
@@ -322,7 +326,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _PromoTile(
-                      title: 'সিপি',
+                      title: strings.t('cp'),
                       subtitle: 'COUPLE',
                       icon: Icons.favorite_rounded,
                       colors: const [Color(0xFFFF6B9D), Color(0xFFE91E63)],
@@ -334,20 +338,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
 
-          // Filter Pills: সুপারিশ করুন / নতুন / Categories
+          // Filter Pills
           SliverToBoxAdapter(
             child: SizedBox(
               height: 40,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 scrollDirection: Axis.horizontal,
-                itemCount: _filterChips.length,
+                itemCount: _filterIds.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final label = _filterChips[index];
-                  final selected = _selectedFilter == label;
+                  final filterId = _filterIds[index];
+                  final label = (filterId == 'recommended' || filterId == 'new_tag')
+                      ? strings.t(filterId)
+                      : filterId;
+                  final selected = _selectedFilter == filterId;
                   return InkWell(
-                    onTap: () => setState(() => _selectedFilter = label),
+                    onTap: () => setState(() => _selectedFilter = filterId),
                     borderRadius: BorderRadius.circular(999),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -417,22 +424,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '৫-জন লাইভ ভয়েস টেস্ট রুম',
-                              style: TextStyle(
+                              strings.t('test_room_title'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            SizedBox(height: 3),
+                            const SizedBox(height: 3),
                             Text(
-                              '৫ জন ইউজার একসাথে জয়েন করে Agora লাইভ অডিও টেস্ট করুন',
-                              style: TextStyle(
+                              strings.t('test_room_sub'),
+                              style: const TextStyle(
                                 color: Color(0xEEFFFFFF),
                                 fontSize: 12,
                               ),
@@ -450,9 +457,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           color: const Color(0xFFFFE042),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Text(
-                          'Join',
-                          style: TextStyle(
+                        child: Text(
+                          strings.t('join'),
+                          style: const TextStyle(
                             color: Color(0xFF2B1B5E),
                             fontWeight: FontWeight.w800,
                             fontSize: 12,
@@ -473,12 +480,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Popular Voice Rooms',
+                      strings.t('popular_rooms'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Color(0xFF1E2230),
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -488,7 +495,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   TextButton.icon(
                     onPressed: _openCreateRoomSheet,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Go Live'),
+                    label: Text(strings.t('go_live')),
                   ),
                 ],
               ),

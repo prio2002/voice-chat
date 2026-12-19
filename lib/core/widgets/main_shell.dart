@@ -1,11 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_languages.dart';
 import '../theme/app_colors.dart';
 
 /// Original MyVoice 5-tab navigation shell:
 /// Floating Midnight-Aurora Glass Pill Bar on mobile, Aurora NavigationRail on wide screens.
-class MainShell extends StatelessWidget {
+class MainShell extends ConsumerWidget {
   const MainShell({
     super.key,
     required this.navigationShell,
@@ -15,35 +17,35 @@ class MainShell extends StatelessWidget {
 
   static const _destinations = [
     (
-      label: 'বাড়ি',
+      key: 'home',
       icon: Icons.graphic_eq_outlined,
       activeIcon: Icons.graphic_eq_rounded,
       badge: 0,
       hasDot: false,
     ),
     (
-      label: 'খেলা',
+      key: 'games',
       icon: Icons.sports_esports_outlined,
       activeIcon: Icons.sports_esports_rounded,
       badge: 0,
       hasDot: false,
     ),
     (
-      label: 'মুহূর্ত',
+      key: 'moments',
       icon: Icons.auto_awesome_outlined,
       activeIcon: Icons.auto_awesome_rounded,
       badge: 0,
       hasDot: false,
     ),
     (
-      label: 'বার্তা',
+      key: 'messages',
       icon: Icons.chat_bubble_outline_rounded,
       activeIcon: Icons.chat_bubble_rounded,
       badge: 2,
       hasDot: false,
     ),
     (
-      label: 'আমাকে',
+      key: 'me',
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
       badge: 0,
@@ -59,7 +61,8 @@ class MainShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final isWide = MediaQuery.sizeOf(context).width >= 760;
 
     if (isWide) {
@@ -88,7 +91,7 @@ class MainShell extends StatelessWidget {
                     (d) => NavigationRailDestination(
                       icon: Icon(d.icon),
                       selectedIcon: Icon(d.activeIcon),
-                      label: Text(d.label),
+                      label: Text(strings.t(d.key)),
                     ),
                   )
                   .toList(),
@@ -218,7 +221,7 @@ class MainShell extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            item.label,
+                            strings.t(item.key),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

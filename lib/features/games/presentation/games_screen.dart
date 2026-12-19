@@ -1,23 +1,25 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../home/presentation/home_screen.dart';
 
-/// Games / Ludo Screen (খেলা) matching the festive Ludo lobby screenshot.
-class GamesScreen extends StatefulWidget {
+/// Games / Ludo Screen (খেলা) with live 17-language support.
+class GamesScreen extends ConsumerStatefulWidget {
   const GamesScreen({super.key});
 
   @override
-  State<GamesScreen> createState() => _GamesScreenState();
+  ConsumerState<GamesScreen> createState() => _GamesScreenState();
 }
 
-class _GamesScreenState extends State<GamesScreen> {
-  int _selectedSubTab = 0; // 0 = লুডু, 1 = খেলা
+class _GamesScreenState extends ConsumerState<GamesScreen> {
+  int _selectedSubTab = 0; // 0 = ludo, 1 = games
 
   void _openGameVoiceRoom(String modeLabel) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$modeLabel ভয়েস গেম রুমে জয়েন করছেন...'),
+        content: Text('$modeLabel — joining live voice game room...'),
         duration: const Duration(seconds: 1),
       ),
     );
@@ -26,6 +28,8 @@ class _GamesScreenState extends State<GamesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+
     return Scaffold(
       backgroundColor: const Color(0xFFEEF2FF),
       body: Center(
@@ -33,7 +37,7 @@ class _GamesScreenState extends State<GamesScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // Royal Crimson Top Header
+              // Aurora Top Header
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.only(
@@ -57,13 +61,13 @@ class _GamesScreenState extends State<GamesScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _HeaderSubTab(
-                        label: 'লুডু',
+                        label: strings.t('ludo'),
                         selected: _selectedSubTab == 0,
                         onTap: () => setState(() => _selectedSubTab = 0),
                       ),
                       const SizedBox(width: 28),
                       _HeaderSubTab(
-                        label: 'খেলা',
+                        label: strings.t('games'),
                         selected: _selectedSubTab == 1,
                         onTap: () => setState(() => _selectedSubTab = 1),
                       ),
@@ -77,7 +81,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      // Coin Pill + স্টোর / কাজ
+                      // Coin Pill + Store / Tasks
                       Row(
                         children: [
                           Container(
@@ -121,14 +125,14 @@ class _GamesScreenState extends State<GamesScreen> {
                             ),
                           ),
                           const Spacer(),
-                          const _MiniActionIcon(
+                          _MiniActionIcon(
                             icon: Icons.storefront_rounded,
-                            label: 'স্টোর',
+                            label: strings.t('store'),
                           ),
                           const SizedBox(width: 14),
-                          const _MiniActionIcon(
+                          _MiniActionIcon(
                             icon: Icons.checklist_rounded,
-                            label: 'কাজ',
+                            label: strings.t('tasks'),
                           ),
                         ],
                       ),
@@ -145,10 +149,10 @@ class _GamesScreenState extends State<GamesScreen> {
                           color: const Color(0xFFFFC107),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Text(
-                          'আপনি অনেক আকর্ষণীয় ফ্রি পুরস্কার ও পাবেন!',
+                        child: Text(
+                          strings.t('free_rewards_banner'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xFF2C1B00),
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -201,9 +205,9 @@ class _GamesScreenState extends State<GamesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            'প্রবেশ ফি',
-                            style: TextStyle(
+                          Text(
+                            strings.t('entry_fee'),
+                            style: const TextStyle(
                               color: Color(0xFF1E2230),
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
@@ -241,15 +245,17 @@ class _GamesScreenState extends State<GamesScreen> {
                       ),
                       const SizedBox(height: 18),
 
-                      // 2 Blue Mode Cards: বহুজন & 1 vs 1
+                      // 2 Blue Mode Cards: Multiplayer & 1 vs 1
                       Row(
                         children: [
                           Expanded(
                             child: _GameModeCard(
-                              title: 'বহুজন',
+                              title: strings.t('multiplayer'),
                               subtitle: '4 Players + Voice',
                               icon: Icons.groups_rounded,
-                              onTap: () => _openGameVoiceRoom('বহুজন লুডু'),
+                              onTap: () => _openGameVoiceRoom(
+                                '${strings.t('multiplayer')} ${strings.t('ludo')}',
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -258,7 +264,9 @@ class _GamesScreenState extends State<GamesScreen> {
                               title: '1 vs 1',
                               subtitle: 'Quick Match',
                               icon: Icons.flash_on_rounded,
-                              onTap: () => _openGameVoiceRoom('1 vs 1 লুডু'),
+                              onTap: () => _openGameVoiceRoom(
+                                '1 vs 1 ${strings.t('ludo')}',
+                              ),
                             ),
                           ),
                         ],
@@ -269,7 +277,8 @@ class _GamesScreenState extends State<GamesScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: FilledButton.icon(
-                          onPressed: () => _openGameVoiceRoom('নতুন গেম'),
+                          onPressed: () =>
+                              _openGameVoiceRoom(strings.t('create_game_room')),
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFFFF9800),
                             foregroundColor: Colors.white,
@@ -282,9 +291,9 @@ class _GamesScreenState extends State<GamesScreen> {
                             ),
                           ),
                           icon: const Icon(Icons.sports_esports_rounded),
-                          label: const Text(
-                            'রুম তৈরি করুন',
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                          label: Text(
+                            strings.t('create_game_room'),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),

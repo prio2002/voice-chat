@@ -204,6 +204,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _openEditProfileSheet(UserProfileModel profile) {
+    final strings = ref.read(appStringsProvider);
     final nameController = TextEditingController(text: profile.displayName);
     final bioController = TextEditingController(text: profile.bio);
 
@@ -226,9 +227,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'প্রোফাইল সম্পাদনা করুন',
-                style: TextStyle(
+              Text(
+                strings.t('edit_profile'),
+                style: const TextStyle(
                   color: _inkDark,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -239,7 +240,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: nameController,
                 style: const TextStyle(color: _inkDark),
                 decoration: InputDecoration(
-                  labelText: 'নাম (Display Name)',
+                  labelText: 'Display Name',
                   labelStyle: const TextStyle(color: _inkMuted),
                   filled: true,
                   fillColor: _pageBg,
@@ -255,8 +256,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 maxLines: 2,
                 style: const TextStyle(color: _inkDark),
                 decoration: InputDecoration(
-                  labelText: 'বায়ো (Bio)',
-                  hintText: 'আপনার সম্পর্কে কিছু লিখুন...',
+                  labelText: 'Bio',
+                  hintText: '...',
                   labelStyle: const TextStyle(color: _inkMuted),
                   filled: true,
                   fillColor: _pageBg,
@@ -285,9 +286,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'সেভ করুন',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                child: Text(
+                  strings.t('save_btn'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -300,7 +301,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _showFeatureNotice(String title) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$title — শীঘ্রই আসছে'),
+        content: Text('$title — Coming soon'),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -319,6 +320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profile = _buildProfile();
     final authState = ref.watch(authControllerProvider);
+    final strings = ref.watch(appStringsProvider);
 
     return Scaffold(
       backgroundColor: _pageBg,
@@ -398,11 +400,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'আমি',
+                              strings.t('profile_title'),
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
@@ -645,25 +647,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Expanded(
                           child: _StatTile(
                             value: '${profile.followingCount}',
-                            label: 'অনুগামী',
+                            label: strings.t('following_stat'),
                           ),
                         ),
                         Expanded(
                           child: _StatTile(
                             value: '${profile.followersCount}',
-                            label: 'অনুসরণকারী',
+                            label: strings.t('followers_stat'),
                           ),
                         ),
                         Expanded(
                           child: _StatTile(
                             value: '${profile.likesCount}',
-                            label: 'লাইক',
+                            label: strings.t('likes_stat'),
                           ),
                         ),
                         Expanded(
                           child: _StatTile(
                             value: '${profile.visitorsCount}',
-                            label: 'ভিজিটর',
+                            label: strings.t('visitors_stat'),
                           ),
                         ),
                       ],
@@ -698,7 +700,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'আপনি ${profile.completionPercent}% প্রোফাইল কমপ্লিট করেছেন',
+                              '${profile.completionPercent}% — ${strings.t('edit_profile')}',
                               style: const TextStyle(
                                 color: _inkDark,
                                 fontSize: 13,
@@ -721,9 +723,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                             ),
-                            child: const Text(
-                              'পূরণ করো',
-                              style: TextStyle(
+                            child: Text(
+                              strings.t('complete_btn'),
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -747,7 +749,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
 
-              // 4. Original 2x2 Quick-Hub Cards (ওয়ালেট, মুহূর্ত, SVIP, দোকান)
+              // 4. Original 2x2 Quick-Hub Cards (Wallet, Moments, SVIP, Store)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 sliver: SliverToBoxAdapter(
@@ -757,7 +759,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Expanded(
                             child: _QuickHubCard(
-                              title: 'ওয়ালেট',
+                              title: strings.t('wallet'),
                               subtitle:
                                   '🪙 ${profile.beansBalance} • 💎 ${profile.diamondsBalance}',
                               icon: Icons.account_balance_wallet_rounded,
@@ -771,8 +773,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _QuickHubCard(
-                              title: 'মুহূর্ত',
-                              subtitle: 'পোস্টে চলুন',
+                              title: strings.t('moments'),
+                              subtitle: strings.t('go_to_posts'),
                               icon: Icons.auto_awesome_rounded,
                               colors: const [
                                 Color(0xFF0EA5E9),
@@ -801,8 +803,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _QuickHubCard(
-                              title: 'দোকান',
-                              subtitle: 'ব্যাজ ও যানবাহন',
+                              title: strings.t('store'),
+                              subtitle: strings.t('store_sub'),
                               icon: Icons.storefront_rounded,
                               colors: const [
                                 Color(0xFF10B981),
@@ -828,7 +830,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.military_tech_rounded,
                         badgeBg: const Color(0xFFEDE9FE),
                         iconColor: const Color(0xFF7C3AED),
-                        title: 'ইয়ার ব্যাজ ও যানবাহন',
+                        title: strings.t('badges_and_rides'),
                         trailingText: ref
                             .watch(profileCustomizationProvider)
                             .equippedBadge
@@ -839,7 +841,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.translate_rounded,
                         badgeBg: const Color(0xFFE0F2FE),
                         iconColor: const Color(0xFF0284C7),
-                        title: 'ভাষা (Language)',
+                        title: strings.t('language'),
                         trailingText: ref.watch(appLanguageProvider).nativeName,
                         onTap: _openLanguagePicker,
                       ),
@@ -847,7 +849,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.currency_exchange_rounded,
                         badgeBg: const Color(0xFFDCFCE7),
                         iconColor: const Color(0xFF16A34A),
-                        title: 'দেশ ও মুদ্রা (Currency)',
+                        title: strings.t('currency'),
                         trailingText:
                             '${ref.watch(appCurrencyProvider).currencyCode} (${ref.watch(appCurrencyProvider).symbol})',
                         onTap: _openCurrencyPicker,
@@ -856,10 +858,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.event_available_rounded,
                         badgeBg: const Color(0xFFFCE7F3),
                         iconColor: const Color(0xFFDB2777),
-                        title: 'দৈনিক টাস্ক',
-                        trailingText: 'ফ্রি পুরস্কার',
+                        title: strings.t('daily_tasks'),
+                        trailingText: strings.t('free_reward'),
                         showDivider: false,
-                        onTap: () => _showFeatureNotice('দৈনিক টাস্ক'),
+                        onTap: () => _showFeatureNotice(strings.t('daily_tasks')),
                       ),
                     ],
                   ),
@@ -876,22 +878,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.support_agent_rounded,
                         badgeBg: const Color(0xFFF1F5F9),
                         iconColor: const Color(0xFF475569),
-                        title: 'সাহায্য এবং প্রতিক্রিয়া',
+                        title: strings.t('help_feedback'),
                         onTap: () =>
-                            _showFeatureNotice('সাহায্য এবং প্রতিক্রিয়া'),
+                            _showFeatureNotice(strings.t('help_feedback')),
                       ),
                       _AuroraMenuRow(
                         icon: Icons.tune_rounded,
                         badgeBg: const Color(0xFFF1F5F9),
                         iconColor: const Color(0xFF475569),
-                        title: 'সেটিংস',
+                        title: strings.t('settings'),
                         onTap: () => _openEditProfileSheet(profile),
                       ),
                       _AuroraMenuRow(
                         icon: Icons.logout_rounded,
                         badgeBg: const Color(0xFFFEE2E2),
                         iconColor: const Color(0xFFEF4444),
-                        title: 'Sign Out',
+                        title: strings.t('sign_out'),
                         titleColor: const Color(0xFFEF4444),
                         showDivider: false,
                         onTap: authState.isLoading
