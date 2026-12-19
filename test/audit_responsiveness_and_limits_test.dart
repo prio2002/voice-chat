@@ -11,7 +11,7 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Mobile viewport (375x812) renders bottom NavigationBar without overflow',
+  testWidgets('Mobile viewport (375x812) renders 5-tab Bengali footer without overflow',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(375, 812);
     tester.view.devicePixelRatio = 1.0;
@@ -27,20 +27,28 @@ void main() {
     await tester.tap(find.text('Preview App UI'));
     await tester.pumpAndSettle();
 
-    // Mobile uses NavigationBar, not NavigationRail
-    expect(find.byType(NavigationBar), findsOneWidget);
+    // Mobile uses custom 5-tab footer, not NavigationRail
     expect(find.byType(NavigationRail), findsNothing);
+    expect(find.text('বাড়ি'), findsOneWidget);
+    expect(find.text('খেলা'), findsOneWidget);
+    expect(find.text('মুহূর্ত'), findsOneWidget);
+    expect(find.text('বার্তা'), findsOneWidget);
+    expect(find.text('আমাকে'), findsOneWidget);
 
-    // Visit all tabs on mobile
-    await tester.tap(find.text('Rooms'));
+    // Visit all 5 tabs on mobile
+    await tester.tap(find.text('খেলা'));
     await tester.pumpAndSettle();
-    expect(find.text('Explore Voice Rooms'), findsOneWidget);
+    expect(find.text('LUDO PARTY'), findsOneWidget);
 
-    await tester.tap(find.text('Friends'));
+    await tester.tap(find.text('মুহূর্ত'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Your Friends'), findsOneWidget);
+    expect(find.text('বৈশিষ্ট্য'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.text('বার্তা'));
+    await tester.pumpAndSettle();
+    expect(find.text('প্রজ্ঞাপন'), findsOneWidget);
+
+    await tester.tap(find.text('আমাকে'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('আমি'), findsOneWidget);
@@ -59,12 +67,13 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Preview App UI'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Preview App UI'));
     await tester.pumpAndSettle();
 
-    // Wide screen uses NavigationRail, not bottom NavigationBar
+    // Wide screen uses NavigationRail
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
 
     // Open Voice Room on wide screen
     await tester.tap(find.text('Late Night Bangla Adda'));

@@ -5,7 +5,10 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
+import '../../features/games/presentation/games_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/messages/presentation/messages_screen.dart';
+import '../../features/moments/presentation/moments_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/room/domain/voice_room_models.dart';
 import '../../features/room/presentation/voice_room_list_screen.dart';
@@ -20,13 +23,16 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
+  static const String games = '/games';
+  static const String moments = '/moments';
+  static const String messages = '/messages';
+  static const String profile = '/profile';
   static const String rooms = '/rooms';
   static const String friends = '/friends';
-  static const String profile = '/profile';
   static const String roomDetail = '/room/:roomId';
 }
 
-/// Application router provider wiring all MyVoice screens.
+/// Application router provider wiring all 5 footer tabs and standalone flows.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
@@ -68,18 +74,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.rooms,
-                name: 'rooms',
-                builder: (context, state) => const VoiceRoomListScreen(),
+                path: AppRoutes.games,
+                name: 'games',
+                builder: (context, state) => const GamesScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.friends,
-                name: 'friends',
-                builder: (context, state) => const FriendsScreen(),
+                path: AppRoutes.moments,
+                name: 'moments',
+                builder: (context, state) => const MomentsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.messages,
+                name: 'messages',
+                builder: (context, state) => const MessagesScreen(),
               ),
             ],
           ),
@@ -93,6 +108,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.rooms,
+        name: 'rooms',
+        builder: (context, state) => const VoiceRoomListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.friends,
+        name: 'friends',
+        builder: (context, state) => const FriendsScreen(),
       ),
       GoRoute(
         path: AppRoutes.roomDetail,

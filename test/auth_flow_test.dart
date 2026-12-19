@@ -129,8 +129,8 @@ void main() {
     // Lands on Home
     expect(find.text('Popular Voice Rooms'), findsOneWidget);
 
-    // Navigate to Profile tab and verify profile creation
-    await tester.tap(find.text('Profile'));
+    // Navigate to Profile tab (আমাকে) and verify profile creation
+    await tester.tap(find.text('আমাকে'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Prio Sarkar'), findsOneWidget);
@@ -178,6 +178,8 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'user@myvoice.app');
     await tester.enterText(fields.at(1), 'wrongpass');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 
@@ -189,6 +191,8 @@ void main() {
 
     // Enter valid password
     await tester.enterText(fields.at(1), 'password123');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../room/domain/voice_room_models.dart';
@@ -9,7 +10,23 @@ import '../../room/domain/voice_room_repository.dart';
 import '../../room/presentation/voice_room_providers.dart';
 import '../../room/presentation/widgets/voice_room_card.dart';
 
-/// Home Screen displaying featured banner, category filters, and popular rooms.
+/// Shared 5-tester Agora RTC live voice test room.
+const VoiceRoomItem fiveUserTestRoom = VoiceRoomItem(
+  id: 'room-test-5',
+  agoraChannelName: 'myvoice_test_room_5',
+  title: '৫-জন লাইভ ভয়েস টেস্ট রুম',
+  category: 'Live Test',
+  hostName: 'Rafi Hasan (User 1)',
+  hostInitials: 'U1',
+  accentColor: Color(0xFFFF4D8D),
+  listenerCount: 5,
+  speakerCount: 5,
+  description:
+      '৫ জন ইউজার একসাথে এই রুমে জয়েন করে সিট নিয়ে সরাসরি কথা বলুন।',
+);
+
+/// Home Screen (বাড়ি) matching the royal red top tabs, Ranking/Club/CP cards,
+/// and Popular Voice Rooms feed.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -18,13 +35,18 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  static const _categories = ['All', 'Chill', 'Music', 'Gaming', 'Learn', 'Sports'];
-  String _selectedCategory = 'All';
+  static const _topTabs = ['আমার', 'জনপ্রিয়', 'অনুসন্ধান'];
+  static const _filterChips = ['সুপারিশ করুন', 'নতুন', 'Chill', 'Music', 'Gaming'];
+
+  int _selectedTopTab = 1; // জনপ্রিয়
+  String _selectedFilter = 'সুপারিশ করুন';
 
   List<VoiceRoomItem> get _filteredRooms {
-    if (_selectedCategory == 'All') return sampleVoiceRooms;
+    if (_selectedFilter == 'সুপারিশ করুন' || _selectedFilter == 'নতুন') {
+      return sampleVoiceRooms;
+    }
     return sampleVoiceRooms
-        .where((room) => room.category == _selectedCategory)
+        .where((room) => room.category == _selectedFilter)
         .toList();
   }
 
@@ -67,7 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Create Voice Room',
+                    'নতুন ভয়েস রুম তৈরি করুন',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -83,19 +105,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   TextField(
                     controller: titleController,
                     decoration: const InputDecoration(
-                      labelText: 'Room Title',
-                      hintText: 'e.g. Evening Music & Chill',
+                      labelText: 'রুমের নাম (Room Title)',
+                      hintText: 'e.g. Evening Bangla Adda',
                     ),
                   ),
                   const SizedBox(height: 14),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: _categories.where((c) => c != 'All').map((cat) {
-                      final active = selectedCategory == cat;
+                    children: ['Chill', 'Music', 'Gaming', 'Learn', 'Sports']
+                        .map((cat) {
                       return ChoiceChip(
                         label: Text(cat),
-                        selected: active,
+                        selected: selectedCategory == cat,
                         onSelected: (_) {
                           setModalState(() => selectedCategory = cat);
                         },
@@ -116,6 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       if (repo == null) {
                         final newRoom = VoiceRoomItem(
                           id: 'room-custom',
+                          agoraChannelName: 'myvoice_test_room_5',
                           title: title,
                           category: selectedCategory,
                           hostName: 'You',
@@ -172,128 +195,268 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final rooms = _filteredRooms;
 
     return Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.brandGradient,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.graphic_eq_rounded,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'MyVoice',
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            'Discover live audio rooms',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    FilledButton.icon(
-                      onPressed: _openCreateRoomSheet,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Go Live'),
-                    ),
+      backgroundColor: const Color(0xFFF4F5F9),
+      body: CustomScrollView(
+        slivers: [
+          // Royal Crimson Top Header with আমার / জনপ্রিয় / অনুসন্ধান
+          SliverToBoxAdapter(
+            child: Container(
+              padding: EdgeInsets.only(
+                top: MediaQuery.paddingOf(context).top + 10,
+                left: 14,
+                right: 14,
+                bottom: 14,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF7B0C18),
+                    Color(0xFFC1202F),
+                    Color(0xFF8F1222),
                   ],
                 ),
               ),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: _openCreateRoomSheet,
+                    icon: const Icon(
+                      Icons.add_home_work_rounded,
+                      color: Colors.white,
+                    ),
+                    tooltip: 'রুম তৈরি করুন',
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(_topTabs.length, (i) {
+                        final active = _selectedTopTab == i;
+                        return InkWell(
+                          onTap: () => setState(() => _selectedTopTab = i),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _topTabs[i],
+                                  style: TextStyle(
+                                    color: active
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: 0.78),
+                                    fontSize: active ? 18 : 15,
+                                    fontWeight: active
+                                        ? FontWeight.w800
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                                if (active)
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 3),
+                                    width: 18,
+                                    height: 3,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => context.push(AppRoutes.rooms),
+                    icon: const Icon(Icons.search_rounded, color: Colors.white),
+                    tooltip: 'অনুসন্ধান',
+                  ),
+                ],
+              ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              sliver: SliverToBoxAdapter(
+          ),
+
+          // 3 Feature Promo Cards: র‍্যাঙ্কিং, ক্লাব, সিপি
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _PromoTile(
+                      title: 'র‍্যাঙ্কিং',
+                      subtitle: 'TOP 3',
+                      icon: Icons.emoji_events_rounded,
+                      colors: const [Color(0xFFFFC107), Color(0xFFFF9800)],
+                      onTap: () => context.push(
+                        '/room/${fiveUserTestRoom.id}',
+                        extra: fiveUserTestRoom,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _PromoTile(
+                      title: 'ক্লাব',
+                      subtitle: 'FAMILY',
+                      icon: Icons.groups_rounded,
+                      colors: const [Color(0xFF29B6F6), Color(0xFF0288D1)],
+                      onTap: _openCreateRoomSheet,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _PromoTile(
+                      title: 'সিপি',
+                      subtitle: 'COUPLE',
+                      icon: Icons.favorite_rounded,
+                      colors: const [Color(0xFFFF6B9D), Color(0xFFE91E63)],
+                      onTap: () => context.go(AppRoutes.messages),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Filter Pills: সুপারিশ করুন / নতুন / Categories
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 40,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                scrollDirection: Axis.horizontal,
+                itemCount: _filterChips.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final label = _filterChips[index];
+                  final selected = _selectedFilter == label;
+                  return InkWell(
+                    onTap: () => setState(() => _selectedFilter = label),
+                    borderRadius: BorderRadius.circular(999),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? const Color(0xFFFFE042)
+                            : const Color(0xFFE6E8EE),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          color: selected
+                              ? const Color(0xFF222222)
+                              : const Color(0xFF666B7A),
+                          fontSize: 13,
+                          fontWeight:
+                              selected ? FontWeight.w800 : FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          // Highlighted 5-Person Live Agora Test Room Banner
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+            sliver: SliverToBoxAdapter(
+              child: InkWell(
+                onTap: () => context.push(
+                  '/room/${fiveUserTestRoom.id}',
+                  extra: fiveUserTestRoom,
+                ),
+                borderRadius: BorderRadius.circular(20),
                 child: Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: AppColors.brandGradient,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.28),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
-                      Expanded(
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.spatial_audio_off_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: const Text(
-                                'TRENDING NOW',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
                             Text(
-                              'Host an 8-Seat Voice Party',
-                              style: textTheme.titleLarge?.copyWith(
+                              '৫-জন লাইভ ভয়েস টেস্ট রুম',
+                              style: TextStyle(
                                 color: Colors.white,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            SizedBox(height: 3),
                             Text(
-                              'Invite friends, chat live, and share your vibe in real time.',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.9),
+                              '৫ জন ইউজার একসাথে জয়েন করে Agora লাইভ অডিও টেস্ট করুন',
+                              style: TextStyle(
+                                color: Color(0xEEFFFFFF),
+                                fontSize: 12,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                       Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
                         ),
-                        child: const Icon(
-                          Icons.spatial_audio_off_rounded,
-                          color: Colors.white,
-                          size: 30,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFE042),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'Join',
+                          style: TextStyle(
+                            color: Color(0xFF2B1B5E),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -301,73 +464,144 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final category = _categories[index];
-                    final selected = category == _selectedCategory;
-                    return ChoiceChip(
-                      label: Text(category),
-                      selected: selected,
-                      onSelected: (_) {
-                        setState(() => _selectedCategory = category);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  'Popular Voice Rooms',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.crossAxisExtent;
-                  final crossAxisCount = width >= 1000
-                      ? 3
-                      : width >= 640
-                          ? 2
-                          : 1;
+          ),
 
-                  if (crossAxisCount == 1) {
-                    return SliverList.separated(
-                      itemCount: rooms.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 14),
-                      itemBuilder: (context, index) =>
-                          VoiceRoomCard(room: rooms[index]),
-                    );
-                  }
-
-                  return SliverGrid.builder(
-                    itemCount: rooms.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      mainAxisSpacing: 14,
-                      crossAxisSpacing: 14,
-                      mainAxisExtent: 214,
+          // Popular Voice Rooms Header
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Popular Voice Rooms',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF1E2230),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _openCreateRoomSheet,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Go Live'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Responsive Room List / Grid
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.crossAxisExtent;
+                final crossAxisCount = width >= 1000
+                    ? 3
+                    : width >= 640
+                        ? 2
+                        : 1;
+
+                if (crossAxisCount == 1) {
+                  return SliverList.separated(
+                    itemCount: rooms.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
                     itemBuilder: (context, index) =>
                         VoiceRoomCard(room: rooms[index]),
                   );
-                },
+                }
+
+                return SliverGrid.builder(
+                  itemCount: rooms.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 214,
+                  ),
+                  itemBuilder: (context, index) =>
+                      VoiceRoomCard(room: rooms[index]),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PromoTile extends StatelessWidget {
+  const _PromoTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 82,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: colors,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: colors.last.withValues(alpha: 0.25),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
               ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(icon, color: Colors.white, size: 20),
+              ],
             ),
           ],
         ),

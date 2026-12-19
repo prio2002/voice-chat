@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/agora_voice_audio_engine.dart';
 import '../data/supabase_voice_room_repository.dart';
@@ -122,10 +123,14 @@ class VoiceRoomController extends ChangeNotifier {
   bool _disposed = false;
   bool _hasLeftRoom = false;
 
-  int get _agoraUid => currentUserId.hashCode.abs() % 2147483647;
+  int get _agoraUid {
+    final testAccount = TestUsersRegistry.findByUserId(currentUserId);
+    if (testAccount != null) return testAccount.agoraUid;
+    return currentUserId.hashCode.abs() % 2147483647;
+  }
 
   VoiceRoomState _buildInitialState(VoiceRoomItem room) {
-    final isLive = repository != null;
+    final isLive = repository != null || AppConfig.isAgoraConfigured;
 
     final seats = isLive
         ? List.generate(8, (i) => SpeakerSeat(seatNumber: i + 1))
@@ -222,11 +227,15 @@ class VoiceRoomController extends ChangeNotifier {
     );
   }
 
-  /// Joins the room in Supabase, subscribes to real-time participants,
-  /// fetches a secure Agora token from the Edge Function, and connects audio.
+  /// Joins the room in Supabase (when configured) or directly via Agora RTC
+  /// (when testing with the 5 QA accounts and AGORA_APP_ID).
   Future<void> connect({bool joinAsHost = false}) async {
     final repo = repository;
-    if (repo == null) return;
+    if (repo == null) {
+      if (!AppConfig.isAgoraConfigured) return;
+      await _connectDirectAgoraTestMode();
+      return;
+    }
 
     _update(
       _state.copyWith(
@@ -561,10 +570,117 @@ class VoiceRoomController extends ChangeNotifier {
         _update(_state.copyWith(seats: updatedSeats));
       case VoiceTokenWillExpireEvent():
         await _refreshToken();
-      case VoiceRemoteUserJoinedEvent():
-      case VoiceRemoteUserLeftEvent():
-        break;
+      case VoiceRemoteUserJoinedEvent(:final remoteUid):
+        if (repository == null) {
+          _seatRemoteAgoraTester(remoteUid);
+        }
+      case VoiceRemoteUserLeftEvent(:final remoteUid):
+        if (repository == null) {
+          _removeRemoteAgoraTester(remoteUid);
+        }
     }
+  }
+
+  Future<void> _connectDirectAgoraTestMode() async {
+    _update(
+      _state.copyWith(
+        connectionStatus: VoiceConnectionStatus.connecting,
+        clearError: true,
+      ),
+    );
+    try {
+      _engine ??= _audioEngineFactory();
+      await _engine!.initialize(appId: AppConfig.agoraAppId);
+
+      await _audioSub?.cancel();
+      _audioSub = _engine!.events.listen(_handleAudioEvent);
+
+      final seatIndex = (_agoraUid >= 10001 && _agoraUid <= 10005)
+          ? (_agoraUid - 10001)
+          : 0;
+      final seatNum = seatIndex + 1;
+
+      await _engine!.joinChannel(
+        token: '',
+        channelName: _state.room.agoraChannelName,
+        uid: _agoraUid,
+        isPublisher: true,
+      );
+      await _engine!.setSpeakerphoneOn(_state.isSpeakerphoneOn);
+
+      final updatedSeats = List<SpeakerSeat>.from(_state.seats);
+      updatedSeats[seatIndex] = SpeakerSeat(
+        seatNumber: seatNum,
+        userId: currentUserId,
+        displayName: currentUserName,
+        initials: currentUserInitials,
+        avatarColor: AppColors.primary,
+        isHost: seatNum == 1,
+        isMuted: _state.isMuted,
+        isSpeaking: !_state.isMuted,
+      );
+
+      _update(
+        _state.copyWith(
+          seats: updatedSeats,
+          myRole: seatNum == 1 ? RoomRole.host : RoomRole.speaker,
+          mySeatNumber: seatNum,
+          clearError: true,
+        ),
+      );
+    } on VoiceRoomFailure catch (e) {
+      _update(
+        _state.copyWith(
+          connectionStatus: VoiceConnectionStatus.error,
+          errorMessage: e.message,
+        ),
+      );
+    } catch (_) {
+      _update(
+        _state.copyWith(
+          connectionStatus: VoiceConnectionStatus.error,
+          errorMessage:
+              'Agora audio connect failed. If App Certificate is enabled, switch to Testing Mode or deploy Supabase Edge Function.',
+        ),
+      );
+    }
+  }
+
+  void _seatRemoteAgoraTester(int remoteUid) {
+    final testAccount = TestUsersRegistry.accounts
+        .where((a) => a.agoraUid == remoteUid)
+        .firstOrNull;
+    final seatIndex = (remoteUid >= 10001 && remoteUid <= 10008)
+        ? (remoteUid - 10001)
+        : _state.seats.indexWhere((s) => !s.isOccupied);
+    if (seatIndex < 0 || seatIndex >= 8) return;
+
+    final updatedSeats = List<SpeakerSeat>.from(_state.seats);
+    updatedSeats[seatIndex] = SpeakerSeat(
+      seatNumber: seatIndex + 1,
+      userId: testAccount?.user.id ?? 'remote-$remoteUid',
+      displayName: testAccount?.user.displayName ?? 'Speaker $remoteUid',
+      initials: testAccount?.user.initials ?? 'SP',
+      avatarColor: AppColors.accentPink,
+      isHost: seatIndex == 0,
+      isSpeaking: true,
+    );
+    _update(_state.copyWith(seats: updatedSeats));
+  }
+
+  void _removeRemoteAgoraTester(int remoteUid) {
+    final targetId = TestUsersRegistry.accounts
+        .where((a) => a.agoraUid == remoteUid)
+        .firstOrNull
+        ?.user
+        .id ??
+        'remote-$remoteUid';
+    final updatedSeats = _state.seats
+        .map(
+          (s) => s.userId == targetId ? s.copyWith(clearOccupant: true) : s,
+        )
+        .toList();
+    _update(_state.copyWith(seats: updatedSeats));
   }
 
   Future<void> _refreshToken() async {

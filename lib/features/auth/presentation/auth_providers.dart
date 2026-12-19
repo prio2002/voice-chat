@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/supabase_service.dart';
 import '../data/supabase_auth_repository.dart';
+import '../data/test_users_registry.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
 
@@ -104,9 +105,20 @@ class AuthController extends Notifier<AuthState> {
   }) async {
     final repo = ref.read(authRepositoryProvider);
     if (repo == null) {
+      final testAccount = TestUsersRegistry.authenticate(email, password);
+      if (testAccount != null) {
+        state = state.copyWith(
+          user: testAccount.user,
+          isLoading: false,
+          isInitializing: false,
+          clearError: true,
+          clearInfo: true,
+        );
+        return true;
+      }
       state = state.copyWith(
         errorMessage:
-            'Supabase is not configured yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to .env.',
+            'Invalid credentials. Use user1@myvoice.app to user5@myvoice.app with password MyVoice@123, or configure Supabase .env.',
         clearInfo: true,
       );
       return false;
@@ -131,6 +143,17 @@ class AuthController extends Notifier<AuthState> {
       );
       return false;
     }
+  }
+
+  /// Quick sign-in helper for one of the 5 QA test accounts.
+  void signInAsTestAccount(TestUserAccount account) {
+    state = state.copyWith(
+      user: account.user,
+      isLoading: false,
+      isInitializing: false,
+      clearError: true,
+      clearInfo: true,
+    );
   }
 
   Future<SignUpResult?> signUp({
