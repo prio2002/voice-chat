@@ -14,6 +14,7 @@ import '../../features/room/domain/voice_room_models.dart';
 import '../../features/room/presentation/voice_room_list_screen.dart';
 import '../../features/room/presentation/voice_room_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../features/store/presentation/badges_and_vehicles_screen.dart';
 import '../../features/wallet/presentation/wallet_screen.dart';
 import '../widgets/main_shell.dart';
 
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const String messages = '/messages';
   static const String profile = '/profile';
   static const String wallet = '/wallet';
+  static const String store = '/store';
   static const String rooms = '/rooms';
   static const String friends = '/friends';
   static const String roomDetail = '/room/:roomId';
@@ -115,6 +117,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.wallet,
         name: 'wallet',
         builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.store,
+        name: 'store',
+        builder: (context, state) => const BadgesAndVehiclesScreen(),
       ),
       GoRoute(
         path: AppRoutes.rooms,

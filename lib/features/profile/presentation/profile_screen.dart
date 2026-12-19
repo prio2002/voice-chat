@@ -1,16 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
+import 'profile_customization_provider.dart';
 
 /// Original MyVoice Midnight-Aurora per-user Profile screen.
-/// Features a curved Indigo-Cyan header, floating identity card with 4 tinted stat tiles,
-/// 2x2 quick-access hub (Wallet, Moments, SVIP, Store), and grouped rounded menu cards.
+/// Supports custom photo upload, 17 languages, 7 country currencies,
+/// equipped annual badges & entrance vehicles, and full profile editing.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -25,11 +28,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   static const Color _inkMuted = Color(0xFF7B8196);
 
   bool _showCompletionBanner = true;
-  String? _editedName;
-  String? _editedBio;
 
   UserProfileModel _buildProfile() {
     final authUser = ref.watch(authControllerProvider).user;
+    final custom = ref.watch(profileCustomizationProvider);
+    final currency = ref.watch(appCurrencyProvider);
     final userId = authUser?.id ?? 'default-user-66099951';
     final numericId = authUser != null
         ? UserProfileModel.numericIdFromUserId(authUser.id)
@@ -38,10 +41,155 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return UserProfileModel(
       userId: userId,
       numericId: numericId,
-      displayName: _editedName ?? authUser?.displayName ?? 'Prio Sarkar',
+      displayName:
+          custom.customDisplayName ?? authUser?.displayName ?? 'Prio Sarkar',
       username: authUser?.username ?? 'prio_voice',
-      bio: _editedBio ?? authUser?.bio ?? '',
-      countryCode: 'BD',
+      bio: custom.customBio ?? authUser?.bio ?? '',
+      countryCode: currency.countryCode,
+    );
+  }
+
+  Future<void> _pickCustomAvatar() async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      ref.read(profileCustomizationProvider.notifier).setAvatarBytes(bytes);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('কাস্টম প্রোফাইল ছবি আপডেট হয়েছে!')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ছবি সিলেক্ট করা যায়নি। গ্যালারি পারমিশন চেক করুন।'),
+          ),
+        );
+      }
+    }
+  }
+
+  void _openLanguagePicker() {
+    final current = ref.read(appLanguageProvider);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'ভাষা নির্বাচন করুন (17 Languages)',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: SupportedLanguages.all.length,
+                itemBuilder: (context, index) {
+                  final lang = SupportedLanguages.all[index];
+                  final selected = lang.code == current.code;
+                  return ListTile(
+                    title: Text(
+                      '${lang.nativeName} (${lang.name})',
+                      style: const TextStyle(
+                        color: _inkDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      lang.region,
+                      style: const TextStyle(color: _inkMuted, fontSize: 12),
+                    ),
+                    trailing: selected
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.primary,
+                          )
+                        : null,
+                    onTap: () {
+                      ref.read(appLanguageProvider.notifier).setLanguage(lang);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _openCurrencyPicker() {
+    final current = ref.read(appCurrencyProvider);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(
+                'দেশ ও মুদ্রা (Country & Currency)',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            ...SupportedCurrencies.all.map((curr) {
+              final selected = curr.countryCode == current.countryCode;
+              return ListTile(
+                title: Text(
+                  '${curr.countryName} — ${curr.currencyCode} (${curr.symbol})',
+                  style: const TextStyle(
+                    color: _inkDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  curr.paymentMethods.join(' • '),
+                  style: const TextStyle(color: _inkMuted, fontSize: 12),
+                ),
+                trailing: selected
+                    ? const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.primary,
+                      )
+                    : null,
+                onTap: () {
+                  ref.read(appCurrencyProvider.notifier).setCurrency(curr);
+                  Navigator.of(sheetContext).pop();
+                },
+              );
+            }),
+          ],
+        );
+      },
     );
   }
 
@@ -121,12 +269,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 18),
               FilledButton(
                 onPressed: () {
-                  setState(() {
-                    if (nameController.text.trim().isNotEmpty) {
-                      _editedName = nameController.text.trim();
-                    }
-                    _editedBio = bioController.text.trim();
-                  });
+                  ref
+                      .read(profileCustomizationProvider.notifier)
+                      .updateDetails(
+                        displayName: nameController.text,
+                        bio: bioController.text,
+                      );
                   Navigator.of(sheetContext).pop();
                 },
                 style: FilledButton.styleFrom(
@@ -282,38 +430,87 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       const SizedBox(height: 18),
 
                       // User Identity Row inside Aurora Hero
-                      InkWell(
-                        onTap: () => _openEditProfileSheet(profile),
-                        borderRadius: BorderRadius.circular(18),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 72,
-                              height: 72,
-                              padding: const EdgeInsets.all(3),
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: [
-                                    AppColors.secondary,
-                                    AppColors.accentPink,
-                                  ],
-                                ),
-                              ),
-                              child: CircleAvatar(
-                                backgroundColor: const Color(0xFF23194D),
-                                child: Text(
-                                  _initials(profile.displayName),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: _pickCustomAvatar,
+                            borderRadius: BorderRadius.circular(40),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: 72,
+                                  height: 72,
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        AppColors.secondary,
+                                        AppColors.accentPink,
+                                      ],
+                                    ),
+                                  ),
+                                  child: CircleAvatar(
+                                    backgroundColor: const Color(0xFF23194D),
+                                    backgroundImage: ref
+                                                .watch(
+                                                  profileCustomizationProvider,
+                                                )
+                                                .avatarBytes !=
+                                            null
+                                        ? MemoryImage(
+                                            ref
+                                                .watch(
+                                                  profileCustomizationProvider,
+                                                )
+                                                .avatarBytes!,
+                                          )
+                                        : null,
+                                    child: ref
+                                                .watch(
+                                                  profileCustomizationProvider,
+                                                )
+                                                .avatarBytes ==
+                                            null
+                                        ? Text(
+                                            _initials(profile.displayName),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          )
+                                        : null,
                                   ),
                                 ),
-                              ),
+                                Positioned(
+                                  right: -2,
+                                  bottom: -2,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.secondary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: const Color(0xFF150E36),
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.camera_alt_rounded,
+                                      size: 12,
+                                      color: Color(0xFF150E36),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _openEditProfileSheet(profile),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -373,40 +570,50 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Row(
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
                                     children: [
                                       _AuroraLevelPill(
-                                        label: 'Lv.${profile.wealthLevel}',
-                                        icon: Icons.bolt_rounded,
+                                        label: ref
+                                            .watch(profileCustomizationProvider)
+                                            .equippedBadge
+                                            .yearLabel,
+                                        icon: ref
+                                            .watch(profileCustomizationProvider)
+                                            .equippedBadge
+                                            .icon,
                                         color: const Color(0xFF7C4DFF),
                                       ),
-                                      const SizedBox(width: 6),
                                       _AuroraLevelPill(
-                                        label: 'Lv.${profile.charmLevel}',
-                                        icon: Icons.auto_awesome_rounded,
+                                        label: ref
+                                            .watch(profileCustomizationProvider)
+                                            .equippedVehicle
+                                            .category,
+                                        icon: ref
+                                            .watch(profileCustomizationProvider)
+                                            .equippedVehicle
+                                            .icon,
                                         color: const Color(0xFF00B8D9),
                                       ),
-                                      const SizedBox(width: 6),
                                       const _BangladeshFlag(),
                                     ],
                                   ),
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.14),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.edit_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              ),
+                          ),
+                          IconButton(
+                            onPressed: () => _openEditProfileSheet(profile),
+                            icon: const Icon(
+                              Icons.edit_rounded,
+                              color: Colors.white,
+                              size: 18,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -595,13 +802,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Expanded(
                             child: _QuickHubCard(
                               title: 'দোকান',
-                              subtitle: 'ফ্রেম ও গিফট',
+                              subtitle: 'ব্যাজ ও যানবাহন',
                               icon: Icons.storefront_rounded,
                               colors: const [
                                 Color(0xFF10B981),
                                 Color(0xFF047857),
                               ],
-                              onTap: () => _showFeatureNotice('দোকান'),
+                              onTap: () => context.push(AppRoutes.store),
                             ),
                           ),
                         ],
@@ -621,27 +828,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         icon: Icons.military_tech_rounded,
                         badgeBg: const Color(0xFFEDE9FE),
                         iconColor: const Color(0xFF7C3AED),
-                        title: 'ব্যাজ ও আভিজাত্য',
-                        onTap: () => _showFeatureNotice('ব্যাজ ও আভিজাত্য'),
+                        title: 'ইয়ার ব্যাজ ও যানবাহন',
+                        trailingText: ref
+                            .watch(profileCustomizationProvider)
+                            .equippedBadge
+                            .yearLabel,
+                        onTap: () => context.push(AppRoutes.store),
                       ),
                       _AuroraMenuRow(
-                        icon: Icons.favorite_rounded,
-                        badgeBg: const Color(0xFFFCE7F3),
-                        iconColor: const Color(0xFFDB2777),
-                        title: 'সিপি ও ক্লাব',
-                        onTap: () => _showFeatureNotice('সিপি ও ক্লাব'),
-                      ),
-                      _AuroraMenuRow(
-                        icon: Icons.diamond_rounded,
+                        icon: Icons.translate_rounded,
                         badgeBg: const Color(0xFFE0F2FE),
                         iconColor: const Color(0xFF0284C7),
-                        title: 'লেভেল',
-                        onTap: () => _showFeatureNotice('লেভেল'),
+                        title: 'ভাষা (Language)',
+                        trailingText: ref.watch(appLanguageProvider).nativeName,
+                        onTap: _openLanguagePicker,
+                      ),
+                      _AuroraMenuRow(
+                        icon: Icons.currency_exchange_rounded,
+                        badgeBg: const Color(0xFFDCFCE7),
+                        iconColor: const Color(0xFF16A34A),
+                        title: 'দেশ ও মুদ্রা (Currency)',
+                        trailingText:
+                            '${ref.watch(appCurrencyProvider).currencyCode} (${ref.watch(appCurrencyProvider).symbol})',
+                        onTap: _openCurrencyPicker,
                       ),
                       _AuroraMenuRow(
                         icon: Icons.event_available_rounded,
-                        badgeBg: const Color(0xFFDCFCE7),
-                        iconColor: const Color(0xFF16A34A),
+                        badgeBg: const Color(0xFFFCE7F3),
+                        iconColor: const Color(0xFFDB2777),
                         title: 'দৈনিক টাস্ক',
                         trailingText: 'ফ্রি পুরস্কার',
                         showDivider: false,

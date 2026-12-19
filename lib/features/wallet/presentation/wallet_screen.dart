@@ -1,29 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_languages.dart';
 
 class _DiamondPackage {
   const _DiamondPackage({
     required this.baseDiamonds,
     required this.bonusDiamonds,
-    required this.priceBdt,
+    required this.priceUsd,
+    required this.bdtOverride,
   });
 
   final int baseDiamonds;
   final int bonusDiamonds;
-  final String priceBdt;
+  final double priceUsd;
+  final String bdtOverride;
 
   int get totalDiamonds => baseDiamonds + bonusDiamonds;
+
+  String formattedPrice(CountryCurrency currency) {
+    if (currency.currencyCode == 'BDT') return '$bdtOverride BDT';
+    return currency.formatAmount(priceUsd);
+  }
 }
 
-/// 3-tab Wallet Screen (ডায়মন্ড, বিনস, মুদ্রা) matching the 4Fun-style Wallet UI.
-class WalletScreen extends StatefulWidget {
+class _WalletTxRecord {
+  const _WalletTxRecord({
+    required this.type,
+    required this.amountLabel,
+    required this.method,
+    required this.status,
+  });
+
+  final String type;
+  final String amountLabel;
+  final String method;
+  final String status;
+}
+
+/// 3-tab Wallet Screen (ডায়মন্ড, বিনস, মুদ্রা) with 7-country local currency
+/// Deposit & Withdraw support (BDT, INR, SAR, PHP, SGD, NGN, USD).
+class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
 
   @override
-  State<WalletScreen> createState() => _WalletScreenState();
+  ConsumerState<WalletScreen> createState() => _WalletScreenState();
 }
 
-class _WalletScreenState extends State<WalletScreen>
+class _WalletScreenState extends ConsumerState<WalletScreen>
     with SingleTickerProviderStateMixin {
   static const Color _inkDark = Color(0xFF1E2230);
   static const Color _inkMuted = Color(0xFF8A8F9E);
@@ -35,15 +60,16 @@ class _WalletScreenState extends State<WalletScreen>
   int _beansBalance = 0;
   int _coinsBalance = 0;
   int _selectedPackageIndex = 0;
+  final List<_WalletTxRecord> _transactions = [];
 
   static const List<_DiamondPackage> _packages = [
-    _DiamondPackage(baseDiamonds: 1300, bonusDiamonds: 400, priceBdt: '13.10'),
-    _DiamondPackage(baseDiamonds: 10000, bonusDiamonds: 3000, priceBdt: '117.80'),
-    _DiamondPackage(baseDiamonds: 34000, bonusDiamonds: 9000, priceBdt: '355.80'),
-    _DiamondPackage(baseDiamonds: 100000, bonusDiamonds: 9000, priceBdt: '1070'),
-    _DiamondPackage(baseDiamonds: 500000, bonusDiamonds: 9000, priceBdt: '5235'),
-    _DiamondPackage(baseDiamonds: 1200000, bonusDiamonds: 9000, priceBdt: '11899'),
-    _DiamondPackage(baseDiamonds: 3650000, bonusDiamonds: 9000, priceBdt: '35999'),
+    _DiamondPackage(baseDiamonds: 1300, bonusDiamonds: 400, priceUsd: 0.11, bdtOverride: '13.10'),
+    _DiamondPackage(baseDiamonds: 10000, bonusDiamonds: 3000, priceUsd: 0.99, bdtOverride: '117.80'),
+    _DiamondPackage(baseDiamonds: 34000, bonusDiamonds: 9000, priceUsd: 2.99, bdtOverride: '355.80'),
+    _DiamondPackage(baseDiamonds: 100000, bonusDiamonds: 9000, priceUsd: 8.99, bdtOverride: '1070'),
+    _DiamondPackage(baseDiamonds: 500000, bonusDiamonds: 9000, priceUsd: 43.99, bdtOverride: '5235'),
+    _DiamondPackage(baseDiamonds: 1200000, bonusDiamonds: 9000, priceUsd: 99.99, bdtOverride: '11899'),
+    _DiamondPackage(baseDiamonds: 3650000, bonusDiamonds: 9000, priceUsd: 299.99, bdtOverride: '35999'),
   ];
 
   static const List<({int coins, int diamonds})> _coinExchanges = [
@@ -79,6 +105,137 @@ class _WalletScreenState extends State<WalletScreen>
     return buffer.toString();
   }
 
+  void _openLocalPaymentSheet({
+    required bool isWithdraw,
+    String? presetAmountLabel,
+  }) {
+    final currency = ref.read(appCurrencyProvider);
+    final amountController = TextEditingController(
+      text: presetAmountLabel ?? '',
+    );
+    final accountController = TextEditingController();
+    String selectedMethod = currency.paymentMethods.first;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isWithdraw
+                        ? 'উইথড্র রিকোয়েস্ট (${currency.countryName} • ${currency.currencyCode})'
+                        : 'ডিপোজিট (${currency.countryName} • ${currency.currencyCode})',
+                    style: const TextStyle(
+                      color: _inkDark,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: currency.paymentMethods.map((method) {
+                      final active = selectedMethod == method;
+                      return ChoiceChip(
+                        label: Text(method),
+                        selected: active,
+                        onSelected: (_) {
+                          setModalState(() => selectedMethod = method);
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: amountController,
+                    style: const TextStyle(color: _inkDark),
+                    decoration: InputDecoration(
+                      labelText: 'পরিমাণ (${currency.currencyCode})',
+                      filled: true,
+                      fillColor: const Color(0xFFF3F4FA),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: accountController,
+                    style: const TextStyle(color: _inkDark),
+                    decoration: InputDecoration(
+                      labelText: isWithdraw
+                          ? '$selectedMethod নম্বর / অ্যাকাউন্ট'
+                          : '$selectedMethod Transaction ID (TrxID)',
+                      filled: true,
+                      fillColor: const Color(0xFFF3F4FA),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () {
+                      final amt = amountController.text.trim().isEmpty
+                          ? '100 ${currency.currencyCode}'
+                          : amountController.text.trim();
+                      setState(() {
+                        _transactions.insert(
+                          0,
+                          _WalletTxRecord(
+                            type: isWithdraw ? 'Withdraw' : 'Deposit',
+                            amountLabel: amt,
+                            method: selectedMethod,
+                            status: 'Pending Admin Approval',
+                          ),
+                        );
+                      });
+                      Navigator.of(sheetContext).pop();
+                      _showNotice(
+                        '${isWithdraw ? "উইথড্র" : "ডিপোজিট"} রিকোয়েস্ট ($selectedMethod) অ্যাডমিন অ্যাপ্রুভালের জন্য জমা হয়েছে!',
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accentGold,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      isWithdraw ? 'উইথড্র সাবমিট করুন' : 'ডিপোজিট কনফার্ম করুন',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showHistorySheet() {
     showModalBottomSheet<void>(
       context: context,
@@ -87,12 +244,12 @@ class _WalletScreenState extends State<WalletScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
-        return const Padding(
-          padding: EdgeInsets.all(24),
+        return Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              const Text(
                 'লেনদেনের ইতিহাস',
                 style: TextStyle(
                   color: _inkDark,
@@ -100,14 +257,42 @@ class _WalletScreenState extends State<WalletScreen>
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 14),
-              Icon(Icons.receipt_long_rounded, size: 42, color: _inkMuted),
-              SizedBox(height: 8),
-              Text(
-                'এখনো কোনো লেনদেনের রেকর্ড নেই।',
-                style: TextStyle(color: _inkMuted, fontSize: 14),
-              ),
-              SizedBox(height: 16),
+              const SizedBox(height: 14),
+              if (_transactions.isEmpty) ...[
+                const Icon(
+                  Icons.receipt_long_rounded,
+                  size: 42,
+                  color: _inkMuted,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'এখনো কোনো লেনদেনের রেকর্ড নেই।',
+                  style: TextStyle(color: _inkMuted, fontSize: 14),
+                ),
+              ] else
+                ..._transactions.take(5).map(
+                  (tx) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      tx.type == 'Withdraw'
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded,
+                      color: _accentGold,
+                    ),
+                    title: Text(
+                      '${tx.type} • ${tx.amountLabel}',
+                      style: const TextStyle(
+                        color: _inkDark,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${tx.method} • ${tx.status}',
+                      style: const TextStyle(color: _inkMuted, fontSize: 12),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
             ],
           ),
         );
@@ -221,7 +406,9 @@ class _WalletScreenState extends State<WalletScreen>
   // Tab 1: ডায়মন্ড (Diamonds)
   // ---------------------------------------------------------------------------
   Widget _buildDiamondsTab() {
+    final currency = ref.watch(appCurrencyProvider);
     final selected = _packages[_selectedPackageIndex];
+    final selectedPriceLabel = selected.formattedPrice(currency);
 
     return Column(
       children: [
@@ -374,7 +561,7 @@ class _WalletScreenState extends State<WalletScreen>
                                     ),
                                   ),
                                   child: Text(
-                                    '${pkg.priceBdt} BDT',
+                                    pkg.formattedPrice(currency),
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -464,8 +651,9 @@ class _WalletScreenState extends State<WalletScreen>
                 height: 48,
                 child: FilledButton(
                   onPressed: () {
-                    _showNotice(
-                      '${selected.priceBdt} BDT রিচার্জ পেমেন্ট গেটওয়ে শীঘ্রই যুক্ত হবে।',
+                    _openLocalPaymentSheet(
+                      isWithdraw: false,
+                      presetAmountLabel: selectedPriceLabel,
                     );
                   },
                   style: FilledButton.styleFrom(
@@ -476,7 +664,7 @@ class _WalletScreenState extends State<WalletScreen>
                     ),
                   ),
                   child: Text(
-                    '${selected.priceBdt} BDT রিচার্জ করুন',
+                    '$selectedPriceLabel রিচার্জ করুন',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -611,6 +799,26 @@ class _WalletScreenState extends State<WalletScreen>
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: FilledButton.icon(
+            onPressed: () => _openLocalPaymentSheet(isWithdraw: true),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF7C4DFF),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.account_balance_rounded),
+            label: Text(
+              'উইথড্র করুন (${ref.watch(appCurrencyProvider).currencyCode})',
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+            ),
           ),
         ),
       ],
