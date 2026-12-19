@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_languages.dart';
+import '../../../core/widgets/myvoice_neon_header.dart';
 import '../../home/presentation/home_screen.dart';
 
 class _MomentComment {
@@ -542,42 +543,12 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
               constraints: const BoxConstraints(maxWidth: 640),
               child: CustomScrollView(
                 slivers: [
-                  // 1. Aurora Header with Following / Featured
+                  // 1. Custom Neon Concert Wave Header with Following / Featured
                   SliverToBoxAdapter(
-                    child: Container(
-                      padding: EdgeInsets.only(
-                        top: MediaQuery.paddingOf(context).top + 12,
-                        left: 16,
-                        right: 16,
-                        bottom: 14,
-                      ),
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF18113A),
-                            Color(0xFF3E1E94),
-                            Color(0xFF0E7490),
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _MomentHeaderTab(
-                            label: strings.t('following'),
-                            selected: _selectedTab == 0,
-                            onTap: () => setState(() => _selectedTab = 0),
-                          ),
-                          const SizedBox(width: 30),
-                          _MomentHeaderTab(
-                            label: strings.t('featured'),
-                            selected: _selectedTab == 1,
-                            onTap: () => setState(() => _selectedTab = 1),
-                          ),
-                        ],
-                      ),
+                    child: MyVoiceNeonHeader(
+                      tabs: [strings.t('following'), strings.t('featured')],
+                      selectedIndex: _selectedTab,
+                      onTabSelected: (i) => setState(() => _selectedTab = i),
                     ),
                   ),
 
@@ -928,49 +899,6 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MomentHeaderTab extends StatelessWidget {
-  const _MomentHeaderTab({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: selected
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.72),
-              fontSize: selected ? 18 : 15,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-            ),
-          ),
-          if (selected)
-            Container(
-              margin: const EdgeInsets.only(top: 4),
-              width: 20,
-              height: 3,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
         ],
       ),
     );

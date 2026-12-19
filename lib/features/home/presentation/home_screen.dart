@@ -6,6 +6,7 @@ import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
+import '../../../core/widgets/myvoice_neon_header.dart';
 import '../../room/domain/voice_room_models.dart';
 import '../../room/domain/voice_room_repository.dart';
 import '../../room/presentation/voice_room_providers.dart';
@@ -203,95 +204,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: const Color(0xFFF4F5F9),
       body: CustomScrollView(
         slivers: [
-          // Aurora Indigo-Cyan Top Header
+          // Custom Neon Concert Wave Header
           SliverToBoxAdapter(
-            child: Container(
-              padding: EdgeInsets.only(
-                top: MediaQuery.paddingOf(context).top + 10,
-                left: 14,
-                right: 14,
-                bottom: 14,
-              ),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF18113A),
-                    Color(0xFF3E1E94),
-                    Color(0xFF0E7490),
-                  ],
-                ),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: _openCreateRoomSheet,
-                    icon: const Icon(
-                      Icons.add_home_work_rounded,
-                      color: Colors.white,
-                    ),
-                    tooltip: strings.t('create_game_room'),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(_topTabKeys.length, (i) {
-                            final active = _selectedTopTab == i;
-                            return InkWell(
-                              onTap: () => setState(() => _selectedTopTab = i),
-                              borderRadius: BorderRadius.circular(10),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      strings.t(_topTabKeys[i]),
-                                      style: TextStyle(
-                                        color: active
-                                            ? Colors.white
-                                            : Colors.white
-                                                .withValues(alpha: 0.78),
-                                        fontSize: active ? 18 : 15,
-                                        fontWeight: active
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                    if (active)
-                                      Container(
-                                        margin: const EdgeInsets.only(top: 3),
-                                        width: 18,
-                                        height: 3,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => context.push(AppRoutes.rooms),
-                    icon: const Icon(Icons.search_rounded, color: Colors.white),
-                    tooltip: strings.t('discover'),
-                  ),
-                ],
-              ),
+            child: MyVoiceNeonHeader(
+              tabs: _topTabKeys.map(strings.t).toList(),
+              selectedIndex: _selectedTopTab,
+              onTabSelected: (i) => setState(() => _selectedTopTab = i),
+              leadingIcon: Icons.add_home_work_rounded,
+              leadingTooltip: strings.t('create_game_room'),
+              onLeadingTap: _openCreateRoomSheet,
+              trailingIcon: Icons.search_rounded,
+              trailingTooltip: strings.t('discover'),
+              onTrailingTap: () => context.push(AppRoutes.rooms),
             ),
           ),
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/widgets/myvoice_neon_header.dart';
 import '../../home/presentation/home_screen.dart';
 
 /// Notifications & Messages screen (বার্তা / প্রজ্ঞাপন) with live 17-language support.
@@ -28,35 +29,12 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // Aurora Header
+              // Neon Concert Wave Header
               SliverToBoxAdapter(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    top: MediaQuery.paddingOf(context).top + 12,
-                    left: 16,
-                    right: 16,
-                    bottom: 14,
-                  ),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF18113A),
-                        Color(0xFF3E1E94),
-                        Color(0xFF0E7490),
-                      ],
-                    ),
-                  ),
-                  child: Text(
-                    strings.t('notifications'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                child: MyVoiceNeonHeader(
+                  tabs: [strings.t('notifications')],
+                  selectedIndex: 0,
+                  onTabSelected: (_) {},
                 ),
               ),
 
