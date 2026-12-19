@@ -9,6 +9,7 @@ import '../../features/games/presentation/games_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/messages/presentation/messages_screen.dart';
 import '../../features/moments/presentation/moments_screen.dart';
+import '../../features/profile/presentation/profile_detail_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/room/domain/voice_room_models.dart';
 import '../../features/room/presentation/voice_room_list_screen.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const String moments = '/moments';
   static const String messages = '/messages';
   static const String profile = '/profile';
+  static const String profileDetail = '/profile/detail';
   static const String wallet = '/wallet';
   static const String store = '/store';
   static const String rooms = '/rooms';
@@ -112,6 +114,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.profileDetail,
+        name: 'profileDetail',
+        builder: (context, state) => const ProfileDetailScreen(),
       ),
       GoRoute(
         path: AppRoutes.wallet,

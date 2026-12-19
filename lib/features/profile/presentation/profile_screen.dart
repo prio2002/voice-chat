@@ -444,13 +444,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   width: 72,
                                   height: 72,
                                   padding: const EdgeInsets.all(3),
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     gradient: LinearGradient(
-                                      colors: [
-                                        AppColors.secondary,
-                                        AppColors.accentPink,
-                                      ],
+                                      colors: ref
+                                          .watch(profileCustomizationProvider)
+                                          .equippedFrame
+                                          .colors,
                                     ),
                                   ),
                                   child: CircleAvatar(
@@ -512,7 +512,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: InkWell(
-                              onTap: () => _openEditProfileSheet(profile),
+                              onTap: () => context.push(AppRoutes.profileDetail),
+                              borderRadius: BorderRadius.circular(14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -608,11 +609,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () => _openEditProfileSheet(profile),
+                            onPressed: () =>
+                                context.push(AppRoutes.profileDetail),
                             icon: const Icon(
-                              Icons.edit_rounded,
+                              Icons.chevron_right_rounded,
                               color: Colors.white,
-                              size: 18,
+                              size: 26,
                             ),
                           ),
                         ],

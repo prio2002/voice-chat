@@ -130,22 +130,78 @@ abstract final class BadgesAndVehiclesCatalog {
   ];
 }
 
-/// Holds the active user's custom avatar photo bytes, edited name/bio,
-/// equipped Year Badge, and equipped Entrance Vehicle.
+/// Represents a decorative Avatar Frame users can equip on their Profile.
+class AvatarFrame {
+  const AvatarFrame({
+    required this.id,
+    required this.name,
+    required this.colors,
+    required this.priceDiamonds,
+  });
+
+  final String id;
+  final String name;
+  final List<Color> colors;
+  final int priceDiamonds;
+}
+
+abstract final class AvatarFramesCatalog {
+  static const List<AvatarFrame> all = [
+    AvatarFrame(
+      id: 'frame-aurora',
+      name: 'Aurora Halo',
+      colors: [Color(0xFF00D4FF), Color(0xFF7C4DFF), Color(0xFFFF4D8D)],
+      priceDiamonds: 0,
+    ),
+    AvatarFrame(
+      id: 'frame-gold',
+      name: 'Royal Gold Crown',
+      colors: [Color(0xFFFFD54F), Color(0xFFFF8F00)],
+      priceDiamonds: 5000,
+    ),
+    AvatarFrame(
+      id: 'frame-emerald',
+      name: 'Emerald Nova',
+      colors: [Color(0xFF10B981), Color(0xFF06B6D4)],
+      priceDiamonds: 3500,
+    ),
+    AvatarFrame(
+      id: 'frame-rose',
+      name: 'Rose Blossom',
+      colors: [Color(0xFFEC4899), Color(0xFFF43F5E)],
+      priceDiamonds: 4000,
+    ),
+  ];
+}
+
+/// Holds the active user's custom avatar/cover photo bytes, edited name/bio,
+/// photo album, family, CP partner, close friends, equipped frame, badge & vehicle.
 class ProfileCustomizationState {
   const ProfileCustomizationState({
     this.avatarBytes,
+    this.coverBytes,
     this.customDisplayName,
     this.customBio,
     this.equippedBadgeId = 'badge-2026',
     this.equippedVehicleId = 'ride-car',
+    this.equippedFrameId = 'frame-aurora',
+    this.familyName,
+    this.cpPartnerName,
+    this.closeFriends = const [],
+    this.albumPhotos = const [],
   });
 
   final Uint8List? avatarBytes;
+  final Uint8List? coverBytes;
   final String? customDisplayName;
   final String? customBio;
   final String equippedBadgeId;
   final String equippedVehicleId;
+  final String equippedFrameId;
+  final String? familyName;
+  final String? cpPartnerName;
+  final List<String> closeFriends;
+  final List<Uint8List> albumPhotos;
 
   HonorBadge get equippedBadge => BadgesAndVehiclesCatalog.badges.firstWhere(
         (b) => b.id == equippedBadgeId,
@@ -158,19 +214,36 @@ class ProfileCustomizationState {
         orElse: () => BadgesAndVehiclesCatalog.vehicles.first,
       );
 
+  AvatarFrame get equippedFrame => AvatarFramesCatalog.all.firstWhere(
+        (f) => f.id == equippedFrameId,
+        orElse: () => AvatarFramesCatalog.all.first,
+      );
+
   ProfileCustomizationState copyWith({
     Uint8List? avatarBytes,
+    Uint8List? coverBytes,
     String? customDisplayName,
     String? customBio,
     String? equippedBadgeId,
     String? equippedVehicleId,
+    String? equippedFrameId,
+    String? familyName,
+    String? cpPartnerName,
+    List<String>? closeFriends,
+    List<Uint8List>? albumPhotos,
   }) {
     return ProfileCustomizationState(
       avatarBytes: avatarBytes ?? this.avatarBytes,
+      coverBytes: coverBytes ?? this.coverBytes,
       customDisplayName: customDisplayName ?? this.customDisplayName,
       customBio: customBio ?? this.customBio,
       equippedBadgeId: equippedBadgeId ?? this.equippedBadgeId,
       equippedVehicleId: equippedVehicleId ?? this.equippedVehicleId,
+      equippedFrameId: equippedFrameId ?? this.equippedFrameId,
+      familyName: familyName ?? this.familyName,
+      cpPartnerName: cpPartnerName ?? this.cpPartnerName,
+      closeFriends: closeFriends ?? this.closeFriends,
+      albumPhotos: albumPhotos ?? this.albumPhotos,
     );
   }
 }
@@ -183,6 +256,14 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
     state = state.copyWith(avatarBytes: bytes);
   }
 
+  void setCoverBytes(Uint8List bytes) {
+    state = state.copyWith(coverBytes: bytes);
+  }
+
+  void addAlbumPhoto(Uint8List bytes) {
+    state = state.copyWith(albumPhotos: [...state.albumPhotos, bytes]);
+  }
+
   void updateDetails({String? displayName, String? bio}) {
     state = state.copyWith(
       customDisplayName:
@@ -193,12 +274,34 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
     );
   }
 
+  void setFamily(String name) {
+    if (name.trim().isEmpty) return;
+    state = state.copyWith(familyName: name.trim());
+  }
+
+  void setCpPartner(String name) {
+    if (name.trim().isEmpty) return;
+    state = state.copyWith(cpPartnerName: name.trim());
+  }
+
+  void addCloseFriend(String name) {
+    if (name.trim().isEmpty || state.closeFriends.length >= 9) return;
+    if (state.closeFriends.contains(name.trim())) return;
+    state = state.copyWith(
+      closeFriends: [...state.closeFriends, name.trim()],
+    );
+  }
+
   void equipBadge(String badgeId) {
     state = state.copyWith(equippedBadgeId: badgeId);
   }
 
   void equipVehicle(String vehicleId) {
     state = state.copyWith(equippedVehicleId: vehicleId);
+  }
+
+  void equipFrame(String frameId) {
+    state = state.copyWith(equippedFrameId: frameId);
   }
 }
 
