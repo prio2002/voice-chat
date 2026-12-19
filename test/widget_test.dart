@@ -5,11 +5,10 @@ import 'package:my_voice/app.dart';
 
 void main() {
   setUpAll(() {
-    // Prevent GoogleFonts from attempting HTTP downloads in headless unit tests.
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('MyVoiceApp renders the architecture setup screen', (
+  testWidgets('MyVoice navigation flow: Splash -> Login -> Home -> Voice Room', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -17,12 +16,25 @@ void main() {
         child: MyVoiceApp(),
       ),
     );
-    await tester.pumpAndSettle();
 
+    // 1. Splash screen renders
     expect(find.text('MyVoice'), findsOneWidget);
-    expect(
-      find.textContaining('Project architecture initialized.'),
-      findsOneWidget,
-    );
+    expect(find.text('Get Started'), findsOneWidget);
+
+    // 2. Navigate to Login screen
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome Back'), findsOneWidget);
+
+    // 3. Navigate to Home screen via Preview App UI
+    await tester.tap(find.text('Preview App UI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+
+    // 4. Open a Voice Room
+    await tester.tap(find.text('Late Night Bangla Adda'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Seat 5'), findsOneWidget);
   });
 }
