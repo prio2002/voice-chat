@@ -45,7 +45,6 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
   @override
   void dispose() {
     _chatController.dispose();
-    _controller.leaveRoom();
     _controller.dispose();
     super.dispose();
   }

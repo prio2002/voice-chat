@@ -120,6 +120,7 @@ class VoiceRoomController extends ChangeNotifier {
   StreamSubscription<VoiceAudioEvent>? _audioSub;
   StreamSubscription<List<RoomParticipant>>? _participantsSub;
   bool _disposed = false;
+  bool _hasLeftRoom = false;
 
   int get _agoraUid => currentUserId.hashCode.abs() % 2147483647;
 
@@ -311,13 +312,27 @@ class VoiceRoomController extends ChangeNotifier {
 
   /// Toggles taking an open seat (audience -> speaker) or leaving own seat (speaker -> audience).
   Future<void> toggleSeat(SpeakerSeat seat) async {
+    if (seat.seatNumber < 1 || seat.seatNumber > 8) {
+      _update(
+        _state.copyWith(errorMessage: 'Invalid seat number. Only 8 seats exist.'),
+      );
+      return;
+    }
+
     // Leaving own seat -> switch back to audience
     if (_state.mySeatNumber == seat.seatNumber) {
       await leaveSeat();
       return;
     }
 
-    if (seat.isOccupied) return;
+    if (seat.isOccupied) {
+      _update(
+        _state.copyWith(
+          errorMessage: 'Seat ${seat.seatNumber} is already occupied.',
+        ),
+      );
+      return;
+    }
 
     final repo = repository;
     if (repo == null) {
@@ -467,6 +482,8 @@ class VoiceRoomController extends ChangeNotifier {
 
   /// Leaves the Agora channel and removes membership from Supabase.
   Future<void> leaveRoom() async {
+    if (_hasLeftRoom) return;
+    _hasLeftRoom = true;
     await _participantsSub?.cancel();
     await _audioSub?.cancel();
     await _engine?.leaveChannel();
@@ -579,6 +596,10 @@ class VoiceRoomController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (!_hasLeftRoom) {
+      _hasLeftRoom = true;
+      repository?.leaveRoom(roomId: _state.room.id);
+    }
     _participantsSub?.cancel();
     _audioSub?.cancel();
     _engine?.dispose();

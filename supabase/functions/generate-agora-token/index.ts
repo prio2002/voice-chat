@@ -96,7 +96,63 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 4. Mint short-lived Agora RTC token (1 hour expiry)
+    // 4. Verify the user is active (not banned or suspended)
+    const { data: accountRow, error: accountError } = await supabase
+      .from("users")
+      .select("account_status")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (accountError || !accountRow || accountRow.account_status !== "active") {
+      return jsonResponse(
+        { error: "Account is not active. Access to voice rooms is denied." },
+        403,
+      );
+    }
+
+    // 5. If requesting publisher (speaker) token, verify user holds a valid speaker seat (1..8) or is room host
+    if (roleName === "publisher") {
+      const { data: roomRow } = await supabase
+        .from("voice_rooms")
+        .select("id, host_id, is_live")
+        .eq("agora_channel_name", channelName)
+        .maybeSingle();
+
+      if (!roomRow || !roomRow.is_live) {
+        return jsonResponse(
+          { error: "Voice room is not active." },
+          403,
+        );
+      }
+
+      if (roomRow.host_id !== user.id) {
+        const { data: memberRow } = await supabase
+          .from("room_members")
+          .select("role, seat_number")
+          .eq("room_id", roomRow.id)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        const hasValidSeat =
+          memberRow != null &&
+          (memberRow.role === "speaker" || memberRow.role === "host") &&
+          typeof memberRow.seat_number === "number" &&
+          memberRow.seat_number >= 1 &&
+          memberRow.seat_number <= 8;
+
+        if (!hasValidSeat) {
+          return jsonResponse(
+            {
+              error:
+                "Publisher token denied: you must hold an active speaker seat (1–8).",
+            },
+            403,
+          );
+        }
+      }
+    }
+
+    // 6. Mint short-lived Agora RTC token (1 hour expiry)
     const tokenExpirationSeconds = 3600;
     const privilegeExpirationSeconds = 3600;
     const rtcRole =

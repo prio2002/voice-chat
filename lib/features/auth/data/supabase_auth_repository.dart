@@ -143,6 +143,20 @@ class SupabaseAuthRepository implements AuthRepository {
 
   Future<AuthUser> _loadOrBuildUser(User supabaseUser) async {
     try {
+      final account = await _client
+          .from('users')
+          .select('account_status')
+          .eq('id', supabaseUser.id)
+          .maybeSingle();
+
+      final status = account?['account_status'] as String?;
+      if (status != null && status != 'active') {
+        await _client.auth.signOut();
+        throw const AuthFailure(
+          'Your account has been suspended or banned. Contact support.',
+        );
+      }
+
       final data = await _client
           .from('profiles')
           .select('display_name, username, avatar_url, bio')
@@ -159,6 +173,8 @@ class SupabaseAuthRepository implements AuthRepository {
           bio: (data['bio'] as String?) ?? '',
         );
       }
+    } on AuthFailure {
+      rethrow;
     } catch (_) {
       // Fall back to user metadata if profile query is temporarily unavailable.
     }

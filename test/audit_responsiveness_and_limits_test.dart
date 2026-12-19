@@ -1,0 +1,104 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:my_voice/app.dart';
+import 'package:my_voice/features/room/domain/voice_room_models.dart';
+import 'package:my_voice/features/room/presentation/voice_room_providers.dart';
+
+void main() {
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  testWidgets('Mobile viewport (375x812) renders bottom NavigationBar without overflow',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: MyVoiceApp()));
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Preview App UI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preview App UI'));
+    await tester.pumpAndSettle();
+
+    // Mobile uses NavigationBar, not NavigationRail
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+
+    // Visit all tabs on mobile
+    await tester.tap(find.text('Rooms'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore Voice Rooms'), findsOneWidget);
+
+    await tester.tap(find.text('Friends'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Your Friends'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('My Profile'), findsOneWidget);
+  });
+
+  testWidgets('Web/Desktop viewport (1280x800) renders NavigationRail without overflow',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: MyVoiceApp()));
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Preview App UI'));
+    await tester.pumpAndSettle();
+
+    // Wide screen uses NavigationRail, not bottom NavigationBar
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    // Open Voice Room on wide screen
+    await tester.tap(find.text('Late Night Bangla Adda'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Seat 8'), findsOneWidget);
+  });
+
+  test('Enforces strict 8-seat limit and rejects out-of-range or occupied seats',
+      () async {
+    final controller = VoiceRoomController(
+      room: sampleVoiceRooms.first,
+      currentUserId: 'me',
+      currentUserName: 'Prio',
+      currentUserInitials: 'PR',
+    );
+    addTearDown(controller.dispose);
+
+    expect(controller.state.seats.length, 8);
+
+    // Reject out-of-range seats (0 and 9)
+    await controller.toggleSeat(const SpeakerSeat(seatNumber: 9));
+    expect(controller.state.errorMessage, contains('Only 8 seats exist'));
+    expect(controller.state.mySeatNumber, isNull);
+
+    await controller.toggleSeat(const SpeakerSeat(seatNumber: 0));
+    expect(controller.state.errorMessage, contains('Only 8 seats exist'));
+
+    // Reject already occupied seat 1
+    await controller.toggleSeat(controller.state.seats[0]);
+    expect(controller.state.errorMessage, contains('already occupied'));
+    expect(controller.state.mySeatNumber, isNull);
+
+    // Claim valid open seat 8
+    await controller.toggleSeat(controller.state.seats[7]);
+    expect(controller.state.mySeatNumber, 8);
+    expect(controller.state.myRole, RoomRole.speaker);
+  });
+}
