@@ -38,7 +38,9 @@ void main() {
     // Visit all 5 tabs on mobile
     await tester.tap(find.text('খেলা'));
     await tester.pumpAndSettle();
-    expect(find.text('LUDO PARTY'), findsOneWidget);
+    expect(find.text('প্রবেশ ফি'), findsOneWidget);
+    expect(find.text('বহুজন'), findsOneWidget);
+    expect(find.text('1 vs 1'), findsOneWidget);
 
     await tester.tap(find.text('মুহূর্ত'));
     await tester.pumpAndSettle();
