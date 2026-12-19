@@ -110,11 +110,22 @@ class AgoraVoiceAudioEngine implements VoiceAudioEngine {
     );
 
     await engine.enableAudio();
-    await engine.enableAudioVolumeIndication(
-      interval: 300,
-      smooth: 3,
-      reportVad: true,
-    );
+    if (!kIsWeb) {
+      try {
+        await engine.setDefaultAudioRouteToSpeakerphone(true);
+      } catch (_) {
+        // Ignore on devices/platforms that manage speaker routing automatically.
+      }
+    }
+    try {
+      await engine.enableAudioVolumeIndication(
+        interval: 300,
+        smooth: 3,
+        reportVad: true,
+      );
+    } catch (_) {
+      // Volume indication is optional if unsupported on a platform.
+    }
 
     _engine = engine;
     _initialized = true;
@@ -186,13 +197,19 @@ class AgoraVoiceAudioEngine implements VoiceAudioEngine {
 
   @override
   Future<void> setLocalAudioMuted(bool muted) async {
-    await _engine?.muteLocalAudioStream(muted);
+    try {
+      await _engine?.muteLocalAudioStream(muted);
+    } catch (_) {}
   }
 
   @override
   Future<void> setSpeakerphoneOn(bool enabled) async {
     if (kIsWeb) return;
-    await _engine?.setEnableSpeakerphone(enabled);
+    try {
+      await _engine?.setEnableSpeakerphone(enabled);
+    } catch (_) {
+      // Avoid failing room join if audio route changes before channel connect finishes.
+    }
   }
 
   @override

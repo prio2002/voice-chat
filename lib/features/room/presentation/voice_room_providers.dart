@@ -635,12 +635,18 @@ class VoiceRoomController extends ChangeNotifier {
           errorMessage: e.message,
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      final detail = error.toString();
+      final isTokenError =
+          detail.contains('110') ||
+          detail.toLowerCase().contains('token') ||
+          detail.contains('109');
       _update(
         _state.copyWith(
           connectionStatus: VoiceConnectionStatus.error,
-          errorMessage:
-              'Agora audio connect failed. If App Certificate is enabled, switch to Testing Mode or deploy Supabase Edge Function.',
+          errorMessage: isTokenError
+              ? 'Agora Token required: disable App Certificate in Agora Console for Testing Mode, or connect Supabase.'
+              : 'Agora audio error: $detail',
         ),
       );
     }
