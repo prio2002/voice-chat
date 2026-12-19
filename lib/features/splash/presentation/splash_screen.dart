@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,10 @@ import '../../../core/config/app_config.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
+import '../../auth/presentation/auth_providers.dart';
 
-/// Animated brand splash screen that introduces MyVoice and navigates to Login.
-class SplashScreen extends StatefulWidget {
+/// Animated brand splash screen that checks for a persisted login session.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({
     super.key,
     this.autoNavigate = true,
@@ -19,10 +21,10 @@ class SplashScreen extends StatefulWidget {
   final bool autoNavigate;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   Timer? _navigationTimer;
@@ -36,11 +38,19 @@ class _SplashScreenState extends State<SplashScreen>
     )..repeat(reverse: true);
 
     if (widget.autoNavigate) {
-      _navigationTimer = Timer(const Duration(milliseconds: 2200), () {
-        if (mounted) {
-          context.go(AppRoutes.login);
-        }
+      _navigationTimer = Timer(const Duration(milliseconds: 1800), () {
+        _navigateNext();
       });
+    }
+  }
+
+  void _navigateNext() {
+    if (!mounted) return;
+    final authState = ref.read(authControllerProvider);
+    if (authState.isAuthenticated) {
+      context.go(AppRoutes.home);
+    } else {
+      context.go(AppRoutes.login);
     }
   }
 
@@ -54,6 +64,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       body: Container(
@@ -130,11 +141,14 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(),
                     GradientButton(
-                      label: 'Get Started',
+                      label: authState.isAuthenticated
+                          ? 'Continue to Rooms'
+                          : 'Get Started',
                       icon: Icons.arrow_forward_rounded,
+                      isLoading: authState.isInitializing,
                       onPressed: () {
                         _navigationTimer?.cancel();
-                        context.go(AppRoutes.login);
+                        _navigateNext();
                       },
                     ),
                     const SizedBox(height: 18),

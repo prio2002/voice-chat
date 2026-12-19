@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/gradient_button.dart';
+import 'auth_providers.dart';
 
-/// Responsive Login Screen for Android, iOS, and Web.
+/// Responsive Login Screen wired to Supabase AuthController.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,8 +22,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _isLoading = false;
-  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(authControllerProvider.notifier).clearMessages();
+    });
+  }
 
   @override
   void dispose() {
@@ -35,43 +41,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    final supabase = ref.read(supabaseClientProvider);
-
-    try {
-      if (supabase != null) {
-        await supabase.auth.signInWithPassword(
+    final success = await ref.read(authControllerProvider.notifier).signIn(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-      } else {
-        // UI preview mode when Supabase .env is not configured yet.
-        await Future<void>.delayed(const Duration(milliseconds: 350));
-      }
 
-      if (mounted) {
-        context.go(AppRoutes.home);
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = error.toString();
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (success && mounted) {
+      context.go(AppRoutes.home);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       body: Container(
@@ -135,7 +118,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (_errorMessage != null) ...[
+                            if (authState.errorMessage != null) ...[
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
@@ -148,7 +131,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  _errorMessage!,
+                                  authState.errorMessage!,
                                   style: const TextStyle(
                                     color: AppColors.error,
                                     fontSize: 13,
@@ -171,7 +154,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 if (text.isEmpty) {
                                   return 'Please enter your email';
                                 }
-                                if (!text.contains('@')) {
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(text)) {
                                   return 'Enter a valid email address';
                                 }
                                 return null;
@@ -209,11 +193,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 22),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () =>
+                                    context.go(AppRoutes.forgotPassword),
+                                child: const Text(
+                                  'Forgot Password?',
+                                  style: TextStyle(
+                                    color: AppColors.secondary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
                             GradientButton(
                               label: 'Sign In',
                               icon: Icons.login_rounded,
-                              isLoading: _isLoading,
+                              isLoading: authState.isLoading,
                               onPressed: _handleLogin,
                             ),
                             const SizedBox(height: 14),

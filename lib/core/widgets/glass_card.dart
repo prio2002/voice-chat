@@ -34,8 +34,15 @@ class GlassCard extends StatelessWidget {
     if (onTap == null) {
       return Container(
         decoration: decoration,
-        padding: padding,
-        child: child,
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(borderRadius),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: padding,
+            child: child,
+          ),
+        ),
       );
     }
 

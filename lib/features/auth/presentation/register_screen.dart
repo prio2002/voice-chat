@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/gradient_button.dart';
+import 'auth_providers.dart';
 
-/// Responsive Registration Screen for creating a new MyVoice account.
+/// Responsive Registration Screen wired to Supabase AuthController.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -22,10 +22,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _isLoading = false;
-  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(authControllerProvider.notifier).clearMessages();
+    });
+  }
 
   @override
   void dispose() {
@@ -33,52 +40,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    final supabase = ref.read(supabaseClientProvider);
-
-    try {
-      if (supabase != null) {
-        await supabase.auth.signUp(
+    final result = await ref.read(authControllerProvider.notifier).signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text,
-          data: {
-            'display_name': _displayNameController.text.trim(),
-            'username': _usernameController.text.trim().toLowerCase(),
-          },
+          displayName: _displayNameController.text.trim(),
+          username: _usernameController.text.trim().toLowerCase(),
         );
-      } else {
-        await Future<void>.delayed(const Duration(milliseconds: 350));
-      }
 
-      if (mounted) {
-        context.go(AppRoutes.home);
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = error.toString();
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (result != null && !result.requiresEmailConfirmation && mounted) {
+      context.go(AppRoutes.home);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       body: Container(
@@ -126,17 +110,42 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (_errorMessage != null) ...[
+                            if (authState.errorMessage != null) ...[
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: AppColors.error.withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.error.withValues(alpha: 0.4),
+                                  ),
                                 ),
                                 child: Text(
-                                  _errorMessage!,
+                                  authState.errorMessage!,
                                   style: const TextStyle(
                                     color: AppColors.error,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            if (authState.infoMessage != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColors.success.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color:
+                                        AppColors.success.withValues(alpha: 0.4),
+                                  ),
+                                ),
+                                child: Text(
+                                  authState.infoMessage!,
+                                  style: const TextStyle(
+                                    color: AppColors.success,
                                     fontSize: 13,
                                   ),
                                 ),
@@ -169,8 +178,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               validator: (value) {
                                 final text = value?.trim() ?? '';
-                                if (text.length < 3) {
-                                  return 'Username must be at least 3 characters';
+                                if (!RegExp(r'^[a-zA-Z0-9_]{3,24}$')
+                                    .hasMatch(text)) {
+                                  return 'Use 3–24 letters, numbers, or underscores';
                                 }
                                 return null;
                               },
@@ -187,7 +197,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               validator: (value) {
                                 final text = value?.trim() ?? '';
-                                if (!text.contains('@')) {
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(text)) {
                                   return 'Enter a valid email address';
                                 }
                                 return null;
@@ -197,8 +208,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             TextFormField(
                               controller: _passwordController,
                               obscureText: _obscurePassword,
-                              textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _handleRegister(),
+                              textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: 'Password',
                                 hintText: 'Minimum 6 characters',
@@ -225,11 +235,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 return null;
                               },
                             ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _confirmPasswordController,
+                              obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _handleRegister(),
+                              decoration: const InputDecoration(
+                                labelText: 'Confirm Password',
+                                hintText: 'Re-enter your password',
+                                prefixIcon: Icon(Icons.verified_user_outlined),
+                              ),
+                              validator: (value) {
+                                if (value != _passwordController.text) {
+                                  return 'Passwords do not match';
+                                }
+                                return null;
+                              },
+                            ),
                             const SizedBox(height: 22),
                             GradientButton(
                               label: 'Create Account',
                               icon: Icons.person_add_alt_1_rounded,
-                              isLoading: _isLoading,
+                              isLoading: authState.isLoading,
                               onPressed: _handleRegister,
                             ),
                           ],
