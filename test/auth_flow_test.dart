@@ -137,7 +137,13 @@ void main() {
     expect(find.textContaining('@prio_dev'), findsOneWidget);
 
     // Logout
-    await tester.scrollUntilVisible(find.text('Sign Out'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Sign Out'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Sign Out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign Out'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);

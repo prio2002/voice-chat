@@ -43,7 +43,9 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('আমি'), findsOneWidget);
+    expect(find.text('অনুগামী'), findsOneWidget);
+    expect(find.text('ওয়ালেট'), findsOneWidget);
   });
 
   testWidgets('Web/Desktop viewport (1280x800) renders NavigationRail without overflow',
