@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,9 +6,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_speaker_avatar.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../domain/voice_room_models.dart';
+import 'voice_room_providers.dart';
 
-/// Live Voice Room Screen with 8 speaker seats, mute controls, participants, and chat.
-class VoiceRoomScreen extends StatefulWidget {
+/// Live Voice Room Screen powered by Agora RTC + Supabase Realtime.
+class VoiceRoomScreen extends ConsumerStatefulWidget {
   const VoiceRoomScreen({
     super.key,
     required this.roomId,
@@ -18,17 +20,12 @@ class VoiceRoomScreen extends StatefulWidget {
   final VoiceRoomItem? room;
 
   @override
-  State<VoiceRoomScreen> createState() => _VoiceRoomScreenState();
+  ConsumerState<VoiceRoomScreen> createState() => _VoiceRoomScreenState();
 }
 
-class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
+class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
   final _chatController = TextEditingController();
-  late List<SpeakerSeat> _seats;
-  late List<RoomChatMessage> _messages;
-
-  int? _mySeatNumber;
-  bool _isMuted = false;
-  bool _isSpeakerOn = true;
+  late final VoiceRoomController _controller;
 
   VoiceRoomItem get _activeRoom {
     return widget.room ??
@@ -41,136 +38,31 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
   @override
   void initState() {
     super.initState();
-    final room = _activeRoom;
-    _seats = [
-      SpeakerSeat(
-        seatNumber: 1,
-        userId: 'host-1',
-        displayName: room.hostName,
-        initials: room.hostInitials,
-        avatarColor: room.accentColor,
-        isHost: true,
-        isSpeaking: true,
-      ),
-      const SpeakerSeat(
-        seatNumber: 2,
-        userId: 'user-2',
-        displayName: 'Nadia',
-        initials: 'NI',
-        avatarColor: Color(0xFFFF4D8D),
-        isSpeaking: true,
-      ),
-      const SpeakerSeat(
-        seatNumber: 3,
-        userId: 'user-3',
-        displayName: 'Tanvir',
-        initials: 'TA',
-        avatarColor: Color(0xFF00B8D9),
-        isMuted: true,
-      ),
-      const SpeakerSeat(
-        seatNumber: 4,
-        userId: 'user-4',
-        displayName: 'Farhana',
-        initials: 'FA',
-        avatarColor: Color(0xFF10B981),
-      ),
-      const SpeakerSeat(seatNumber: 5),
-      const SpeakerSeat(seatNumber: 6),
-      const SpeakerSeat(seatNumber: 7),
-      const SpeakerSeat(seatNumber: 8),
-    ];
-
-    _messages = [
-      RoomChatMessage(
-        id: 'sys-1',
-        senderName: 'System',
-        content: 'Welcome to ${room.title}! Be respectful and enjoy the chat.',
-        timestampLabel: 'Now',
-        isSystem: true,
-      ),
-      RoomChatMessage(
-        id: 'msg-1',
-        senderName: room.hostName,
-        content: 'Hey everyone! Tap any open seat to join us on the mic.',
-        timestampLabel: 'Just now',
-      ),
-      const RoomChatMessage(
-        id: 'msg-2',
-        senderName: 'Nadia',
-        content: 'Audio sounds super clear tonight!',
-        timestampLabel: 'Just now',
-      ),
-    ];
+    _controller = createVoiceRoomController(ref, _activeRoom);
+    Future.microtask(() => _controller.connect());
   }
 
   @override
   void dispose() {
     _chatController.dispose();
+    _controller.leaveRoom();
+    _controller.dispose();
     super.dispose();
-  }
-
-  void _toggleSeat(SpeakerSeat seat) {
-    setState(() {
-      if (_mySeatNumber == seat.seatNumber) {
-        _seats[seat.seatNumber - 1] = seat.copyWith(clearOccupant: true);
-        _mySeatNumber = null;
-        return;
-      }
-
-      if (seat.isOccupied) return;
-
-      if (_mySeatNumber != null) {
-        _seats[_mySeatNumber! - 1] = _seats[_mySeatNumber! - 1].copyWith(
-          clearOccupant: true,
-        );
-      }
-
-      _seats[seat.seatNumber - 1] = SpeakerSeat(
-        seatNumber: seat.seatNumber,
-        userId: 'me',
-        displayName: 'You',
-        initials: 'ME',
-        avatarColor: AppColors.primary,
-        isMuted: _isMuted,
-        isSpeaking: !_isMuted,
-      );
-      _mySeatNumber = seat.seatNumber;
-    });
-  }
-
-  void _toggleMute() {
-    setState(() {
-      _isMuted = !_isMuted;
-      if (_mySeatNumber != null) {
-        final seat = _seats[_mySeatNumber! - 1];
-        _seats[_mySeatNumber! - 1] = seat.copyWith(
-          isMuted: _isMuted,
-          isSpeaking: !_isMuted,
-        );
-      }
-    });
   }
 
   void _sendMessage() {
     final text = _chatController.text.trim();
     if (text.isEmpty) return;
-
-    setState(() {
-      _messages.add(
-        RoomChatMessage(
-          id: 'msg-${_messages.length + 1}',
-          senderName: 'You',
-          content: text,
-          timestampLabel: 'Now',
-        ),
-      );
-      _chatController.clear();
-    });
+    _controller.sendLocalMessage(text);
+    _chatController.clear();
   }
 
-  void _showParticipantsSheet() {
-    final occupiedSeats = _seats.where((s) => s.isOccupied).toList();
+  void _showParticipantsSheet(VoiceRoomState state) {
+    final speakers = state.seats.where((s) => s.isOccupied).toList();
+    final listeners = state.participants
+        .where((p) => p.role == RoomRole.listener)
+        .toList();
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -180,264 +72,406 @@ class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
       builder: (context) {
         return Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Live Participants (${occupiedSeats.length} speakers)',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              ...occupiedSeats.map(
-                (seat) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: AnimatedSpeakerAvatar(
-                    initials: seat.initials ?? '?',
-                    color: seat.avatarColor ?? AppColors.primary,
-                    size: 40,
-                    isHost: seat.isHost,
-                    isMuted: seat.isMuted,
-                  ),
-                  title: Text(seat.displayName ?? 'Speaker'),
-                  subtitle: Text(
-                    seat.isHost ? 'Room Host • Seat 1' : 'Seat ${seat.seatNumber}',
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                  trailing: Icon(
-                    seat.isMuted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                    color: seat.isMuted ? AppColors.error : AppColors.success,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Speakers (${speakers.length}/8) • Audience (${listeners.length})',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                ...speakers.map(
+                  (seat) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: AnimatedSpeakerAvatar(
+                      initials: seat.initials ?? '?',
+                      color: seat.avatarColor ?? AppColors.primary,
+                      size: 40,
+                      isHost: seat.isHost,
+                      isMuted: seat.isMuted,
+                    ),
+                    title: Text(seat.displayName ?? 'Speaker'),
+                    subtitle: Text(
+                      seat.isHost
+                          ? 'Host • Seat 1'
+                          : 'Speaker • Seat ${seat.seatNumber}',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                    trailing: Icon(
+                      seat.isMuted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                      color: seat.isMuted ? AppColors.error : AppColors.success,
+                    ),
+                  ),
+                ),
+                if (listeners.isNotEmpty) ...[
+                  const Divider(color: AppColors.border),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Audience',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  ...listeners.map(
+                    (listener) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: AnimatedSpeakerAvatar(
+                        initials: listener.initials,
+                        color: listener.avatarColor,
+                        size: 36,
+                      ),
+                      title: Text(listener.displayName),
+                      subtitle: const Text(
+                        'Listening',
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         );
       },
     );
   }
 
+  Future<void> _handleLeave() async {
+    await _controller.leaveRoom();
+    if (mounted) {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final room = _activeRoom;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF211648),
-              AppColors.background,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                children: [
-                  // Top room header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                          tooltip: 'Minimize room',
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                room.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                '${room.category} • ${room.listenerCount} listening',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _showParticipantsSheet,
-                          icon: const Icon(Icons.people_alt_rounded),
-                          tooltip: 'Participants',
-                        ),
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: const Icon(
-                            Icons.exit_to_app_rounded,
-                            color: AppColors.error,
-                          ),
-                          tooltip: 'Leave room',
-                        ),
-                      ],
-                    ),
-                  ),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final state = _controller.state;
+        final room = state.room;
 
-                  // 8 Speaker Seats Grid
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: GlassCard(
-                      padding: const EdgeInsets.all(14),
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _seats.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 8,
-                          mainAxisExtent: 94,
-                        ),
-                        itemBuilder: (context, index) {
-                          final seat = _seats[index];
-                          return _SpeakerSeatTile(
-                            seat: seat,
-                            onTap: () => _toggleSeat(seat),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-
-                  // Real-time Text Chat Feed
-                  Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      itemCount: _messages.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final msg = _messages[index];
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: msg.isSystem
-                                ? AppColors.primary.withValues(alpha: 0.14)
-                                : AppColors.surface.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppColors.border.withValues(alpha: 0.6),
+        return Scaffold(
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF211648),
+                  AppColors.background,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(
+                    children: [
+                      // Top room header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              onPressed: _handleLeave,
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                              ),
+                              tooltip: 'Leave room',
                             ),
-                          ),
-                          child: RichText(
-                            text: TextSpan(
-                              style: textTheme.bodyMedium,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    room.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      _ConnectionPill(
+                                        status: state.connectionStatus,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          state.isSpeaker
+                                              ? 'Speaker • Seat ${state.mySeatNumber ?? 1}'
+                                              : 'Audience',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _showParticipantsSheet(state),
+                              icon: const Icon(Icons.people_alt_rounded),
+                              tooltip: 'Participants',
+                            ),
+                            IconButton(
+                              onPressed: _handleLeave,
+                              icon: const Icon(
+                                Icons.exit_to_app_rounded,
+                                color: AppColors.error,
+                              ),
+                              tooltip: 'Leave room',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Connection error banner with Retry
+                      if (state.errorMessage != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.error.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: AppColors.error.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                TextSpan(
-                                  text: '${msg.senderName}: ',
-                                  style: TextStyle(
-                                    color: msg.isSystem
-                                        ? AppColors.secondary
-                                        : AppColors.accentPink,
-                                    fontWeight: FontWeight.w700,
+                                const Icon(
+                                  Icons.wifi_off_rounded,
+                                  color: AppColors.error,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    state.errorMessage!,
+                                    style: const TextStyle(
+                                      color: AppColors.error,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
-                                TextSpan(
-                                  text: msg.content,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
+                                TextButton(
+                                  onPressed: () => _controller.connect(),
+                                  child: const Text(
+                                    'Retry',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
+                        ),
 
-                  // Bottom Chat Input & Audio Controls
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
-                      border: Border(
-                        top: BorderSide(color: AppColors.border),
+                      // 8 Speaker Seats Grid
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                        child: GlassCard(
+                          padding: const EdgeInsets.all(14),
+                          child: GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: state.seats.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 4,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 8,
+                              mainAxisExtent: 94,
+                            ),
+                            itemBuilder: (context, index) {
+                              final seat = state.seats[index];
+                              return _SpeakerSeatTile(
+                                seat: seat,
+                                onTap: () => _controller.toggleSeat(seat),
+                              );
+                            },
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _chatController,
-                            onSubmitted: (_) => _sendMessage(),
-                            decoration: InputDecoration(
-                              hintText: 'Say something...',
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(
+
+                      // Real-time Text Chat Feed
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+                          itemCount: state.messages.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final msg = state.messages[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
-                                vertical: 12,
+                                vertical: 10,
                               ),
-                              suffixIcon: IconButton(
-                                onPressed: _sendMessage,
-                                icon: const Icon(
-                                  Icons.send_rounded,
-                                  color: AppColors.secondary,
-                                  size: 20,
+                              decoration: BoxDecoration(
+                                color: msg.isSystem
+                                    ? AppColors.primary.withValues(alpha: 0.14)
+                                    : AppColors.surface.withValues(alpha: 0.85),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppColors.border.withValues(alpha: 0.6),
+                                ),
+                              ),
+                              child: RichText(
+                                text: TextSpan(
+                                  style: textTheme.bodyMedium,
+                                  children: [
+                                    TextSpan(
+                                      text: '${msg.senderName}: ',
+                                      style: TextStyle(
+                                        color: msg.isSystem
+                                            ? AppColors.secondary
+                                            : AppColors.accentPink,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: msg.content,
+                                      style: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // Bottom Chat Input & Audio Controls
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                        decoration: const BoxDecoration(
+                          color: AppColors.surface,
+                          border: Border(
+                            top: BorderSide(color: AppColors.border),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _chatController,
+                                onSubmitted: (_) => _sendMessage(),
+                                decoration: InputDecoration(
+                                  hintText: 'Say something...',
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  suffixIcon: IconButton(
+                                    onPressed: _sendMessage,
+                                    icon: const Icon(
+                                      Icons.send_rounded,
+                                      color: AppColors.secondary,
+                                      size: 20,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 10),
+                            IconButton.filled(
+                              onPressed: state.isSpeaker
+                                  ? _controller.toggleMute
+                                  : null,
+                              style: IconButton.styleFrom(
+                                backgroundColor: state.isMuted
+                                    ? AppColors.error
+                                    : AppColors.primary,
+                              ),
+                              icon: Icon(
+                                state.isMuted
+                                    ? Icons.mic_off_rounded
+                                    : Icons.mic_rounded,
+                                color: Colors.white,
+                              ),
+                              tooltip: state.isSpeaker
+                                  ? (state.isMuted ? 'Unmute' : 'Mute')
+                                  : 'Take a seat to speak',
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton.filledTonal(
+                              onPressed: _controller.toggleSpeakerphone,
+                              icon: Icon(
+                                state.isSpeakerphoneOn
+                                    ? Icons.volume_up_rounded
+                                    : Icons.volume_off_rounded,
+                              ),
+                              tooltip: 'Toggle Speaker',
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 10),
-                        IconButton.filled(
-                          onPressed: _toggleMute,
-                          style: IconButton.styleFrom(
-                            backgroundColor: _isMuted
-                                ? AppColors.error
-                                : AppColors.primary,
-                          ),
-                          icon: Icon(
-                            _isMuted
-                                ? Icons.mic_off_rounded
-                                : Icons.mic_rounded,
-                            color: Colors.white,
-                          ),
-                          tooltip: _isMuted ? 'Unmute' : 'Mute',
-                        ),
-                        const SizedBox(width: 6),
-                        IconButton.filledTonal(
-                          onPressed: () {
-                            setState(() => _isSpeakerOn = !_isSpeakerOn);
-                          },
-                          icon: Icon(
-                            _isSpeakerOn
-                                ? Icons.volume_up_rounded
-                                : Icons.volume_off_rounded,
-                          ),
-                          tooltip: 'Toggle Speaker',
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+class _ConnectionPill extends StatelessWidget {
+  const _ConnectionPill({required this.status});
+
+  final VoiceConnectionStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (status) {
+      VoiceConnectionStatus.connected => ('LIVE AUDIO', AppColors.success),
+      VoiceConnectionStatus.connecting => ('CONNECTING', AppColors.warning),
+      VoiceConnectionStatus.reconnecting => ('RECONNECTING', AppColors.warning),
+      VoiceConnectionStatus.error => ('ERROR', AppColors.error),
+      VoiceConnectionStatus.disconnected => ('OFFLINE', AppColors.textMuted),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
@@ -489,7 +523,9 @@ class _SpeakerSeatTile extends StatelessWidget {
             ),
           const SizedBox(height: 6),
           Text(
-            seat.isOccupied ? (seat.displayName ?? 'Speaker') : 'Seat ${seat.seatNumber}',
+            seat.isOccupied
+                ? (seat.displayName ?? 'Speaker')
+                : 'Seat ${seat.seatNumber}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(

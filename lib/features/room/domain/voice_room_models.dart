@@ -1,5 +1,84 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Role of a participant inside a live voice room.
+enum RoomRole {
+  host,
+  speaker,
+  listener,
+}
+
+/// Connection lifecycle state for Agora RTC audio.
+enum VoiceConnectionStatus {
+  disconnected,
+  connecting,
+  connected,
+  reconnecting,
+  error,
+}
+
+/// Short-lived token payload returned by the Supabase `generate-agora-token` Edge Function.
+class AgoraTokenPayload {
+  const AgoraTokenPayload({
+    required this.token,
+    required this.appId,
+    required this.channelName,
+    required this.uid,
+    required this.isPublisher,
+    required this.expiresAt,
+  });
+
+  final String token;
+  final String appId;
+  final String channelName;
+  final int uid;
+  final bool isPublisher;
+  final DateTime expiresAt;
+}
+
+/// Represents a participant in a live voice room (speaker or audience listener).
+class RoomParticipant {
+  const RoomParticipant({
+    required this.userId,
+    required this.displayName,
+    required this.initials,
+    required this.avatarColor,
+    required this.role,
+    this.seatNumber,
+    this.isMuted = false,
+    this.isSpeaking = false,
+  });
+
+  final String userId;
+  final String displayName;
+  final String initials;
+  final Color avatarColor;
+  final RoomRole role;
+  final int? seatNumber;
+  final bool isMuted;
+  final bool isSpeaking;
+
+  bool get isSpeaker => role == RoomRole.host || role == RoomRole.speaker;
+
+  RoomParticipant copyWith({
+    RoomRole? role,
+    int? seatNumber,
+    bool clearSeat = false,
+    bool? isMuted,
+    bool? isSpeaking,
+  }) {
+    return RoomParticipant(
+      userId: userId,
+      displayName: displayName,
+      initials: initials,
+      avatarColor: avatarColor,
+      role: role ?? this.role,
+      seatNumber: clearSeat ? null : (seatNumber ?? this.seatNumber),
+      isMuted: isMuted ?? this.isMuted,
+      isSpeaking: isSpeaking ?? this.isSpeaking,
+    );
+  }
+}
+
 /// Represents a single speaker seat (1..8) inside a voice room.
 class SpeakerSeat {
   const SpeakerSeat({
@@ -79,7 +158,8 @@ class VoiceRoomItem {
     required this.listenerCount,
     required this.speakerCount,
     required this.description,
-  });
+    String? agoraChannelName,
+  }) : agoraChannelName = agoraChannelName ?? id;
 
   final String id;
   final String title;
@@ -90,12 +170,14 @@ class VoiceRoomItem {
   final int listenerCount;
   final int speakerCount;
   final String description;
+  final String agoraChannelName;
 }
 
-/// UI preview catalog of rooms (replaced by live Supabase queries once connected).
+/// UI preview catalog of rooms (used when Supabase `.env` is not configured yet).
 const List<VoiceRoomItem> sampleVoiceRooms = [
   VoiceRoomItem(
     id: 'room-101',
+    agoraChannelName: 'myvoice_room_101',
     title: 'Late Night Bangla Adda',
     category: 'Chill',
     hostName: 'Rafi Hasan',
@@ -107,6 +189,7 @@ const List<VoiceRoomItem> sampleVoiceRooms = [
   ),
   VoiceRoomItem(
     id: 'room-102',
+    agoraChannelName: 'myvoice_room_102',
     title: 'Acoustic Guitar & Singing',
     category: 'Music',
     hostName: 'Nadia Islam',
@@ -118,6 +201,7 @@ const List<VoiceRoomItem> sampleVoiceRooms = [
   ),
   VoiceRoomItem(
     id: 'room-103',
+    agoraChannelName: 'myvoice_room_103',
     title: 'Mobile Gaming Squad Lobby',
     category: 'Gaming',
     hostName: 'Tanvir Ahmed',
@@ -129,6 +213,7 @@ const List<VoiceRoomItem> sampleVoiceRooms = [
   ),
   VoiceRoomItem(
     id: 'room-104',
+    agoraChannelName: 'myvoice_room_104',
     title: 'English Speaking Practice',
     category: 'Learn',
     hostName: 'Farhana Akter',
@@ -140,6 +225,7 @@ const List<VoiceRoomItem> sampleVoiceRooms = [
   ),
   VoiceRoomItem(
     id: 'room-105',
+    agoraChannelName: 'myvoice_room_105',
     title: 'Cricket Match Live Watch',
     category: 'Sports',
     hostName: 'Sakib Chowdhury',

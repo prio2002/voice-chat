@@ -1,20 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../room/domain/voice_room_models.dart';
+import '../../room/domain/voice_room_repository.dart';
+import '../../room/presentation/voice_room_providers.dart';
 import '../../room/presentation/widgets/voice_room_card.dart';
 
 /// Home Screen displaying featured banner, category filters, and popular rooms.
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const _categories = ['All', 'Chill', 'Music', 'Gaming', 'Learn', 'Sports'];
   String _selectedCategory = 'All';
 
@@ -28,6 +31,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openCreateRoomSheet() {
     final titleController = TextEditingController();
     String selectedCategory = 'Chill';
+    bool isCreating = false;
+    String? errorText;
 
     showModalBottomSheet<void>(
       context: context,
@@ -68,6 +73,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  if (errorText != null) ...[
+                    Text(
+                      errorText!,
+                      style: const TextStyle(color: AppColors.error, fontSize: 13),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   TextField(
                     controller: titleController,
                     decoration: const InputDecoration(
@@ -94,23 +106,59 @@ class _HomeScreenState extends State<HomeScreen> {
                   GradientButton(
                     label: 'Go Live Now',
                     icon: Icons.mic_rounded,
-                    onPressed: () {
+                    isLoading: isCreating,
+                    onPressed: () async {
                       final title = titleController.text.trim().isEmpty
                           ? 'My Live Voice Room'
                           : titleController.text.trim();
-                      final newRoom = VoiceRoomItem(
-                        id: 'room-custom',
-                        title: title,
-                        category: selectedCategory,
-                        hostName: 'You',
-                        hostInitials: 'ME',
-                        accentColor: AppColors.primary,
-                        listenerCount: 1,
-                        speakerCount: 1,
-                        description: 'Live voice room created just now.',
-                      );
-                      Navigator.of(sheetContext).pop();
-                      context.push('/room/${newRoom.id}', extra: newRoom);
+                      final repo = ref.read(voiceRoomRepositoryProvider);
+
+                      if (repo == null) {
+                        final newRoom = VoiceRoomItem(
+                          id: 'room-custom',
+                          title: title,
+                          category: selectedCategory,
+                          hostName: 'You',
+                          hostInitials: 'ME',
+                          accentColor: AppColors.primary,
+                          listenerCount: 1,
+                          speakerCount: 1,
+                          description: 'Live voice room created just now.',
+                        );
+                        Navigator.of(sheetContext).pop();
+                        if (mounted) {
+                          this.context.push('/room/${newRoom.id}', extra: newRoom);
+                        }
+                        return;
+                      }
+
+                      setModalState(() {
+                        isCreating = true;
+                        errorText = null;
+                      });
+                      try {
+                        final created = await repo.createRoom(
+                          title: title,
+                          category: selectedCategory,
+                          description: 'Live voice room on MyVoice',
+                        );
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                        if (mounted) {
+                          this.context.push('/room/${created.id}', extra: created);
+                        }
+                      } on VoiceRoomFailure catch (e) {
+                        setModalState(() {
+                          isCreating = false;
+                          errorText = e.message;
+                        });
+                      } catch (_) {
+                        setModalState(() {
+                          isCreating = false;
+                          errorText = 'Failed to create room. Please try again.';
+                        });
+                      }
                     },
                   ),
                 ],
