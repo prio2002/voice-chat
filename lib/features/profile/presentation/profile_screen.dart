@@ -594,7 +594,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ],
                       ),
-                      onTap: () => _showFeatureNotice('ওয়ালেট'),
+                      onTap: () => context.push(AppRoutes.wallet),
                     ),
                     _ProfileMenuRow(
                       icon: Icons.workspace_premium_outlined,

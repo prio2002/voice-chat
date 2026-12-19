@@ -1,0 +1,936 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _DiamondPackage {
+  const _DiamondPackage({
+    required this.baseDiamonds,
+    required this.bonusDiamonds,
+    required this.priceBdt,
+  });
+
+  final int baseDiamonds;
+  final int bonusDiamonds;
+  final String priceBdt;
+
+  int get totalDiamonds => baseDiamonds + bonusDiamonds;
+}
+
+/// 3-tab Wallet Screen (ডায়মন্ড, বিনস, মুদ্রা) matching the 4Fun-style Wallet UI.
+class WalletScreen extends StatefulWidget {
+  const WalletScreen({super.key});
+
+  @override
+  State<WalletScreen> createState() => _WalletScreenState();
+}
+
+class _WalletScreenState extends State<WalletScreen>
+    with SingleTickerProviderStateMixin {
+  static const Color _inkDark = Color(0xFF1E2230);
+  static const Color _inkMuted = Color(0xFF8A8F9E);
+  static const Color _accentGold = Color(0xFFF5A623);
+
+  late final TabController _tabController;
+
+  int _diamondsBalance = 0;
+  int _beansBalance = 0;
+  int _coinsBalance = 0;
+  int _selectedPackageIndex = 0;
+
+  static const List<_DiamondPackage> _packages = [
+    _DiamondPackage(baseDiamonds: 1300, bonusDiamonds: 400, priceBdt: '13.10'),
+    _DiamondPackage(baseDiamonds: 10000, bonusDiamonds: 3000, priceBdt: '117.80'),
+    _DiamondPackage(baseDiamonds: 34000, bonusDiamonds: 9000, priceBdt: '355.80'),
+    _DiamondPackage(baseDiamonds: 100000, bonusDiamonds: 9000, priceBdt: '1070'),
+    _DiamondPackage(baseDiamonds: 500000, bonusDiamonds: 9000, priceBdt: '5235'),
+    _DiamondPackage(baseDiamonds: 1200000, bonusDiamonds: 9000, priceBdt: '11899'),
+    _DiamondPackage(baseDiamonds: 3650000, bonusDiamonds: 9000, priceBdt: '35999'),
+  ];
+
+  static const List<({int coins, int diamonds})> _coinExchanges = [
+    (coins: 1000, diamonds: 100),
+    (coins: 50000, diamonds: 5000),
+    (coins: 100000, diamonds: 10000),
+    (coins: 1000000, diamonds: 100000),
+    (coins: 10000000, diamonds: 1000000),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  String _formatNumber(int value) {
+    final s = value.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      final posFromEnd = s.length - i;
+      buffer.write(s[i]);
+      if (posFromEnd > 1 && posFromEnd % 3 == 1) {
+        buffer.write(',');
+      }
+    }
+    return buffer.toString();
+  }
+
+  void _showHistorySheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return const Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'লেনদেনের ইতিহাস',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 14),
+              Icon(Icons.receipt_long_rounded, size: 42, color: _inkMuted),
+              SizedBox(height: 8),
+              Text(
+                'এখনো কোনো লেনদেনের রেকর্ড নেই।',
+                style: TextStyle(color: _inkMuted, fontSize: 14),
+              ),
+              SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showNotice(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  void _exchangeDiamondsForCoins(int requiredDiamonds, int targetCoins) {
+    if (_diamondsBalance < requiredDiamonds) {
+      _showNotice('পর্যাপ্ত ডায়মন্ড নেই (প্রয়োজন $requiredDiamonds ডায়মন্ড)');
+      return;
+    }
+    setState(() {
+      _diamondsBalance -= requiredDiamonds;
+      _coinsBalance += targetCoins;
+    });
+    _showNotice('$targetCoins মুদ্রা সফলভাবে বিনিময় হয়েছে!');
+  }
+
+  void _exchangeBeansForDiamonds() {
+    if (_beansBalance < 4) {
+      _showNotice('কমপক্ষে 4 Beans থাকলে 1 ডায়মন্ডে বদলানো যাবে।');
+      return;
+    }
+    final gained = _beansBalance ~/ 4;
+    setState(() {
+      _beansBalance -= gained * 4;
+      _diamondsBalance += gained;
+    });
+    _showNotice('$gained ডায়মন্ড যোগ হয়েছে!');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => context.pop(),
+          icon: const Icon(Icons.chevron_left_rounded, color: _inkDark, size: 30),
+        ),
+        title: const Text(
+          'ওয়ালেট',
+          style: TextStyle(
+            color: _inkDark,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          TextButton(
+            onPressed: _showHistorySheet,
+            child: const Text(
+              'রেকর্ড করুন',
+              style: TextStyle(
+                color: _inkDark,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          labelColor: _accentGold,
+          unselectedLabelColor: _inkMuted,
+          indicatorColor: _accentGold,
+          indicatorWeight: 2.5,
+          labelStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+          tabs: const [
+            Tab(text: 'ডায়মন্ড'),
+            Tab(text: 'বিনস'),
+            Tab(text: 'মুদ্রা'),
+          ],
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildDiamondsTab(),
+              _buildBeansTab(),
+              _buildCoinsTab(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tab 1: ডায়মন্ড (Diamonds)
+  // ---------------------------------------------------------------------------
+  Widget _buildDiamondsTab() {
+    final selected = _packages[_selectedPackageIndex];
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _WalletBalanceBanner(
+                balance: _formatNumber(_diamondsBalance),
+                subtitle: 'অ্যাকাউন্টের ব্যালেন্স',
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFA84BFF), Color(0xFF7B2FF7)],
+                ),
+                icon: Icons.diamond_rounded,
+                iconColor: const Color(0xFF9333EA),
+                onHistoryTap: _showHistorySheet,
+              ),
+              const SizedBox(height: 16),
+
+              // প্রথম চার্জ Promo Header + 3-column Packages Grid
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F9FC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: const [
+                                Icon(
+                                  Icons.card_giftcard_rounded,
+                                  color: Color(0xFFE53935),
+                                  size: 26,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'প্রথম চার্জ',
+                                  style: TextStyle(
+                                    color: Color(0xFFE07A16),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                _PromoMiniBadge(
+                                  label: 'x400',
+                                  icon: Icons.diamond_rounded,
+                                ),
+                                SizedBox(width: 6),
+                                _PromoMiniBadge(
+                                  label: 'x3D',
+                                  icon: Icons.verified_rounded,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _accentGold,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _packages.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        mainAxisExtent: 122,
+                      ),
+                      itemBuilder: (context, index) {
+                        final pkg = _packages[index];
+                        final isSelected = index == _selectedPackageIndex;
+                        return InkWell(
+                          onTap: () {
+                            setState(() => _selectedPackageIndex = index);
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFFFFF8EC)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isSelected
+                                    ? _accentGold
+                                    : const Color(0xFFEAECEF),
+                                width: isSelected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.diamond_rounded,
+                                        color: Color(0xFF9B51E0),
+                                        size: 22,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        _formatNumber(pkg.baseDiamonds),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: _inkDark,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        '+${pkg.bonusDiamonds}',
+                                        style: const TextStyle(
+                                          color: Color(0xFFE07A16),
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                    horizontal: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? _accentGold
+                                        : const Color(0xFFE8EAEE),
+                                    borderRadius: const BorderRadius.vertical(
+                                      bottom: Radius.circular(12),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${pkg.priceBdt} BDT',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : const Color(0xFF555B6A),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Bottom Recharge Checkout Bar
+        Container(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            MediaQuery.paddingOf(context).bottom + 14,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'মোট: ',
+                    style: TextStyle(
+                      color: _inkDark,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.diamond_rounded,
+                    color: Color(0xFF9B51E0),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatNumber(selected.totalDiamonds),
+                    style: const TextStyle(
+                      color: _inkDark,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const Spacer(),
+                  const Text(
+                    'বিস্তারিত',
+                    style: TextStyle(color: _inkMuted, fontSize: 13),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: _inkMuted,
+                    size: 20,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: FilledButton(
+                  onPressed: () {
+                    _showNotice(
+                      '${selected.priceBdt} BDT রিচার্জ পেমেন্ট গেটওয়ে শীঘ্রই যুক্ত হবে।',
+                    );
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFF5A623),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  child: Text(
+                    '${selected.priceBdt} BDT রিচার্জ করুন',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tab 2: বিনস (Beans)
+  // ---------------------------------------------------------------------------
+  Widget _buildBeansTab() {
+    final convertibleDiamonds = _beansBalance ~/ 4;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _WalletBalanceBanner(
+          balance: _formatNumber(_beansBalance),
+          subtitle: 'অ্যাকাউন্ট ব্যালেন্স',
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFC800), Color(0xFFFF9500)],
+          ),
+          icon: Icons.monetization_on_rounded,
+          iconColor: const Color(0xFFFF9800),
+          onHistoryTap: _showHistorySheet,
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFEAECEF)),
+          ),
+          child: Column(
+            children: [
+              InkWell(
+                onTap: _exchangeBeansForDiamonds,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 20,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF5E0),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.currency_exchange_rounded,
+                          color: Color(0xFF9B51E0),
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Text(
+                          'বিনকে হীরাতে বদলান',
+                          style: TextStyle(
+                            color: _inkDark,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFFC2C6D2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF7F8FA),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(15),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '*4 Beans = 1 ডায়মন্ড',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: _inkMuted, fontSize: 13),
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Icon(
+                            Icons.help_outline_rounded,
+                            size: 16,
+                            color: _inkMuted,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '= $convertibleDiamonds ডায়মন্ড',
+                      style: const TextStyle(
+                        color: _inkDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tab 3: মুদ্রা (Coins)
+  // ---------------------------------------------------------------------------
+  Widget _buildCoinsTab() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _WalletBalanceBanner(
+          balance: _formatNumber(_coinsBalance),
+          subtitle: 'অ্যাকাউন্ট ব্যালেন্স',
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF8800), Color(0xFFFF3B30)],
+          ),
+          icon: Icons.stars_rounded,
+          iconColor: const Color(0xFFFFB300),
+          onHistoryTap: _showHistorySheet,
+        ),
+        const SizedBox(height: 16),
+
+        // Diamond Balance + Custom Exchange Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3EF),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.diamond_rounded,
+                          color: Color(0xFF9B51E0),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'ডায়মন্ডের ব্যালেন্স: $_diamondsBalance',
+                            style: const TextStyle(
+                              color: _inkDark,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      '💎 ১ টি ডায়মন্ড = 🪙 ১০ মুদ্রা',
+                      style: TextStyle(color: _inkMuted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: () {
+                  _showNotice('কাস্টম বিনিময়: ১ ডায়মন্ড = ১০ মুদ্রা');
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFE07A16),
+                  side: const BorderSide(color: Color(0xFFE07A16)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                child: const Text(
+                  'বিনিময় কাস্টমাইজ করুন',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Fixed Diamond -> Coin Exchange Rows
+        ..._coinExchanges.map((item) {
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.stars_rounded,
+                      color: Color(0xFFFFB300),
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${item.coins}',
+                        style: const TextStyle(
+                          color: _inkDark,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          _exchangeDiamondsForCoins(item.diamonds, item.coins),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFE07A16),
+                        side: const BorderSide(color: Color(0xFFE07A16)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.diamond_rounded,
+                        color: Color(0xFF9B51E0),
+                        size: 16,
+                      ),
+                      label: Text(
+                        '${item.diamonds}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, color: Color(0xFFEEEFF4)),
+            ],
+          );
+        }),
+
+        const SizedBox(height: 20),
+        const Text(
+          'যদি আপনার রিচার্জ সম্পূর্ণ না হয় তবে সাহায্যের জন্য এখানে ক্লিক করুন',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: _inkMuted, fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: OutlinedButton(
+            onPressed: () => _showNotice('হেল্প সেন্টার: support@myvoice.app'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _accentGold,
+              side: const BorderSide(color: _accentGold),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            child: const Text(
+              'হেল্প সেন্টার',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+class _WalletBalanceBanner extends StatelessWidget {
+  const _WalletBalanceBanner({
+    required this.balance,
+    required this.subtitle,
+    required this.gradient,
+    required this.icon,
+    required this.iconColor,
+    required this.onHistoryTap,
+  });
+
+  final String balance;
+  final String subtitle;
+  final Gradient gradient;
+  final IconData icon;
+  final Color iconColor;
+  final VoidCallback onHistoryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 132,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: 0,
+            top: 0,
+            child: InkWell(
+              onTap: onHistoryTap,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.24),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'ইতিহাস',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              const SizedBox(width: 14),
+              Container(
+                width: 68,
+                height: 68,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: iconColor, size: 40),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      balance,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PromoMiniBadge extends StatelessWidget {
+  const _PromoMiniBadge({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFFFE0B2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: const Color(0xFF9B51E0)),
+          const SizedBox(width: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFFE07A16),
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

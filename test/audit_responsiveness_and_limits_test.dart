@@ -54,6 +54,20 @@ void main() {
     expect(find.text('আমি'), findsOneWidget);
     expect(find.text('অনুগামী'), findsOneWidget);
     expect(find.text('ওয়ালেট'), findsOneWidget);
+
+    // Open Wallet and verify all 3 tabs (ডায়মন্ড, বিনস, মুদ্রা)
+    await tester.tap(find.text('ওয়ালেট'));
+    await tester.pumpAndSettle();
+    expect(find.text('ডায়মন্ড'), findsOneWidget);
+    expect(find.text('13.10 BDT রিচার্জ করুন'), findsOneWidget);
+
+    await tester.tap(find.text('বিনস'));
+    await tester.pumpAndSettle();
+    expect(find.text('বিনকে হীরাতে বদলান'), findsOneWidget);
+
+    await tester.tap(find.text('মুদ্রা'));
+    await tester.pumpAndSettle();
+    expect(find.text('বিনিময় কাস্টমাইজ করুন'), findsOneWidget);
   });
 
   testWidgets('Web/Desktop viewport (1280x800) renders NavigationRail without overflow',
