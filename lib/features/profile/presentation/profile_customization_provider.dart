@@ -189,6 +189,10 @@ class ProfileCustomizationState {
     this.cpPartnerName,
     this.closeFriends = const [],
     this.albumPhotos = const [],
+    this.gender,
+    this.countryCode,
+    this.birthDate,
+    this.interests = const [],
   });
 
   final Uint8List? avatarBytes;
@@ -202,6 +206,10 @@ class ProfileCustomizationState {
   final String? cpPartnerName;
   final List<String> closeFriends;
   final List<Uint8List> albumPhotos;
+  final String? gender;
+  final String? countryCode;
+  final DateTime? birthDate;
+  final List<String> interests;
 
   HonorBadge get equippedBadge => BadgesAndVehiclesCatalog.badges.firstWhere(
         (b) => b.id == equippedBadgeId,
@@ -231,6 +239,10 @@ class ProfileCustomizationState {
     String? cpPartnerName,
     List<String>? closeFriends,
     List<Uint8List>? albumPhotos,
+    String? gender,
+    String? countryCode,
+    DateTime? birthDate,
+    List<String>? interests,
   }) {
     return ProfileCustomizationState(
       avatarBytes: avatarBytes ?? this.avatarBytes,
@@ -244,6 +256,10 @@ class ProfileCustomizationState {
       cpPartnerName: cpPartnerName ?? this.cpPartnerName,
       closeFriends: closeFriends ?? this.closeFriends,
       albumPhotos: albumPhotos ?? this.albumPhotos,
+      gender: gender ?? this.gender,
+      countryCode: countryCode ?? this.countryCode,
+      birthDate: birthDate ?? this.birthDate,
+      interests: interests ?? this.interests,
     );
   }
 }
@@ -289,6 +305,21 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
     if (state.closeFriends.contains(name.trim())) return;
     state = state.copyWith(
       closeFriends: [...state.closeFriends, name.trim()],
+    );
+  }
+
+  /// Saves the answers collected by the first-run profile setup wizard.
+  void applySetup({
+    String? gender,
+    String? countryCode,
+    DateTime? birthDate,
+    List<String>? interests,
+  }) {
+    state = state.copyWith(
+      gender: gender,
+      countryCode: countryCode,
+      birthDate: birthDate,
+      interests: interests,
     );
   }
 

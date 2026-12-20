@@ -20,10 +20,15 @@ void main() {
 
     // 1. Splash screen renders
     expect(find.text('MyVoice'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('শুরু করুন'), findsOneWidget);
 
     // 2. Navigate to Login screen
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    expect(find.text('লাইভ ভয়েস রুম, আসল বন্ধুত্ব'), findsOneWidget);
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
 

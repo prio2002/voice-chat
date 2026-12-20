@@ -234,6 +234,120 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Sentinel error shown (localized by the UI) when Supabase is not configured.
+  static const String notConfiguredCode = 'auth.not_configured';
+
+  Future<bool> signInWithSocial(SocialProvider provider) async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo == null) {
+      state = state.copyWith(errorMessage: notConfiguredCode, clearInfo: true);
+      return false;
+    }
+    state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
+    try {
+      await repo.signInWithSocial(provider);
+      state = state.copyWith(isLoading: false);
+      return true;
+    } on AuthFailure catch (failure) {
+      state = state.copyWith(isLoading: false, errorMessage: failure.message);
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Social sign-in failed. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> sendPhoneOtp(String phone) async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo == null) {
+      state = state.copyWith(errorMessage: notConfiguredCode, clearInfo: true);
+      return false;
+    }
+    state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
+    try {
+      await repo.sendPhoneOtp(phone: phone);
+      state = state.copyWith(isLoading: false);
+      return true;
+    } on AuthFailure catch (failure) {
+      state = state.copyWith(isLoading: false, errorMessage: failure.message);
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Could not send the SMS code. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> verifyPhoneOtp(String phone, String code) async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo == null) {
+      state = state.copyWith(errorMessage: notConfiguredCode, clearInfo: true);
+      return false;
+    }
+    state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
+    try {
+      final user = await repo.verifyPhoneOtp(phone: phone, code: code);
+      state = state.copyWith(
+        user: user,
+        isLoading: false,
+        isInitializing: false,
+      );
+      return true;
+    } on AuthFailure catch (failure) {
+      state = state.copyWith(isLoading: false, errorMessage: failure.message);
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Could not verify the code. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Finishes "Quick registration": a real Supabase anonymous account when the
+  /// backend is configured, otherwise a local on-device account so the app
+  /// stays fully usable.
+  Future<bool> completeQuickRegistration({required String nickname}) async {
+    final name = nickname.trim();
+    final repo = ref.read(authRepositoryProvider);
+    if (repo != null) {
+      state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
+      try {
+        final user = await repo.signInAnonymously(displayName: name);
+        state = state.copyWith(
+          user: user,
+          isLoading: false,
+          isInitializing: false,
+        );
+        return true;
+      } on AuthFailure catch (failure) {
+        state = state.copyWith(isLoading: false, errorMessage: failure.message);
+        return false;
+      }
+    }
+
+    final handle = name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '');
+    state = state.copyWith(
+      user: AuthUser(
+        id: 'quick-${DateTime.now().millisecondsSinceEpoch}',
+        email: '',
+        displayName: name,
+        username: handle.isEmpty ? 'voice_user' : handle,
+      ),
+      isLoading: false,
+      isInitializing: false,
+      clearError: true,
+      clearInfo: true,
+    );
+    return true;
+  }
+
   Future<bool> signOut() async {
     final repo = ref.read(authRepositoryProvider);
     if (repo == null) {

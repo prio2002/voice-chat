@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/phone_login_screen.dart';
+import '../../features/auth/presentation/profile_setup_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
 import '../../features/games/presentation/games_screen.dart';
@@ -23,6 +26,9 @@ import '../widgets/main_shell.dart';
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
+  static const String emailLogin = '/login/email';
+  static const String phoneLogin = '/login/phone';
+  static const String setup = '/setup';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
@@ -51,7 +57,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         name: 'login',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.emailLogin,
+        name: 'emailLogin',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.phoneLogin,
+        name: 'phoneLogin',
+        builder: (context, state) => const PhoneLoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.setup,
+        name: 'setup',
+        builder: (context, state) => const ProfileSetupScreen(),
       ),
       GoRoute(
         path: AppRoutes.register,

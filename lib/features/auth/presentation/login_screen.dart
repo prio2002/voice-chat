@@ -86,6 +86,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        onPressed: () => context.go(AppRoutes.login),
+                      ),
+                    ),
                     Center(
                       child: Container(
                         width: 72,

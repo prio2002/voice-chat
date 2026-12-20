@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import '../domain/auth_repository.dart';
@@ -114,6 +115,98 @@ class SupabaseAuthRepository implements AuthRepository {
       throw AuthFailure(_mapAuthError(e));
     } catch (_) {
       throw const AuthFailure('Could not send password reset email. Try again later.');
+    }
+  }
+
+  @override
+  Future<void> signInWithSocial(SocialProvider provider) async {
+    final oauth = switch (provider) {
+      SocialProvider.google => OAuthProvider.google,
+      SocialProvider.facebook => OAuthProvider.facebook,
+      SocialProvider.twitter => OAuthProvider.twitter,
+    };
+    try {
+      await _client.auth.signInWithOAuth(
+        oauth,
+        redirectTo: _redirectUrl(),
+      );
+    } on AuthException catch (e) {
+      throw AuthFailure(_mapAuthError(e));
+    } catch (_) {
+      throw const AuthFailure('Social sign-in failed. Please try again.');
+    }
+  }
+
+  /// Web returns to the current page; mobile returns through the app deep link.
+  String? _redirectUrl() {
+    if (!kIsWeb) return 'io.supabase.myvoice://login-callback/';
+    final base = Uri.base;
+    return Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: base.path,
+    ).toString();
+  }
+
+  @override
+  Future<void> sendPhoneOtp({required String phone}) async {
+    try {
+      await _client.auth.signInWithOtp(phone: phone);
+    } on AuthException catch (e) {
+      throw AuthFailure(_mapAuthError(e));
+    } catch (_) {
+      throw const AuthFailure('Could not send the SMS code. Please try again.');
+    }
+  }
+
+  @override
+  Future<AuthUser> verifyPhoneOtp({
+    required String phone,
+    required String code,
+  }) async {
+    try {
+      final response = await _client.auth.verifyOTP(
+        phone: phone,
+        token: code.trim(),
+        type: OtpType.sms,
+      );
+      final user = response.user;
+      if (user == null) {
+        throw const AuthFailure('The code is invalid or expired.');
+      }
+      return await _loadOrBuildUser(user);
+    } on AuthException catch (e) {
+      throw AuthFailure(_mapAuthError(e));
+    } catch (e) {
+      if (e is AuthFailure) rethrow;
+      throw const AuthFailure('Could not verify the code. Please try again.');
+    }
+  }
+
+  @override
+  Future<AuthUser> signInAnonymously({required String displayName}) async {
+    try {
+      final response = await _client.auth.signInAnonymously(
+        data: {'display_name': displayName.trim()},
+      );
+      final user = response.user;
+      if (user == null) {
+        throw const AuthFailure('Could not create a quick account.');
+      }
+      try {
+        await _client
+            .from('profiles')
+            .update({'display_name': displayName.trim()}).eq('id', user.id);
+      } catch (_) {
+        // Profile row is created by a DB trigger; name sync is best-effort.
+      }
+      return await _loadOrBuildUser(user);
+    } on AuthException catch (e) {
+      throw AuthFailure(_mapAuthError(e));
+    } catch (e) {
+      if (e is AuthFailure) rethrow;
+      throw const AuthFailure('Quick registration is not available right now.');
     }
   }
 

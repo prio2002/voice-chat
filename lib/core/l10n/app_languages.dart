@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auth_strings.dart';
+
 /// Supported language metadata covering Bangladesh, India, Saudi Arabia,
 /// Singapore, Philippines, Nigeria, and Global English.
 class AppLanguage {
@@ -701,7 +703,11 @@ class AppStrings {
   };
 
   String t(String key) {
-    return _dict[langCode]?[key] ?? _dict['en']?[key] ?? key;
+    return _dict[langCode]?[key] ??
+        AuthL10n.lookup(langCode, key) ??
+        _dict['en']?[key] ??
+        AuthL10n.lookup('en', key) ??
+        key;
   }
 
   TextDirection get textDirection =>

@@ -19,7 +19,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const ProviderScope(child: MyVoiceApp()));
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Preview App UI'));
@@ -80,7 +84,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const ProviderScope(child: MyVoiceApp()));
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Preview App UI'));

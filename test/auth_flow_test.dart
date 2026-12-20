@@ -77,6 +77,51 @@ class FakeAuthRepository implements AuthRepository {
     passwordResetEmails.add(email.trim().toLowerCase());
   }
 
+  final List<SocialProvider> socialRequests = [];
+  final List<String> otpRequests = [];
+
+  @override
+  Future<void> signInWithSocial(SocialProvider provider) async {
+    socialRequests.add(provider);
+  }
+
+  @override
+  Future<void> sendPhoneOtp({required String phone}) async {
+    otpRequests.add(phone);
+  }
+
+  @override
+  Future<AuthUser> verifyPhoneOtp({
+    required String phone,
+    required String code,
+  }) async {
+    if (code != '123456') {
+      throw const AuthFailure('The code is invalid or expired.');
+    }
+    final user = AuthUser(
+      id: 'phone-$phone',
+      email: '',
+      displayName: 'Phone User',
+      username: 'phone_user',
+    );
+    _currentUser = user;
+    _controller.add(user);
+    return user;
+  }
+
+  @override
+  Future<AuthUser> signInAnonymously({required String displayName}) async {
+    final user = AuthUser(
+      id: 'guest-1',
+      email: '',
+      displayName: displayName,
+      username: 'guest',
+    );
+    _currentUser = user;
+    _controller.add(user);
+    return user;
+  }
+
   @override
   Future<void> signOut() async {
     _currentUser = null;
@@ -107,7 +152,11 @@ void main() {
     await tester.pump();
 
     // Splash -> Login -> Register
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Create Account'));
     await tester.pumpAndSettle();
@@ -146,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign Out'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('লাইভ ভয়েস রুম, আসল বন্ধুত্ব'), findsOneWidget);
   });
 
   testWidgets('Email login handles invalid password error and succeeds on valid credentials',
@@ -172,7 +221,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
@@ -212,7 +265,13 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('শুরু করুন'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Forgot Password?'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Forgot Password?'));
     await tester.pumpAndSettle();
@@ -250,9 +309,9 @@ void main() {
     await tester.pump();
 
     // Splash recognizes persisted session
-    expect(find.text('Continue to Rooms'), findsOneWidget);
+    expect(find.text('শুরু করুন'), findsOneWidget);
 
-    await tester.tap(find.text('Continue to Rooms'));
+    await tester.tap(find.text('শুরু করুন'));
     await tester.pumpAndSettle();
     expect(find.text('Popular Voice Rooms'), findsOneWidget);
   });
