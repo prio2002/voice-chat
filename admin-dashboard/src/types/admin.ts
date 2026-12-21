@@ -1,81 +1,95 @@
-export type UserRole = "user" | "moderator" | "admin";
-export type AccountStatus = "active" | "suspended" | "banned";
-export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
+export type AdminRole =
+  | 'Super Admin'
+  | 'Manager'
+  | 'Super Admin Assistant'
+  | 'Regional Admin'
+  | 'BD Admin'
+  | 'Agency Admin'
+  | 'Customer Support Admin'
+  | 'Finance Admin';
 
 export interface AdminSession {
   id: string;
   email: string;
-  displayName: string;
-  role: Exclude<UserRole, "user">;
-  isPreviewMode: boolean;
+  name: string;
+  role: AdminRole;
+  avatarInitials: string;
+  region?: string;
+  isDemo: boolean;
 }
 
-export interface AdminUserRecord {
+export type DateRangeKey = 'today' | 'yesterday' | '7d' | '30d' | '90d' | 'custom';
+
+export type NavSectionId =
+  | 'dashboard'
+  | 'regional-dashboard'
+  | 'users-all'
+  | 'users-online'
+  | 'users-reports'
+  | 'admins-hierarchy'
+  | 'admins-roles'
+  | 'rooms-all'
+  | 'rooms-live'
+  | 'moments-all'
+  | 'games-ludo'
+  | 'rewards-weekly'
+  | 'rewards-events'
+  | 'gifts-catalog'
+  | 'vip-svip'
+  | 'finance-recharge'
+  | 'finance-withdraw'
+  | 'finance-merchants'
+  | 'comm-notices'
+  | 'comm-support'
+  | 'system-settings'
+  | 'system-logs';
+
+export interface NavGroup {
   id: string;
-  email: string;
+  label: string;
+  iconName: string;
+  badge?: number;
+  items: {
+    id: NavSectionId;
+    label: string;
+    phase: number;
+    badge?: number;
+  }[];
+}
+
+export interface ManagedUser {
+  id: string;
+  userId: string;
   username: string;
-  displayName: string;
-  role: UserRole;
-  accountStatus: AccountStatus;
-  isOnline: boolean;
-  createdAt: string;
+  country: string;
+  status: 'Online' | 'Offline' | 'Banned' | 'Suspended';
+  vipLevel: 'VIP' | 'SVIP' | 'Gold' | 'Silver' | '-';
+  coins: number;
+  diamonds: number;
+  joined: string;
+  avatarColor: string;
 }
 
-export interface VoiceRoomRecord {
-  id: string;
-  title: string;
-  category: string;
-  hostName: string;
-  agoraChannelName: string;
-  maxSpeakers: number;
-  isLive: boolean;
-  createdAt: string;
-}
-
-export interface ReportRecord {
-  id: string;
-  reporterName: string;
-  reportedUserName: string | null;
-  roomTitle: string | null;
-  reason: string;
-  details: string;
-  status: ReportStatus;
-  createdAt: string;
-}
-
-export interface AnalyticsSummary {
-  totalUsers: number;
+export interface CountryPerformance {
+  country: string;
+  flag: string;
+  lastMonth: number;
+  currentMonth: number;
+  trendPercent: number;
   activeUsers: number;
-  bannedUsers: number;
-  liveRooms: number;
-  totalRooms: number;
-  openReports: number;
-  resolvedReports: number;
 }
 
-/**
- * Role-Based Access Control (RBAC) helpers.
- * Backend authorization is ALSO strictly enforced by PostgreSQL RLS (`public.is_admin()`).
- */
-export function canAccessAdminDashboard(
-  role: UserRole,
-  status: AccountStatus,
-): boolean {
-  return (role === "admin" || role === "moderator") && status === "active";
+export interface ActivityEvent {
+  id: string;
+  type: 'gift' | 'user' | 'room' | 'report' | 'withdraw';
+  title: string;
+  detail: string;
+  timeAgo: string;
 }
 
-export function canBanUsers(role: UserRole): boolean {
-  return role === "admin";
-}
-
-export function canManageRoles(role: UserRole): boolean {
-  return role === "admin";
-}
-
-export function canModerateRooms(role: UserRole): boolean {
-  return role === "admin" || role === "moderator";
-}
-
-export function canModerateReports(role: UserRole): boolean {
-  return role === "admin" || role === "moderator";
+export interface ServerServiceHealth {
+  name: string;
+  provider: string;
+  status: 'Healthy' | 'Degraded' | 'Down';
+  latencyMs: number;
 }

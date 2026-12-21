@@ -1,322 +1,115 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  BarChart3,
-  Flag,
-  LogOut,
-  Menu,
-  Radio,
-  RefreshCw,
-  Shield,
-  Users,
-  X,
-} from "lucide-react";
-import { AdminLogin } from "./components/AdminLogin";
-import { AnalyticsView } from "./components/AnalyticsView";
-import { ReportsView } from "./components/ReportsView";
-import { RoomsView } from "./components/RoomsView";
-import { UsersView } from "./components/UsersView";
-import {
-  closeVoiceRoom,
-  computeAnalytics,
-  deleteVoiceRoom,
-  fetchAdminUsers,
-  fetchReports,
-  fetchVoiceRooms,
-  restoreAdminSession,
-  signOutAdmin,
-  updateReportStatus,
-  updateUserRole,
-  updateUserStatus,
-} from "./services/adminService";
-import type {
-  AccountStatus,
-  AdminSession,
-  AdminUserRecord,
-  ReportRecord,
-  ReportStatus,
-  UserRole,
-  VoiceRoomRecord,
-} from "./types/admin";
+import { useState } from 'react';
+import { ArrowLeft, Layers, Sparkles } from 'lucide-react';
+import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
+import { MainDashboard } from './components/dashboard/MainDashboard';
+import { AdminSidebar } from './components/layout/AdminSidebar';
+import { TopNavbar } from './components/layout/TopNavbar';
+import { ADMIN_NAV_GROUPS } from './data/demoData';
+import type { AdminSession, NavSectionId } from './types/admin';
 
-type TabId = "analytics" | "users" | "rooms" | "reports";
+const IS_SUPABASE_CONFIGURED = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+);
 
 export function App() {
   const [session, setSession] = useState<AdminSession | null>(null);
-  const [checkingSession, setCheckingSession] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabId>("analytics");
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
 
-  const [users, setUsers] = useState<AdminUserRecord[]>([]);
-  const [rooms, setRooms] = useState<VoiceRoomRecord[]>([]);
-  const [reports, setReports] = useState<ReportRecord[]>([]);
-  const [loadingData, setLoadingData] = useState(false);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3200);
+  };
 
-  const loadDashboardData = useCallback(async () => {
-    setLoadingData(true);
-    setErrorBanner(null);
-    try {
-      const [u, r, rep] = await Promise.all([
-        fetchAdminUsers(),
-        fetchVoiceRooms(),
-        fetchReports(),
-      ]);
-      setUsers(u);
-      setRooms(r);
-      setReports(rep);
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to load admin data.",
-      );
-    } finally {
-      setLoadingData(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    restoreAdminSession()
-      .then((restored) => {
-        if (restored) setSession(restored);
-      })
-      .finally(() => setCheckingSession(false));
-  }, []);
-
-  useEffect(() => {
-    if (session) {
-      void loadDashboardData();
-    }
-  }, [session, loadDashboardData]);
-
-  async function handleStatusChange(userId: string, nextStatus: AccountStatus) {
-    setErrorBanner(null);
-    try {
-      await updateUserStatus(userId, nextStatus);
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === userId ? { ...u, accountStatus: nextStatus } : u,
-        ),
-      );
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to update user status.",
-      );
-    }
-  }
-
-  async function handleRoleChange(userId: string, nextRole: UserRole) {
-    setErrorBanner(null);
-    try {
-      await updateUserRole(userId, nextRole);
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, role: nextRole } : u)),
-      );
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to update user role.",
-      );
-    }
-  }
-
-  async function handleCloseRoom(roomId: string) {
-    setErrorBanner(null);
-    try {
-      await closeVoiceRoom(roomId);
-      setRooms((prev) =>
-        prev.map((r) => (r.id === roomId ? { ...r, isLive: false } : r)),
-      );
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to close room.",
-      );
-    }
-  }
-
-  async function handleDeleteRoom(roomId: string) {
-    setErrorBanner(null);
-    try {
-      await deleteVoiceRoom(roomId);
-      setRooms((prev) => prev.filter((r) => r.id !== roomId));
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to delete room.",
-      );
-    }
-  }
-
-  async function handleReportStatus(reportId: string, status: ReportStatus) {
-    if (!session) return;
-    setErrorBanner(null);
-    try {
-      await updateReportStatus(reportId, status, session.id);
-      setReports((prev) =>
-        prev.map((r) => (r.id === reportId ? { ...r, status } : r)),
-      );
-    } catch (err) {
-      setErrorBanner(
-        err instanceof Error ? err.message : "Failed to update report.",
-      );
-    }
-  }
-
-  async function handleLogout() {
-    await signOutAdmin();
-    setSession(null);
-  }
-
-  if (checkingSession) {
+  if (!session) {
     return (
-      <div className="login-shell">
-        <div style={{ color: "var(--text-muted)" }}>
-          Verifying administrator session...
-        </div>
-      </div>
+      <AdminLoginScreen
+        isSupabaseConfigured={IS_SUPABASE_CONFIGURED}
+        onLoginSuccess={(nextSession) => setSession(nextSession)}
+      />
     );
   }
 
-  if (!session) {
-    return <AdminLogin onLoginSuccess={setSession} />;
-  }
-
-  const analytics = computeAnalytics(users, rooms, reports);
-
-  const navItems: { id: TabId; label: string; icon: typeof BarChart3 }[] = [
-    { id: "analytics", label: "Analytics", icon: BarChart3 },
-    { id: "users", label: "Users", icon: Users },
-    { id: "rooms", label: "Voice Rooms", icon: Radio },
-    { id: "reports", label: "Reports", icon: Flag },
-  ];
+  const activeNavMeta = ADMIN_NAV_GROUPS.flatMap((g) => g.items).find(
+    (item) => item.id === activeSection
+  );
 
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${drawerOpen ? "open" : ""}`}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 18,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div className="brand-mark" style={{ width: 38, height: 38 }}>
-              <Radio size={20} />
-            </div>
-            <div>
-              <div style={{ fontWeight: 800, fontSize: 16 }}>MyVoice</div>
-              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                Admin Console
-              </div>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#F4F6FC] text-[#17103D]">
+      <AdminSidebar
+        session={session}
+        activeSection={activeSection}
+        mobileOpen={mobileSidebarOpen}
+        onSelectSection={setActiveSection}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        onLogout={() => setSession(null)}
+      />
 
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm mobile-menu-btn"
-            onClick={() => setDrawerOpen(false)}
-          >
-            <X size={16} />
-          </button>
-        </div>
+      <div className="lg:pl-64 flex flex-col min-h-screen">
+        <TopNavbar
+          session={session}
+          searchQuery={globalSearch}
+          onSearchChange={setGlobalSearch}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onOpenNotifications={() =>
+            showToast('5 unread alerts: 3 pending withdrawals, 2 room reports.')
+          }
+          notificationCount={5}
+        />
 
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-item ${activeTab === item.id ? "active" : ""}`}
-              onClick={() => {
-                setActiveTab(item.id);
-                setDrawerOpen(false);
+        <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+          {activeSection === 'dashboard' ||
+          activeSection === 'regional-dashboard' ? (
+            <MainDashboard
+              session={session}
+              globalSearch={globalSearch}
+              onNavigate={setActiveSection}
+              onQuickAction={(action) => {
+                if (action === 'add-user') setActiveSection('users-all');
+                if (action === 'create-room') setActiveSection('rooms-all');
+                if (action === 'send-notice') setActiveSection('comm-notices');
+                if (action === 'settings') setActiveSection('system-settings');
               }}
-            >
-              <Icon size={18} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-
-        <div style={{ marginTop: "auto", paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-            <Shield size={16} color="var(--secondary)" />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>{session.displayName}</div>
-              <div style={{ fontSize: 11, color: "var(--secondary)", textTransform: "uppercase" }}>
-                {session.role}
+            />
+          ) : (
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xs max-w-2xl mx-auto mt-6 text-center space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white flex items-center justify-center shadow-lg shadow-[#7138F5]/30">
+                <Layers className="w-7 h-7" />
               </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-[#7138F5] text-xs font-extrabold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Phase {activeNavMeta?.phase ?? 2} Module Ready to Build</span>
+              </div>
+              <h2 className="text-2xl font-extrabold text-[#17103D]">
+                {activeNavMeta?.label ?? 'Module'}
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                Phase 1 (Project Structure, Design System, RBAC Auth, Responsive
+                Sidebar, Top Navigation &amp; Main Dashboard) is complete. Reply{' '}
+                <strong className="text-[#7138F5]">&ldquo;Start Phase 2&rdquo;</strong>{' '}
+                to build full CRUD, Supabase integration, and audit logging for
+                User Management, Admin Management, and Voice Room Management.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveSection('dashboard')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#17103D] text-white text-xs font-bold hover:opacity-90 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Main Dashboard
+              </button>
             </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ width: "100%" }}
-            onClick={handleLogout}
-          >
-            <LogOut size={15} /> Sign Out
-          </button>
-        </div>
-      </aside>
-
-      <div className="main-area">
-        <header className="topbar">
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm mobile-menu-btn"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <Menu size={18} />
-            </button>
-            <h1 style={{ margin: 0, fontSize: 18, textTransform: "capitalize" }}>
-              {activeTab}
-            </h1>
-            {session.isPreviewMode && (
-              <span className="badge badge-warning">Preview Mode</span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={loadingData}
-            onClick={() => void loadDashboardData()}
-          >
-            <RefreshCw size={14} />
-            {loadingData ? "Syncing..." : "Refresh"}
-          </button>
-        </header>
-
-        <main className="content">
-          {errorBanner && <div className="alert-error">{errorBanner}</div>}
-
-          {activeTab === "analytics" && (
-            <AnalyticsView analytics={analytics} rooms={rooms} />
-          )}
-          {activeTab === "users" && (
-            <UsersView
-              session={session}
-              users={users}
-              onStatusChange={handleStatusChange}
-              onRoleChange={handleRoleChange}
-            />
-          )}
-          {activeTab === "rooms" && (
-            <RoomsView
-              session={session}
-              rooms={rooms}
-              onCloseRoom={handleCloseRoom}
-              onDeleteRoom={handleDeleteRoom}
-            />
-          )}
-          {activeTab === "reports" && (
-            <ReportsView
-              session={session}
-              reports={reports}
-              onUpdateStatus={handleReportStatus}
-            />
           )}
         </main>
       </div>
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-[#17103D] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-white/10">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
