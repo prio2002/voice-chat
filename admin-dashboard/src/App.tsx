@@ -3,10 +3,10 @@ import { AdminManagementModule } from './components/admins/AdminManagementModule
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AgencyHostModule } from './components/agency/AgencyHostModule';
+import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
 import {
   CountryLocalizationModule,
   EnterpriseControlModule,
-  ModerationSafetyModule,
   ReportsAuditModule,
 } from './components/enterprise/EnterpriseModules';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
