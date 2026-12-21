@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import '../../tasks/presentation/daily_tasks_screen.dart';
+import '../../svip/presentation/svip_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -800,7 +801,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 Color(0xFFEC4899),
                                 Color(0xFF9D174D),
                               ],
-                              onTap: () => _showFeatureNotice('SVIP'),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const SvipScreen(),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
