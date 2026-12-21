@@ -16,10 +16,8 @@ import { GrowthMarketingModule } from './components/marketing/GrowthMarketingMod
 import { CommunicationSupportModule } from './components/communication/CommunicationSupportModule';
 import { GamesAndRewardsModule } from './components/games/GamesAndRewardsModule';
 import { GiftsAndVipModule } from './components/gifts/GiftsAndVipModule';
-import {
-  MomentsModerationModule,
-  SystemControlModule,
-} from './components/operations/OperationsModules';
+import { MomentsModerationModule } from './components/operations/OperationsModules';
+import { SystemControlModule } from './components/system/SystemControlModule';
 import { VoiceRoomManagementModule } from './components/rooms/VoiceRoomManagementModule';
 import { UserManagementModule } from './components/users/UserManagementModule';
 import type { AdminSession, NavSectionId } from './types/admin';
