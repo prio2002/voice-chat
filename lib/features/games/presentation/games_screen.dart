@@ -8,6 +8,7 @@ import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
 import '../../home/presentation/home_screen.dart';
+import 'ludo_mode_lobby_screen.dart';
 import 'playable_ludo_sheet.dart';
 
 /// Original MyVoice 3D-Illustrated Games & Ludo Lobby (লুডু / খেলা).
@@ -530,9 +531,13 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
               child: _IllustratedModeCard(
                 assetPath: 'assets/images/games/ludo_multiplayer.jpg',
                 title: strings.t('multiplayer'),
-                onTap: () => _launchPlayableLudo(
-                  title: '${strings.t('multiplayer')} ${strings.t('ludo')}',
-                  playerCount: 4,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LudoMultiplayerLobbyScreen(
+                      initialCoins: _coins,
+                      initialBet: _currentFeeLabel,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -541,9 +546,13 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
               child: _IllustratedModeCard(
                 assetPath: 'assets/images/games/ludo_1v1.jpg',
                 title: '1 vs 1',
-                onTap: () => _launchPlayableLudo(
-                  title: '1 vs 1 ${strings.t('ludo')}',
-                  playerCount: 2,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Ludo1v1LobbyScreen(
+                      initialCoins: _coins,
+                      initialBet: _currentFeeLabel,
+                    ),
+                  ),
                 ),
               ),
             ),
