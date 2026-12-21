@@ -13,10 +13,10 @@ import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
 import { GrowthMarketingModule } from './components/marketing/GrowthMarketingModule';
+import { GamesAndRewardsModule } from './components/games/GamesAndRewardsModule';
 import { GiftsAndVipModule } from './components/gifts/GiftsAndVipModule';
 import {
   CommunicationSupportModule,
-  GamesAndRewardsModule,
   MomentsModerationModule,
   SystemControlModule,
 } from './components/operations/OperationsModules';
