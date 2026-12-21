@@ -187,7 +187,7 @@ export function AdminSidebar({
               Enterprise Control
             </div>
             <div className="text-[10px] text-purple-200/80">
-              Phase 1 • RBAC Active
+              All Modules Live • RBAC
             </div>
           </div>
         </div>
