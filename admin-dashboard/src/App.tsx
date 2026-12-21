@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { AdminManagementModule } from './components/admins/AdminManagementModule';
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
+import {
+  AgencyHostModule,
+  CountryLocalizationModule,
+  EnterpriseControlModule,
+  ModerationSafetyModule,
+  ReportsAuditModule,
+} from './components/enterprise/EnterpriseModules';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
@@ -97,6 +104,16 @@ export function App() {
       case 'comm-notices':
       case 'comm-support':
         return <CommunicationSupportModule />;
+      case 'agency-hosts':
+        return <AgencyHostModule />;
+      case 'moderation-safety':
+        return <ModerationSafetyModule />;
+      case 'country-localization':
+        return <CountryLocalizationModule />;
+      case 'reports-audit':
+        return <ReportsAuditModule />;
+      case 'enterprise-control':
+        return <EnterpriseControlModule />;
       case 'system-settings':
       case 'system-logs':
         return <SystemControlModule />;

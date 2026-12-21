@@ -42,6 +42,11 @@ export type NavSectionId =
   | 'finance-merchants'
   | 'comm-notices'
   | 'comm-support'
+  | 'agency-hosts'
+  | 'moderation-safety'
+  | 'country-localization'
+  | 'reports-audit'
+  | 'enterprise-control'
   | 'system-settings'
   | 'system-logs';
 

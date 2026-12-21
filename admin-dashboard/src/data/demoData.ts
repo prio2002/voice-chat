@@ -91,6 +91,36 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: 'agency',
+    label: 'Agency & Host',
+    iconName: 'Users',
+    items: [{ id: 'agency-hosts', label: 'Agencies & Hosts', phase: 1 }],
+  },
+  {
+    id: 'moderation',
+    label: 'Moderation & Safety',
+    iconName: 'ShieldCheck',
+    items: [{ id: 'moderation-safety', label: 'Report Center & Safety', phase: 1 }],
+  },
+  {
+    id: 'localization',
+    label: 'Country & Localization',
+    iconName: 'LayoutDashboard',
+    items: [{ id: 'country-localization', label: 'Countries & Currencies', phase: 1 }],
+  },
+  {
+    id: 'reports',
+    label: 'Reports & Audit',
+    iconName: 'Wallet',
+    items: [{ id: 'reports-audit', label: 'Export Center & Audit', phase: 1 }],
+  },
+  {
+    id: 'enterprise',
+    label: 'Enterprise Control',
+    iconName: 'Settings',
+    items: [{ id: 'enterprise-control', label: 'Global Controls & Flags', phase: 1 }],
+  },
+  {
     id: 'system',
     label: 'System Control',
     iconName: 'Settings',
