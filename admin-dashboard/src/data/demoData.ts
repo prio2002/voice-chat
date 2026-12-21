@@ -78,6 +78,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'finance-recharge', label: 'Recharge & Packages', phase: 4 },
       { id: 'payment-gateways', label: 'Payment Gateways', phase: 4 },
+      { id: 'diamond-ledger', label: 'Diamond Wallet & Ledger', phase: 4 },
       { id: 'finance-withdraw', label: 'Withdrawal Requests', phase: 4, badge: 3 },
       { id: 'finance-merchants', label: 'Merchants & Commissions', phase: 4 },
     ],

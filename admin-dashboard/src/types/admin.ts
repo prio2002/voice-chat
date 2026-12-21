@@ -40,6 +40,7 @@ export type NavSectionId =
   | 'agency-earnings'
   | 'finance-recharge'
   | 'payment-gateways'
+  | 'diamond-ledger'
   | 'finance-withdraw'
   | 'finance-merchants'
   | 'comm-notices'
