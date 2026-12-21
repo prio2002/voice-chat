@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { ArrowLeft, Layers, Sparkles } from 'lucide-react';
+import { AdminManagementModule } from './components/admins/AdminManagementModule';
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
 import { GrowthMarketingModule } from './components/marketing/GrowthMarketingModule';
+import { VoiceRoomManagementModule } from './components/rooms/VoiceRoomManagementModule';
+import { UserManagementModule } from './components/users/UserManagementModule';
 import { ADMIN_NAV_GROUPS } from './data/demoData';
 import type { AdminSession, NavSectionId } from './types/admin';
 
@@ -75,6 +78,23 @@ export function App() {
                 if (action === 'settings') setActiveSection('system-settings');
               }}
             />
+          ) : activeSection === 'users-all' ||
+            activeSection === 'users-online' ||
+            activeSection === 'users-reports' ? (
+            <UserManagementModule
+              initialFilter={
+                activeSection === 'users-online'
+                  ? 'online'
+                  : activeSection === 'users-reports'
+                    ? 'reports'
+                    : 'all'
+              }
+            />
+          ) : activeSection === 'admins-hierarchy' ||
+            activeSection === 'admins-roles' ? (
+            <AdminManagementModule />
+          ) : activeSection === 'rooms-all' || activeSection === 'rooms-live' ? (
+            <VoiceRoomManagementModule />
           ) : activeSection === 'growth-marketing' ? (
             <GrowthMarketingModule isDemo={session.isDemo} />
           ) : activeSection === 'finance-recharge' ||
