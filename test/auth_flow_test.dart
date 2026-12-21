@@ -176,7 +176,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Lands on Home
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
 
     // Navigate to Profile tab (আমাকে) and verify profile creation
     await tester.tap(find.text('আমাকে'));
@@ -249,7 +249,7 @@ void main() {
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
   });
 
   testWidgets('Password reset validates email and sends reset link',
@@ -313,6 +313,6 @@ void main() {
 
     await tester.tap(find.text('শুরু করুন'));
     await tester.pumpAndSettle();
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
   });
 }

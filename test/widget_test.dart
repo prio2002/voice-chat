@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Preview App UI'));
     await tester.pumpAndSettle();
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
 
     // 4. Open a Voice Room
     await tester.scrollUntilVisible(

@@ -37,8 +37,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  static const _topTabKeys = ['mine', 'popular', 'discover'];
-  static const _filterIds = ['recommended', 'new_tag', 'Chill', 'Music', 'Gaming'];
+  static const _topTabKeys = ['mine', 'popular'];
+  static const _filterIds = ['recommended', 'new_tag'];
 
   int _selectedTopTab = 1; // popular
   String _selectedFilter = 'recommended';
@@ -309,126 +309,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
 
-          // Highlighted 5-Person Live Agora Test Room Banner
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-            sliver: SliverToBoxAdapter(
-              child: InkWell(
-                onTap: () => context.push(
-                  '/room/${fiveUserTestRoom.id}',
-                  extra: fiveUserTestRoom,
-                ),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.brandGradient,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.28),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.spatial_audio_off_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              strings.t('test_room_title'),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              strings.t('test_room_sub'),
-                              style: const TextStyle(
-                                color: Color(0xEEFFFFFF),
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFE042),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          strings.t('join'),
-                          style: const TextStyle(
-                            color: Color(0xFF2B1B5E),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Popular Voice Rooms Header
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      strings.t('popular_rooms'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF1E2230),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _openCreateRoomSheet,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(strings.t('go_live')),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
           // Responsive 2-Column Visual Room Cover Grid
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 96),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.crossAxisExtent;

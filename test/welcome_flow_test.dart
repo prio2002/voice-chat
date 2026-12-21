@@ -101,7 +101,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '123456');
     await tester.tap(find.text('যাচাই করুন'));
     await tester.pumpAndSettle();
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
   });
 
   testWidgets('Quick registration wizard creates a real profile and wallet currency',
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.text('রেজিস্ট্রেশন সম্পন্ন করুন'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Popular Voice Rooms'), findsOneWidget);
+    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MyVoiceApp)),
