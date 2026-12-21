@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import '../../tasks/presentation/daily_tasks_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -863,7 +864,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         title: strings.t('daily_tasks'),
                         trailingText: strings.t('free_reward'),
                         showDivider: false,
-                        onTap: () => _showFeatureNotice(strings.t('daily_tasks')),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DailyTasksScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
