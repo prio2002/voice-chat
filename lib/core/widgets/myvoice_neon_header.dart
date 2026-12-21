@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Custom Neon Concert Wave Header matching the user's signature MyVoice design:
+/// Custom Neon Concert Wave Header matching the user's signature FunMela design:
 /// Crowned-headphone concert backdrop, glowing magenta→cyan wave rim,
 /// ringed circular action buttons, and glowing pill active tab indicator.
-class MyVoiceNeonHeader extends StatelessWidget {
-  const MyVoiceNeonHeader({
+class FunMelaNeonHeader extends StatelessWidget {
+  const FunMelaNeonHeader({
     super.key,
     required this.tabs,
     required this.selectedIndex,

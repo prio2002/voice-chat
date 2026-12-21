@@ -6,9 +6,9 @@ import 'core/l10n/app_languages.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-/// Root widget for the MyVoice application with live 17-language & RTL support.
-class MyVoiceApp extends ConsumerWidget {
-  const MyVoiceApp({super.key});
+/// Root widget for the FunMela application with live 17-language & RTL support.
+class FunMelaApp extends ConsumerWidget {
+  const FunMelaApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

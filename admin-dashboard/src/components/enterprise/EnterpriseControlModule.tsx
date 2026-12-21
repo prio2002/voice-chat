@@ -90,7 +90,7 @@ export function EnterpriseControlModule() {
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              Global control, advanced management and enterprise-level settings for MyVoice platform.
+              Global control, advanced management and enterprise-level settings for FunMela platform.
             </p>
           </div>
         </div>
@@ -404,7 +404,7 @@ export function EnterpriseControlModule() {
             <Trophy className="w-7 h-7 text-amber-300" />
           </div>
           <div>
-            <div className="text-base font-black">MyVoice Enterprise Control Center</div>
+            <div className="text-base font-black">FunMela Enterprise Control Center</div>
             <div className="text-xs text-purple-100">Complete control. Greater possibilities.</div>
           </div>
         </div>
@@ -417,7 +417,7 @@ export function EnterpriseControlModule() {
           onClick={() => recordLog('Triggered Enterprise Health & Sync Check', 'Global')}
           className="px-4 py-2 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-extrabold hover:bg-white/25 shrink-0 cursor-pointer"
         >
-          🚀 Keep MyVoice Growing →
+          🚀 Keep FunMela Growing →
         </button>
       </div>
 

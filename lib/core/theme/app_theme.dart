@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Application-wide Material 3 theme configuration for MyVoice.
+/// Application-wide Material 3 theme configuration for FunMela.
 abstract final class AppTheme {
   static ThemeData get darkTheme {
     final fontFamily = GoogleFonts.plusJakartaSans().fontFamily;

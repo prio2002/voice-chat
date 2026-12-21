@@ -66,7 +66,7 @@ export function AdminSidebar({
           </div>
           <div>
             <div className="font-extrabold text-lg leading-tight tracking-tight">
-              MyVoice
+              FunMela
             </div>
             <div className="text-[11px] text-purple-200/75 font-medium">
               Admin Panel

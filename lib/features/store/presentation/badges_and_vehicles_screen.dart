@@ -6,7 +6,7 @@ import '../../../core/l10n/app_languages.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
 
-/// Original MyVoice Badges (2024/2025/2026) & Entrance Vehicles Store.
+/// Original FunMela Badges (2024/2025/2026) & Entrance Vehicles Store.
 class BadgesAndVehiclesScreen extends ConsumerStatefulWidget {
   const BadgesAndVehiclesScreen({super.key});
 

@@ -9,17 +9,17 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('MyVoice navigation flow: Splash -> Login -> Home -> Voice Room', (
+  testWidgets('FunMela navigation flow: Splash -> Login -> Home -> Voice Room', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       const ProviderScope(
-        child: MyVoiceApp(),
+        child: FunMelaApp(),
       ),
     );
 
     // 1. Splash screen renders
-    expect(find.text('MyVoice'), findsOneWidget);
+    expect(find.text('FunMela'), findsOneWidget);
     expect(find.text('শুরু করুন'), findsOneWidget);
 
     // 2. Navigate to Login screen

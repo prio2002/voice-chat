@@ -688,13 +688,13 @@ export function GamesAndRewardsModule() {
           </table>
         </div>
 
-        {/* MyVoice Game Tournament Promo Banner (4 cols) */}
+        {/* FunMela Game Tournament Promo Banner (4 cols) */}
         <div className="xl:col-span-4 rounded-2xl p-5 text-white bg-gradient-to-br from-[#6D28D9] via-[#5B21B6] to-[#312E81] shadow-lg flex items-center justify-between gap-4 relative overflow-hidden">
           <div className="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
             <Crown className="w-9 h-9 text-amber-300" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-lg font-black leading-tight">MyVoice Game Tournament</div>
+            <div className="text-lg font-black leading-tight">FunMela Game Tournament</div>
             <p className="text-xs text-purple-200 mt-1">Play · Win · Earn Diamonds</p>
             <button
               onClick={() => setShowCreateTournament(true)}

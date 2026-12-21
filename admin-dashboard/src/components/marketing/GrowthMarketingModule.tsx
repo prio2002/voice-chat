@@ -498,7 +498,7 @@ export function GrowthMarketingModule({ isDemo }: GrowthMarketingModuleProps) {
         <div className="xl:col-span-4 rounded-2xl p-5 text-white bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#4C1D95] shadow-lg flex items-center justify-between gap-4">
           <div className="flex-1">
             <div className="text-base font-black">Invite Friends &amp; Earn More!</div>
-            <p className="text-[11px] text-purple-200 mt-1">Share MyVoice and earn diamonds together.</p>
+            <p className="text-[11px] text-purple-200 mt-1">Share FunMela and earn diamonds together.</p>
             <button
               onClick={() => notify('Referral Program campaign link copied & activated!')}
               className="mt-3 px-4 py-1.5 rounded-xl bg-amber-400 text-[#17103D] text-xs font-extrabold hover:brightness-105 cursor-pointer"

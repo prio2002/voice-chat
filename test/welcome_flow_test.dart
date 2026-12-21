@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pump();
@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Google দিয়ে চালিয়ে যান'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(MyVoiceApp)),
+      tester.element(find.byType(FunMelaApp)),
     );
     for (final lang in SupportedLanguages.all) {
       container.read(appLanguageProvider.notifier).setLanguage(lang);
@@ -134,7 +134,7 @@ void main() {
     expect(find.text('Late Night Bangla Adda'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(MyVoiceApp)),
+      tester.element(find.byType(FunMelaApp)),
     );
     final user = container.read(authControllerProvider).user;
     expect(user?.displayName, 'Nadia Voice');

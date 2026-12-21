@@ -536,10 +536,10 @@ export function ReportsAuditModule() {
           </div>
         </div>
 
-        {/* MyVoice Analytics Banner (3 cols) */}
+        {/* FunMela Analytics Banner (3 cols) */}
         <div className="xl:col-span-3 rounded-2xl p-5 text-white bg-gradient-to-br from-[#6D28D9] via-[#5B21B6] to-[#2563EB] flex flex-col justify-between">
           <div>
-            <div className="text-base font-black">MyVoice Analytics</div>
+            <div className="text-base font-black">FunMela Analytics</div>
             <p className="text-[11px] text-purple-100 mt-1">Smart Insights for a Bigger Growth</p>
           </div>
           <button

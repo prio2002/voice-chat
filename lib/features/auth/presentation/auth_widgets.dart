@@ -66,7 +66,7 @@ class AuthBackdrop extends StatelessWidget {
   }
 }
 
-/// MyVoice app icon with a soft violet glow.
+/// FunMela app icon with a soft violet glow.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 96});
 

@@ -1,4 +1,4 @@
-/// Full social profile data for each MyVoice user.
+/// Full social profile data for each FunMela user.
 class UserProfileModel {
   const UserProfileModel({
     required this.userId,

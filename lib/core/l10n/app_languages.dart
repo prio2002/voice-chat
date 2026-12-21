@@ -142,7 +142,7 @@ abstract final class SupportedCurrencies {
   }
 }
 
-/// Complete live 17-language string dictionary used across every screen in MyVoice.
+/// Complete live 17-language string dictionary used across every screen in FunMela.
 class AppStrings {
   const AppStrings(this.langCode);
 

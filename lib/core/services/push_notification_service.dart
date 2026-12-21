@@ -18,7 +18,7 @@ Future<void> myVoiceFirebaseMessagingBackgroundHandler(
   }
 }
 
-/// Manages Firebase Cloud Messaging (FCM) push notifications for MyVoice.
+/// Manages Firebase Cloud Messaging (FCM) push notifications for FunMela.
 ///
 /// Initializes safely: if `google-services.json` (Android) or Firebase web
 /// config is not yet added, the app continues running normally without crashing.
@@ -70,14 +70,14 @@ class PushNotificationService {
 
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint(
-          '[MyVoice FCM] Foreground message: ${message.notification?.title}',
+          '[FunMela FCM] Foreground message: ${message.notification?.title}',
         );
       });
 
       _initialized = true;
     } catch (e) {
       debugPrint(
-        '[MyVoice FCM] Firebase not configured yet (add google-services.json): $e',
+        '[FunMela FCM] Firebase not configured yet (add google-services.json): $e',
       );
     }
   }

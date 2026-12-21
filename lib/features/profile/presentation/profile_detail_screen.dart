@@ -11,8 +11,8 @@ import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
-/// Original MyVoice Full Profile Showcase Screen (`/profile/detail`).
-/// Designed in MyVoice's Midnight-Aurora Indigo-Cyan aesthetic with:
+/// Original FunMela Full Profile Showcase Screen (`/profile/detail`).
+/// Designed in FunMela's Midnight-Aurora Indigo-Cyan aesthetic with:
 /// Cover Photo picker, About Me, Family Club, CP Partner card, Close Friends (0/9),
 /// Photo Album upload, Entrance Vehicle, Avatar Frames, Honor Medals, and Gift Wall.
 class ProfileDetailScreen extends ConsumerStatefulWidget {
@@ -209,7 +209,7 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Join a MyVoice Family',
+                  'Join a FunMela Family',
                   style: TextStyle(
                     color: _inkDark,
                     fontSize: 17,

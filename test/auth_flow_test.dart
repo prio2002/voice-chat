@@ -146,7 +146,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pump();
@@ -216,7 +216,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pump();
@@ -260,7 +260,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pump();
@@ -302,7 +302,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repo)],
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pump();

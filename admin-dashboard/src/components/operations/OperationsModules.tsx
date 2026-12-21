@@ -212,7 +212,7 @@ export function GiftsAndVipModule() {
 export function CommunicationSupportModule() {
   const [noticeText, setNoticeText] = useState('');
   const [notices, setNotices] = useState([
-    'Global Notice: Welcome to MyVoice v0.9.2! Enjoy Ludo & Voice Party.',
+    'Global Notice: Welcome to FunMela v0.9.2! Enjoy Ludo & Voice Party.',
   ]);
   const [tickets, setTickets] = useState([
     { id: 'TK-401', user: 'Riya_Queen', subject: 'SVIP Frame activation question', priority: 'High', status: 'Open' },

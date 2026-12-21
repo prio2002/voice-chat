@@ -10,7 +10,7 @@ import '../../../core/widgets/animated_speaker_avatar.dart';
 import '../domain/voice_room_models.dart';
 import 'voice_room_providers.dart';
 
-/// Original MyVoice Midnight-Aurora Live Voice Room Screen.
+/// Original FunMela Midnight-Aurora Live Voice Room Screen.
 ///
 /// Features full-bleed selectable room themes, 8 glowing speaker seats,
 /// Room Bonus & Club pills, PK Battle modal, editable Room Announcement,

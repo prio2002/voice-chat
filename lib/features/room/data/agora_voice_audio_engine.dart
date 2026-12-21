@@ -8,7 +8,7 @@ import '../domain/voice_audio_engine.dart';
 import '../domain/voice_room_models.dart';
 import '../domain/voice_room_repository.dart';
 
-/// Production Agora RTC Engine implementation for MyVoice live audio rooms.
+/// Production Agora RTC Engine implementation for FunMela live audio rooms.
 class AgoraVoiceAudioEngine implements VoiceAudioEngine {
   RtcEngine? _engine;
   bool _initialized = false;

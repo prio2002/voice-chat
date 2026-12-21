@@ -47,7 +47,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MyVoiceApp(),
+        child: const FunMelaApp(),
       ),
     );
     await tester.pumpAndSettle();

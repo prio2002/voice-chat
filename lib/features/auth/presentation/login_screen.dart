@@ -129,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Meet new friends and join live voice party on MyVoice',
+                      'Meet new friends and join live voice party on FunMela',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
@@ -259,7 +259,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               onFieldSubmitted: (_) => _handleLogin(),
                               decoration: InputDecoration(
                                 labelText: 'Password',
-                                hintText: 'MyVoice@123',
+                                hintText: 'FunMela@123',
                                 prefixIcon: const Icon(
                                   Icons.lock_outline_rounded,
                                 ),

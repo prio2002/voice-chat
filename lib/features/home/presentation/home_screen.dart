@@ -165,7 +165,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         final created = await repo.createRoom(
                           title: title,
                           category: selectedCategory,
-                          description: 'Live voice room on MyVoice',
+                          description: 'Live voice room on FunMela',
                         );
                         if (sheetContext.mounted) {
                           Navigator.of(sheetContext).pop();
@@ -206,7 +206,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         slivers: [
           // Custom Neon Concert Wave Header
           SliverToBoxAdapter(
-            child: MyVoiceNeonHeader(
+            child: FunMelaNeonHeader(
               tabs: _topTabKeys.map(strings.t).toList(),
               selectedIndex: _selectedTopTab,
               onTabSelected: (i) => setState(() => _selectedTopTab = i),

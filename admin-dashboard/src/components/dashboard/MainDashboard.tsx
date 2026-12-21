@@ -97,7 +97,7 @@ export function MainDashboard({
             Dashboard
           </h1>
           <p className="text-sm text-slate-500">
-            Welcome back, <span className="font-semibold text-[#7138F5]">{session.name}</span>! Here&apos;s what&apos;s happening with MyVoice today.
+            Welcome back, <span className="font-semibold text-[#7138F5]">{session.name}</span>! Here&apos;s what&apos;s happening with FunMela today.
           </p>
         </div>
 

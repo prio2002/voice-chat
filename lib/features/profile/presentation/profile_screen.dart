@@ -13,7 +13,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
-/// Original MyVoice Midnight-Aurora per-user Profile screen.
+/// Original FunMela Midnight-Aurora per-user Profile screen.
 /// Supports custom photo upload, 17 languages, 7 country currencies,
 /// equipped annual badges & entrance vehicles, and full profile editing.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -331,7 +331,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: CustomScrollView(
             slivers: [
-              // 1. Original MyVoice Aurora Indigo-Cyan Curved Header
+              // 1. Original FunMela Aurora Indigo-Cyan Curved Header
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.only(

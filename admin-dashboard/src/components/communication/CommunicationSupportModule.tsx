@@ -62,7 +62,7 @@ const INITIAL_MESSAGES = [
   { id: 1, user: 'Riya_Queen', initials: 'RQ', text: 'Thanks for your support! ❤️', time: '2m ago', folder: 'Inbox' },
   { id: 2, user: 'Gaming_Boy', initials: 'GB', text: 'Join our tournament!', time: '5m ago', folder: 'Sent' },
   { id: 3, user: 'Sweet_Dream', initials: 'SD', text: 'New gift available!', time: '8m ago', folder: 'Sent' },
-  { id: 4, user: 'Bangla_Boss', initials: 'BB', text: 'Welcome to MyVoice!', time: '10m ago', folder: 'Inbox' },
+  { id: 4, user: 'Bangla_Boss', initials: 'BB', text: 'Welcome to FunMela!', time: '10m ago', folder: 'Inbox' },
 ];
 
 const INITIAL_TICKETS: SupportTicketRow[] = [
@@ -405,7 +405,7 @@ export function CommunicationSupportModule() {
               </div>
               <div className="rounded-xl bg-white/95 text-[#17103D] p-2.5 shadow-md">
                 <div className="flex items-center justify-between text-[9px] text-slate-400 mb-0.5">
-                  <span className="font-extrabold text-[#7138F5]">MyVoice</span>
+                  <span className="font-extrabold text-[#7138F5]">FunMela</span>
                   <span>now</span>
                 </div>
                 <div className="text-[11px] font-extrabold truncate">{pushTitle || 'Notification Title'}</div>

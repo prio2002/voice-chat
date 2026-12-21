@@ -118,7 +118,7 @@ class AuthController extends Notifier<AuthState> {
       }
       state = state.copyWith(
         errorMessage:
-            'Invalid credentials. Use user1@myvoice.app to user5@myvoice.app with password MyVoice@123, or configure Supabase .env.',
+            'Invalid credentials. Use user1@myvoice.app to user5@myvoice.app with password FunMela@123, or configure Supabase .env.',
         clearInfo: true,
       );
       return false;

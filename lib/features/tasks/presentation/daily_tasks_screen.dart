@@ -49,7 +49,7 @@ class _ExchangeReward {
   final List<Color> colors;
 }
 
-/// Original MyVoice Daily Task Center (দৈনিক টাস্ক সেন্টার).
+/// Original FunMela Daily Task Center (দৈনিক টাস্ক সেন্টার).
 ///
 /// Combines a live Task Points balance, 7-day check-in streak, reward exchange
 /// shelf, Daily Tasks with progress bars, and Novice Tasks.

@@ -149,7 +149,7 @@ export function ModerationSafetyModule() {
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              Keep MyVoice safe, friendly and compliant for all users.
+              Keep FunMela safe, friendly and compliant for all users.
             </p>
           </div>
         </div>
@@ -563,7 +563,7 @@ export function ModerationSafetyModule() {
 
         <div className="rounded-2xl p-4 text-white bg-gradient-to-r from-[#5B21B6] to-[#2563EB] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-extrabold">Together for a Safer MyVoice</div>
+            <div className="text-xs font-extrabold">Together for a Safer FunMela</div>
             <div className="text-[10px] text-purple-100 mt-0.5">
               Audit-logged moderation &amp; instant safety enforcement.
             </div>

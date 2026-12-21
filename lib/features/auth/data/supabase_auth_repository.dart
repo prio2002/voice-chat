@@ -260,7 +260,7 @@ class SupabaseAuthRepository implements AuthRepository {
         return AuthUser(
           id: supabaseUser.id,
           email: supabaseUser.email ?? '',
-          displayName: (data['display_name'] as String?) ?? 'MyVoice User',
+          displayName: (data['display_name'] as String?) ?? 'FunMela User',
           username: (data['username'] as String?) ?? 'user',
           avatarUrl: data['avatar_url'] as String?,
           bio: (data['bio'] as String?) ?? '',
@@ -276,7 +276,7 @@ class SupabaseAuthRepository implements AuthRepository {
     return AuthUser(
       id: supabaseUser.id,
       email: supabaseUser.email ?? '',
-      displayName: (meta['display_name'] as String?) ?? 'MyVoice User',
+      displayName: (meta['display_name'] as String?) ?? 'FunMela User',
       username: (meta['username'] as String?) ?? 'user',
     );
   }

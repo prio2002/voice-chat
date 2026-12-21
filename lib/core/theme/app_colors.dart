@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens for MyVoice's modern social audio palette.
+/// Design tokens for FunMela's modern social audio palette.
 abstract final class AppColors {
   // Surfaces (dark-first premium social audio theme)
   static const Color background = Color(0xFF0D0B1A);

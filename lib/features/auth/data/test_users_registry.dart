@@ -21,7 +21,7 @@ class TestUserAccount {
 }
 
 abstract final class TestUsersRegistry {
-  static const String defaultPassword = 'MyVoice@123';
+  static const String defaultPassword = 'FunMela@123';
 
   static const List<TestUserAccount> accounts = [
     TestUserAccount(

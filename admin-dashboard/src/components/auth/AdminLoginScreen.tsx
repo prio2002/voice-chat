@@ -20,7 +20,7 @@ export function AdminLoginScreen({
   onLoginSuccess,
 }: AdminLoginScreenProps) {
   const [email, setEmail] = useState('superadmin@myvoice.app');
-  const [password, setPassword] = useState('MyVoiceAdmin@2026');
+  const [password, setPassword] = useState('FunMelaAdmin@2026');
   const [selectedRole, setSelectedRole] = useState<AdminRole>('Super Admin');
   const [forgotMode, setForgotMode] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export function AdminLoginScreen({
           </div>
           <div>
             <h1 className="text-2xl font-extrabold text-[#17103D] tracking-tight">
-              MyVoice
+              FunMela
             </h1>
             <p className="text-xs font-semibold text-[#7138F5] uppercase tracking-wider">
               Super Admin Control Panel

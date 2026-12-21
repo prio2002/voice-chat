@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/voice_room_models.dart';
 
-/// Original MyVoice 2-column visual voice room cover card with Aurora frame,
+/// Original FunMela 2-column visual voice room cover card with Aurora frame,
 /// room level badge, live equalizer listener counter, and Bangladesh flag title.
 class VoiceRoomCard extends StatelessWidget {
   const VoiceRoomCard({

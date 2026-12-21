@@ -48,7 +48,7 @@ class _MomentPost {
   bool isLiked = false;
 }
 
-/// Original MyVoice Moments Social Photo Feed (মুহূর্ত) with 5 rich demo profiles,
+/// Original FunMela Moments Social Photo Feed (মুহূর্ত) with 5 rich demo profiles,
 /// portrait 3:4 photo cards, gallery photo upload, interactive comments & fullscreen viewer.
 class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key});
@@ -517,7 +517,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                   Navigator.of(sheetContext).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Post reported to MyVoice moderators.'),
+                      content: Text('Post reported to FunMela moderators.'),
                     ),
                   );
                 },
@@ -545,7 +545,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                 slivers: [
                   // 1. Custom Neon Concert Wave Header with Following / Featured
                   SliverToBoxAdapter(
-                    child: MyVoiceNeonHeader(
+                    child: FunMelaNeonHeader(
                       tabs: [strings.t('following'), strings.t('featured')],
                       selectedIndex: _selectedTab,
                       onTabSelected: (i) => setState(() => _selectedTab = i),
