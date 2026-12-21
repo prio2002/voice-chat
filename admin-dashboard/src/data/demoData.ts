@@ -108,6 +108,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'moderation-safety', label: 'Report Center & Safety', phase: 1 },
       { id: 'fraud-risk', label: 'Fraud Detection & Risk', phase: 1 },
+      { id: 'approval-center', label: 'Approval Center', phase: 1 },
     ],
   },
   {

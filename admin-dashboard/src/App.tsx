@@ -8,6 +8,7 @@ import { CountryLocalizationModule } from './components/localization/CountryLoca
 import { FraudRiskCenterModule } from './components/moderation/FraudRiskCenterModule';
 import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
 import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
+import { ApprovalCenterModule } from './components/enterprise/ApprovalCenterModule';
 import { EnterpriseControlModule } from './components/enterprise/EnterpriseModules';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { DiamondWalletLedgerModule } from './components/finance/DiamondWalletLedgerModule';
@@ -116,6 +117,8 @@ export function App() {
         return <ModerationSafetyModule />;
       case 'fraud-risk':
         return <FraudRiskCenterModule />;
+      case 'approval-center':
+        return <ApprovalCenterModule />;
       case 'country-localization':
         return <CountryLocalizationModule />;
       case 'reports-audit':
