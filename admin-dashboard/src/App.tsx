@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { AdminManagementModule } from './components/admins/AdminManagementModule';
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
+import { AgencyHostModule } from './components/agency/AgencyHostModule';
 import {
-  AgencyHostModule,
   CountryLocalizationModule,
   EnterpriseControlModule,
   ModerationSafetyModule,
