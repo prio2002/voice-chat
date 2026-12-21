@@ -5,6 +5,7 @@ import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
+import { GrowthMarketingModule } from './components/marketing/GrowthMarketingModule';
 import { ADMIN_NAV_GROUPS } from './data/demoData';
 import type { AdminSession, NavSectionId } from './types/admin';
 
@@ -74,6 +75,8 @@ export function App() {
                 if (action === 'settings') setActiveSection('system-settings');
               }}
             />
+          ) : activeSection === 'growth-marketing' ? (
+            <GrowthMarketingModule isDemo={session.isDemo} />
           ) : activeSection === 'finance-recharge' ||
             activeSection === 'finance-withdraw' ||
             activeSection === 'finance-merchants' ? (

@@ -23,6 +23,7 @@ export type DateRangeKey = 'today' | 'yesterday' | '7d' | '30d' | '90d' | 'custo
 export type NavSectionId =
   | 'dashboard'
   | 'regional-dashboard'
+  | 'growth-marketing'
   | 'users-all'
   | 'users-online'
   | 'users-reports'

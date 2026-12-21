@@ -14,6 +14,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'dashboard', label: 'Main Dashboard', phase: 1 },
       { id: 'regional-dashboard', label: 'Regional Dashboard', phase: 1 },
+      { id: 'growth-marketing', label: 'Growth & Marketing', phase: 1 },
     ],
   },
   {
