@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Layers, Sparkles } from 'lucide-react';
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
+import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
 import { ADMIN_NAV_GROUPS } from './data/demoData';
@@ -73,6 +74,10 @@ export function App() {
                 if (action === 'settings') setActiveSection('system-settings');
               }}
             />
+          ) : activeSection === 'finance-recharge' ||
+            activeSection === 'finance-withdraw' ||
+            activeSection === 'finance-merchants' ? (
+            <AdminPaymentCenter />
           ) : (
             <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xs max-w-2xl mx-auto mt-6 text-center space-y-4">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white flex items-center justify-center shadow-lg shadow-[#7138F5]/30">
