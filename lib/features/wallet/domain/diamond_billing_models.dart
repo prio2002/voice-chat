@@ -38,6 +38,7 @@ enum PurchaseFlowStatus {
   processing,
   pending,
   verified,
+  cancelled,
   failed,
   disabled,
 }
