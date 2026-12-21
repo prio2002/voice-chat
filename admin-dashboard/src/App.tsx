@@ -3,6 +3,7 @@ import { AdminManagementModule } from './components/admins/AdminManagementModule
 import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AgencyHostModule } from './components/agency/AgencyHostModule';
+import { AgencyHostEarningsModule } from './components/agency/AgencyHostEarningsModule';
 import { CountryLocalizationModule } from './components/localization/CountryLocalizationModule';
 import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
 import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
@@ -102,6 +103,8 @@ export function App() {
         return <CommunicationSupportModule />;
       case 'agency-hosts':
         return <AgencyHostModule />;
+      case 'agency-earnings':
+        return <AgencyHostEarningsModule />;
       case 'moderation-safety':
         return <ModerationSafetyModule />;
       case 'country-localization':

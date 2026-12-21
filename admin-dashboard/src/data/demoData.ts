@@ -94,7 +94,10 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     id: 'agency',
     label: 'Agency & Host',
     iconName: 'Users',
-    items: [{ id: 'agency-hosts', label: 'Agencies & Hosts', phase: 1 }],
+    items: [
+      { id: 'agency-hosts', label: 'Agencies & Hosts', phase: 1 },
+      { id: 'agency-earnings', label: 'Agency & Host Earnings', phase: 1 },
+    ],
   },
   {
     id: 'moderation',

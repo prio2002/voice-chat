@@ -37,6 +37,7 @@ export type NavSectionId =
   | 'rewards-events'
   | 'gifts-catalog'
   | 'vip-svip'
+  | 'agency-earnings'
   | 'finance-recharge'
   | 'finance-withdraw'
   | 'finance-merchants'
