@@ -88,10 +88,42 @@ const INFLUENCERS = [
   { name: 'Omar Voice KSA', platform: 'TikTok', country: 'Saudi Arabia (ar)', promo: 'OMAR99', installs: 1980, roi: '4.1x' },
 ];
 
+const NINE_MARKETS_INITIAL = [
+  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩', dau: 11200, mau: 54200, d7Pct: 31.4, revenueUsd: 61890, enabled: true },
+  { code: 'IN', name: 'India', flag: '🇮🇳', dau: 7850, mau: 38400, d7Pct: 28.2, revenueUsd: 42910, enabled: true },
+  { code: 'PK', name: 'Pakistan', flag: '🇵🇰', dau: 3120, mau: 15800, d7Pct: 26.5, revenueUsd: 18420, enabled: true },
+  { code: 'ID', name: 'Indonesia', flag: '🇮🇩', dau: 2640, mau: 12900, d7Pct: 25.1, revenueUsd: 14300, enabled: true },
+  { code: 'MY', name: 'Malaysia', flag: '🇲🇾', dau: 1480, mau: 7200, d7Pct: 29.0, revenueUsd: 12650, enabled: true },
+  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', dau: 2950, mau: 14100, d7Pct: 34.8, revenueUsd: 35420, enabled: true },
+  { code: 'NG', name: 'Nigeria', flag: '🇳🇬', dau: 1920, mau: 9400, d7Pct: 24.3, revenueUsd: 7840, enabled: true },
+  { code: 'KE', name: 'Kenya', flag: '🇰🇪', dau: 840, mau: 4100, d7Pct: 22.9, revenueUsd: 3120, enabled: false },
+  { code: 'GH', name: 'Ghana', flag: '🇬🇭', dau: 620, mau: 3050, d7Pct: 21.8, revenueUsd: 2410, enabled: false },
+];
+
 export function GrowthMarketingModule({ isDemo }: { isDemo: boolean }) {
   const [activeTab, setActiveTab] = useState<
-    'downloads' | 'referrals' | 'hosts' | 'campaigns' | 'influencers' | 'retention' | 'monetization'
+    | 'downloads'
+    | 'markets'
+    | 'referrals'
+    | 'hosts'
+    | 'campaigns'
+    | 'influencers'
+    | 'content'
+    | 'retention'
+    | 'monetization'
+    | 'automation'
   >('downloads');
+
+  const [markets, setMarkets] = useState(NINE_MARKETS_INITIAL);
+  const [referralRewardDiamonds, setReferralRewardDiamonds] = useState(50);
+  const [dailyReportEnabled, setDailyReportEnabled] = useState(true);
+  const [fraudAlertsEnabled, setFraudAlertsEnabled] = useState(true);
+  const [inactivePushEnabled, setInactivePushEnabled] = useState(true);
+  const [pushMessage, setPushMessage] = useState('');
+  const [pushLog, setPushLog] = useState<string[]>([
+    'Global Event Banner: Eid Voice & Ludo Championship scheduled.',
+    'Bangladesh Promo Push sent to 11,200 active Android users (Demo).',
+  ]);
 
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([
     { id: 'CMP-1', name: 'Bangladesh Winter Voice Fest', country: 'Bangladesh', language: 'Bengali', budgetBdt: 150000, startDate: '2026-12-01', endDate: '2026-12-31', installs: 18420, conversionPct: 6.4, status: 'Active' },
@@ -195,12 +227,15 @@ export function GrowthMarketingModule({ isDemo }: { isDemo: boolean }) {
         {(
           [
             ['downloads', 'Download Analytics'],
+            ['markets', '9 Markets & Controls'],
             ['referrals', 'Referrals'],
             ['hosts', 'Host Recruitment'],
-            ['campaigns', 'Campaigns'],
+            ['campaigns', 'Social Campaigns'],
             ['influencers', 'Influencers'],
+            ['content', 'Content & Push'],
             ['retention', 'Retention'],
             ['monetization', 'Monetization & ROI'],
+            ['automation', 'Automation & Alerts'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -519,6 +554,127 @@ export function GrowthMarketingModule({ isDemo }: { isDemo: boolean }) {
           <MetricBox label="Paying Users" value="8,420" sub="6.7% of total" icon={<Users className="w-4 h-4 text-[#2563EB]" />} />
           <MetricBox label="ARPPU" value="$20.00" sub="Avg Revenue / Paying User" icon={<TrendingUp className="w-4 h-4 text-[#10B981]" />} />
           <MetricBox label="Campaign ROI" value="3.1x" sub="Blended Return" icon={<BarChart3 className="w-4 h-4 text-amber-500" />} />
+        </div>
+      )}
+
+      {/* 8. 9 TARGET MARKETS & ADMIN COUNTRY CONTROLS */}
+      {activeTab === 'markets' && (
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs overflow-x-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="text-sm font-extrabold text-[#17103D]">
+                9 Target Markets (BD, IN, PK, ID, MY, SA, NG, KE, GH)
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Connect Google Play Console &amp; Firebase Analytics for live attribution. Currently showing Demo Mode figures.
+              </p>
+            </div>
+          </div>
+          <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 text-slate-400 uppercase text-[11px]">
+                <th className="py-2">Country</th>
+                <th className="py-2">DAU</th>
+                <th className="py-2">MAU</th>
+                <th className="py-2">D7 Retention</th>
+                <th className="py-2">Revenue (USD)</th>
+                <th className="py-2 text-right">Market Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {markets.map((m) => (
+                <tr key={m.code}>
+                  <td className="py-3 font-bold text-[#17103D]">{m.flag} {m.name}</td>
+                  <td className="py-3 font-semibold">{m.dau.toLocaleString()}</td>
+                  <td className="py-3 font-semibold">{m.mau.toLocaleString()}</td>
+                  <td className="py-3 font-bold text-[#7138F5]">{m.d7Pct}%</td>
+                  <td className="py-3 font-extrabold text-[#17103D]">${m.revenueUsd.toLocaleString()}</td>
+                  <td className="py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMarkets((prev) =>
+                          prev.map((x) => (x.code === m.code ? { ...x, enabled: !x.enabled } : x))
+                        )
+                      }
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                        m.enabled ? 'bg-emerald-50 text-[#10B981]' : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {m.enabled ? 'Enabled' : 'Disabled'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* 9. CONTENT, BANNERS & PUSH NOTIFICATIONS */}
+      {activeTab === 'content' && (
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
+          <h2 className="text-sm font-extrabold text-[#17103D]">
+            Promotional Banners, Daily Video Campaigns &amp; Push Notifications
+          </h2>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              value={pushMessage}
+              onChange={(e) => setPushMessage(e.target.value)}
+              placeholder="Write a country-specific push announcement or event alert..."
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!pushMessage.trim()) return;
+                setPushLog((prev) => [`Scheduled Push: "${pushMessage.trim()}"`, ...prev]);
+                setPushMessage('');
+              }}
+              className="px-4 py-2.5 rounded-xl bg-[#7138F5] text-white text-xs font-bold cursor-pointer"
+            >
+              Schedule Push
+            </button>
+          </div>
+          <div className="space-y-2">
+            {pushLog.map((item, i) => (
+              <div key={i} className="p-3 rounded-xl bg-[#F4F6FC] text-xs font-medium text-slate-700">
+                {item}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 10. AUTOMATION, ALERTS & GROWTH SETTINGS */}
+      {activeTab === 'automation' && (
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
+          <h2 className="text-sm font-extrabold text-[#17103D]">
+            Growth Automation, Fraud Alerts &amp; Reward Controls
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#F4F6FC] font-bold text-[#17103D]">
+              <span>Daily &amp; Weekly Automated Growth Reports</span>
+              <input type="checkbox" checked={dailyReportEnabled} onChange={(e) => setDailyReportEnabled(e.target.checked)} />
+            </label>
+            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#F4F6FC] font-bold text-[#17103D]">
+              <span>Referral Fraud Detection Alerts</span>
+              <input type="checkbox" checked={fraudAlertsEnabled} onChange={(e) => setFraudAlertsEnabled(e.target.checked)} />
+            </label>
+            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#F4F6FC] font-bold text-[#17103D]">
+              <span>Inactive User Win-Back Push Notifications</span>
+              <input type="checkbox" checked={inactivePushEnabled} onChange={(e) => setInactivePushEnabled(e.target.checked)} />
+            </label>
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F4F6FC] font-bold text-[#17103D]">
+              <span>Referral Reward (Diamonds / Invite)</span>
+              <input
+                type="number"
+                value={referralRewardDiamonds}
+                onChange={(e) => setReferralRewardDiamonds(Number(e.target.value) || 0)}
+                className="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-right"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>
