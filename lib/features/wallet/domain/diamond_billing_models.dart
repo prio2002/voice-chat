@@ -12,6 +12,7 @@ class DiamondPackage {
     required this.currencyCode,
     required this.priceMinor,
     this.isPopular = false,
+    this.promoLabel,
   });
 
   final String sku;
@@ -21,6 +22,7 @@ class DiamondPackage {
   final String currencyCode;
   final int priceMinor; // integer minor units (e.g. poisha for BDT)
   final bool isPopular;
+  final String? promoLabel;
 
   int get totalDiamonds => diamondQuantity + bonusDiamonds;
 
@@ -118,6 +120,7 @@ class SafeDiamondBillingService implements DiamondBillingService {
       currencyCode: 'BDT',
       priceMinor: 60000,
       isPopular: true,
+      promoLabel: 'Popular +10%',
     ),
     DiamondPackage(
       sku: 'myvoice_diamonds_1200',
@@ -126,6 +129,7 @@ class SafeDiamondBillingService implements DiamondBillingService {
       bonusDiamonds: 150,
       currencyCode: 'BDT',
       priceMinor: 120000,
+      promoLabel: 'Bonus +150',
     ),
     DiamondPackage(
       sku: 'myvoice_diamonds_6500',
@@ -135,6 +139,7 @@ class SafeDiamondBillingService implements DiamondBillingService {
       currencyCode: 'BDT',
       priceMinor: 600000,
       isPopular: true,
+      promoLabel: 'Best Value',
     ),
     DiamondPackage(
       sku: 'myvoice_diamonds_13500',
@@ -143,6 +148,7 @@ class SafeDiamondBillingService implements DiamondBillingService {
       bonusDiamonds: 2500,
       currencyCode: 'BDT',
       priceMinor: 1200000,
+      promoLabel: 'VIP Mega +2500',
     ),
   ];
 
