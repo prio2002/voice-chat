@@ -9,7 +9,7 @@ import { PAYMENT_PROVIDERS } from '../_shared/payment_provider.ts';
 
 interface CreateOrderBody {
   packageId: string;
-  providerCode: 'sslcommerz' | 'shurjopay';
+  providerCode: 'sslcommerz' | 'shurjopay' | 'international_cards';
   idempotencyKey: string;
 }
 

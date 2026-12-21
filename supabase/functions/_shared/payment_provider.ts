@@ -67,9 +67,14 @@ export class DisabledPaymentProvider implements PaymentProvider {
   }
 }
 
+export const SUPPORTED_INTL_CURRENCIES = [
+  'USD', 'BDT', 'INR', 'PKR', 'IDR', 'SAR', 'MYR', 'NGN', 'KES', 'GHS',
+] as const;
+
 export const PAYMENT_PROVIDERS: Record<string, PaymentProvider> = {
   sslcommerz: new DisabledPaymentProvider('sslcommerz'),
   shurjopay: new DisabledPaymentProvider('shurjopay'),
+  international_cards: new DisabledPaymentProvider('international_cards'),
   bkash_payout: new DisabledPaymentProvider('bkash_payout'),
   nagad_payout: new DisabledPaymentProvider('nagad_payout'),
 };
