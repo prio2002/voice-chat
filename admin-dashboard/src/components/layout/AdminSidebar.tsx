@@ -2,12 +2,10 @@ import { useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
-  Crown,
   Gamepad2,
   Gift,
   Image,
   LayoutDashboard,
-  LogOut,
   Megaphone,
   Mic,
   Radio,
@@ -26,7 +24,6 @@ interface AdminSidebarProps {
   mobileOpen: boolean;
   onSelectSection: (id: NavSectionId) => void;
   onCloseMobile: () => void;
-  onLogout: () => void;
 }
 
 const ICON_MAP: Record<string, typeof LayoutDashboard> = {
@@ -47,7 +44,6 @@ export function AdminSidebar({
   mobileOpen,
   onSelectSection,
   onCloseMobile,
-  onLogout,
 }: AdminSidebarProps) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     analytics: true,
@@ -156,32 +152,6 @@ export function AdminSidebar({
           );
         })}
       </nav>
-
-      {/* Enterprise Status + Logout */}
-      <div className="p-3 border-t border-white/10 space-y-2">
-        <div className="rounded-xl bg-gradient-to-r from-[#7138F5]/35 to-[#2563EB]/30 border border-white/15 px-3 py-2.5 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-300">
-            <Crown className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-white truncate">
-              Enterprise Control
-            </div>
-            <div className="text-[10px] text-purple-200/80">
-              All Modules Live • RBAC
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/30 text-red-200 text-xs font-bold transition cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Logout</span>
-        </button>
-      </div>
     </div>
   );
 

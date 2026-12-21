@@ -111,7 +111,6 @@ export function App() {
         mobileOpen={mobileSidebarOpen}
         onSelectSection={setActiveSection}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        onLogout={() => setSession(null)}
       />
 
       <div className="lg:pl-64 flex flex-col min-h-screen">
@@ -123,6 +122,7 @@ export function App() {
           onOpenNotifications={() =>
             showToast('5 unread alerts: 3 pending withdrawals, 2 room reports.')
           }
+          onLogout={() => setSession(null)}
           notificationCount={5}
         />
 

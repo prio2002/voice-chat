@@ -1,4 +1,5 @@
-import { Bell, Menu, Search, Wifi } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, Crown, LogOut, Menu, Search, Wifi } from 'lucide-react';
 import type { AdminSession } from '../../types/admin';
 
 interface TopNavbarProps {
@@ -7,6 +8,7 @@ interface TopNavbarProps {
   onSearchChange: (q: string) => void;
   onOpenMobileSidebar: () => void;
   onOpenNotifications: () => void;
+  onLogout: () => void;
   notificationCount: number;
 }
 
@@ -16,8 +18,11 @@ export function TopNavbar({
   onSearchChange,
   onOpenMobileSidebar,
   onOpenNotifications,
+  onLogout,
   notificationCount,
 }: TopNavbarProps) {
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
       {/* Left: Mobile Menu + Global Search */}
@@ -43,7 +48,7 @@ export function TopNavbar({
         </div>
       </div>
 
-      {/* Right: Online Pill + Mode Badge + Bell + Profile */}
+      {/* Right: Online Pill + Mode Badge + Bell + Profile Dropdown (Enterprise Control & Logout) */}
       <div className="flex items-center gap-2.5 sm:gap-3.5">
         <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-bold text-emerald-700">
           <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
@@ -75,14 +80,57 @@ export function TopNavbar({
           )}
         </button>
 
-        <div className="flex items-center gap-2.5 pl-1 border-l border-slate-200">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
-            {session.avatarInitials}
-          </div>
-          <div className="hidden xl:block leading-tight">
-            <div className="text-xs font-bold text-[#17103D]">{session.name}</div>
-            <div className="text-[11px] text-slate-500">{session.role}</div>
-          </div>
+        {/* Clickable Profile Avatar -> Dropdown with Enterprise Control + Logout */}
+        <div className="relative pl-1 border-l border-slate-200">
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((v) => !v)}
+            className="flex items-center gap-2.5 cursor-pointer rounded-xl p-1 hover:bg-slate-100 transition"
+            aria-label="Admin profile menu"
+          >
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+              {session.avatarInitials}
+            </div>
+            <div className="hidden xl:block text-left leading-tight">
+              <div className="text-xs font-bold text-[#17103D]">{session.name}</div>
+              <div className="text-[11px] text-slate-500">{session.role}</div>
+            </div>
+          </button>
+
+          {profileMenuOpen && (
+            <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-[#17103D] text-white shadow-2xl border border-white/10 p-3 space-y-2.5 z-50">
+              <div className="px-2 py-1 border-b border-white/10">
+                <div className="text-xs font-extrabold">{session.name}</div>
+                <div className="text-[11px] text-purple-200/80">{session.role}</div>
+              </div>
+
+              <div className="rounded-xl bg-gradient-to-r from-[#7138F5]/40 to-[#2563EB]/35 border border-white/15 px-3 py-2.5 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0">
+                  <Crown className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">
+                    Enterprise Control
+                  </div>
+                  <div className="text-[10px] text-purple-200/80">
+                    All Modules Live • RBAC
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  onLogout();
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-200 text-xs font-bold transition cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
