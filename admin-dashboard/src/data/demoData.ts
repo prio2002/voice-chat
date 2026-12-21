@@ -105,7 +105,10 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     id: 'moderation',
     label: 'Moderation & Safety',
     iconName: 'ShieldCheck',
-    items: [{ id: 'moderation-safety', label: 'Report Center & Safety', phase: 1 }],
+    items: [
+      { id: 'moderation-safety', label: 'Report Center & Safety', phase: 1 },
+      { id: 'fraud-risk', label: 'Fraud Detection & Risk', phase: 1 },
+    ],
   },
   {
     id: 'localization',

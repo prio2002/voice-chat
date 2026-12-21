@@ -47,6 +47,7 @@ export type NavSectionId =
   | 'comm-support'
   | 'agency-hosts'
   | 'moderation-safety'
+  | 'fraud-risk'
   | 'country-localization'
   | 'reports-audit'
   | 'enterprise-control'

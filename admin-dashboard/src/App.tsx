@@ -5,6 +5,7 @@ import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AgencyHostModule } from './components/agency/AgencyHostModule';
 import { AgencyHostEarningsModule } from './components/agency/AgencyHostEarningsModule';
 import { CountryLocalizationModule } from './components/localization/CountryLocalizationModule';
+import { FraudRiskCenterModule } from './components/moderation/FraudRiskCenterModule';
 import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
 import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
 import { EnterpriseControlModule } from './components/enterprise/EnterpriseModules';
@@ -113,6 +114,8 @@ export function App() {
         return <AgencyHostEarningsModule />;
       case 'moderation-safety':
         return <ModerationSafetyModule />;
+      case 'fraud-risk':
+        return <FraudRiskCenterModule />;
       case 'country-localization':
         return <CountryLocalizationModule />;
       case 'reports-audit':
