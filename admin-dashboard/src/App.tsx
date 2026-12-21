@@ -9,7 +9,7 @@ import { FraudRiskCenterModule } from './components/moderation/FraudRiskCenterMo
 import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
 import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
 import { ApprovalCenterModule } from './components/enterprise/ApprovalCenterModule';
-import { EnterpriseControlModule } from './components/enterprise/EnterpriseModules';
+import { EnterpriseControlModule } from './components/enterprise/EnterpriseControlModule';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { DiamondWalletLedgerModule } from './components/finance/DiamondWalletLedgerModule';
 import { PaymentGatewayConfigModule } from './components/finance/PaymentGatewayConfigModule';
