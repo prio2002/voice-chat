@@ -65,14 +65,47 @@ const INITIAL_WITHDRAWALS: WithdrawalRow[] = [
   { id: 'WD-9043', host: 'Bangla_Boss', method: 'Nagad Business (Pending)', amountBdt: 4200, kyc: 'Pending', status: 'Pending', dualApproval: false },
 ];
 
+const DEMO_TRANSACTIONS = [
+  { id: 'TXN-8801', userId: '#U10001', username: 'Riya_Queen', gateway: 'Google Play (Sandbox)', amountBdt: 600, diamonds: 550, status: 'Successful', date: '2026-12-21 06:10' },
+  { id: 'TXN-8802', userId: '#U10003', username: 'Sweet_Dream', gateway: 'Google Play (Sandbox)', amountBdt: 1200, diamonds: 1200, status: 'Pending', date: '2026-12-21 06:14' },
+  { id: 'TXN-8803', userId: '#U10002', username: 'Gaming_Boy', gateway: 'SSLCOMMERZ (Disabled)', amountBdt: 120, diamonds: 100, status: 'Failed', date: '2026-12-21 05:52' },
+  { id: 'TXN-8804', userId: '#U10004', username: 'Bangla_Boss', gateway: 'Google Play (Sandbox)', amountBdt: 600, diamonds: 550, status: 'Refunded', date: '2026-12-20 22:40' },
+];
+
 export function AdminPaymentCenter() {
-  const [tab, setTab] = useState<'gateways' | 'packages' | 'withdrawals' | 'audit'>('gateways');
+  const [tab, setTab] = useState<'transactions' | 'gateways' | 'packages' | 'withdrawals' | 'audit'>('transactions');
+  const [txStatusFilter, setTxStatusFilter] = useState<'All' | 'Successful' | 'Pending' | 'Failed' | 'Refunded'>('All');
+  const [txSearch, setTxSearch] = useState('');
   const [packages, setPackages] = useState<DiamondPkg[]>(INITIAL_PACKAGES);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>(INITIAL_WITHDRAWALS);
   const [auditLogs, setAuditLogs] = useState<string[]>([
     'System initialized 5 BDT Diamond packages (Phase A migration 008).',
     'All payment providers set to DISABLED pending Bangladesh merchant approval.',
   ]);
+
+  const exportTransactionsCsv = () => {
+    const header = 'TransactionID,UserID,Username,Gateway,Amount_BDT,Diamonds,Status,Date';
+    const rows = DEMO_TRANSACTIONS.map(
+      (t) => `${t.id},${t.userId},${t.username},"${t.gateway}",${t.amountBdt},${t.diamonds},${t.status},${t.date}`
+    );
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'myvoice-payment-transactions.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    setAuditLogs((prev) => ['Super Admin exported payment transactions CSV report.', ...prev]);
+  };
+
+  const filteredTransactions = DEMO_TRANSACTIONS.filter((t) => {
+    if (txStatusFilter !== 'All' && t.status !== txStatusFilter) return false;
+    const q = txSearch.trim().toLowerCase();
+    if (q && !t.id.toLowerCase().includes(q) && !t.userId.toLowerCase().includes(q) && !t.username.toLowerCase().includes(q)) {
+      return false;
+    }
+    return true;
+  });
 
   const togglePackage = (id: string) => {
     setPackages((prev) =>
@@ -131,6 +164,7 @@ export function AdminPaymentCenter() {
       <div className="flex flex-wrap gap-2">
         {(
           [
+            ['transactions', 'All Transactions'],
             ['gateways', 'Payment Gateways'],
             ['packages', 'Diamond Packages'],
             ['withdrawals', 'Host Withdrawals'],
@@ -151,6 +185,79 @@ export function AdminPaymentCenter() {
           </button>
         ))}
       </div>
+
+      {/* Transactions Tab */}
+      {tab === 'transactions' && (
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4 overflow-x-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {(['All', 'Successful', 'Pending', 'Failed', 'Refunded'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setTxStatusFilter(st)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                    txStatusFilter === st
+                      ? 'bg-[#17103D] text-white'
+                      : 'bg-[#F4F6FC] text-slate-600'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                value={txSearch}
+                onChange={(e) => setTxSearch(e.target.value)}
+                placeholder="Search TXN ID or User..."
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold"
+              />
+              <button
+                type="button"
+                onClick={exportTransactionsCsv}
+                className="px-3 py-1.5 rounded-xl bg-[#7138F5] text-white text-xs font-bold cursor-pointer"
+              >
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 text-slate-400 uppercase text-[11px]">
+                <th className="py-2">TXN ID</th>
+                <th className="py-2">User</th>
+                <th className="py-2">Gateway</th>
+                <th className="py-2">Amount</th>
+                <th className="py-2">Diamonds</th>
+                <th className="py-2">Status</th>
+                <th className="py-2 text-right">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredTransactions.map((t) => (
+                <tr key={t.id}>
+                  <td className="py-3 font-mono font-bold text-[#7138F5]">{t.id}</td>
+                  <td className="py-3 font-bold text-[#17103D]">{t.username} ({t.userId})</td>
+                  <td className="py-3 text-slate-600">{t.gateway}</td>
+                  <td className="py-3 font-extrabold">৳ {t.amountBdt}</td>
+                  <td className="py-3 font-bold">{t.diamonds} 💎</td>
+                  <td className="py-3">
+                    <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
+                      t.status === 'Successful' ? 'bg-emerald-50 text-[#10B981]'
+                        : t.status === 'Pending' ? 'bg-amber-50 text-amber-700'
+                          : 'bg-red-50 text-[#EF4444]'
+                    }`}>
+                      {t.status}
+                    </span>
+                  </td>
+                  <td className="py-3 text-right text-slate-400">{t.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Tab Content */}
       {tab === 'gateways' && (
