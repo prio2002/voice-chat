@@ -39,6 +39,7 @@ export type NavSectionId =
   | 'vip-svip'
   | 'agency-earnings'
   | 'finance-recharge'
+  | 'payment-gateways'
   | 'finance-withdraw'
   | 'finance-merchants'
   | 'comm-notices'

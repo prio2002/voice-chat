@@ -9,6 +9,7 @@ import { ModerationSafetyModule } from './components/moderation/ModerationSafety
 import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
 import { EnterpriseControlModule } from './components/enterprise/EnterpriseModules';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
+import { PaymentGatewayConfigModule } from './components/finance/PaymentGatewayConfigModule';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
 import { GrowthMarketingModule } from './components/marketing/GrowthMarketingModule';
@@ -94,6 +95,8 @@ export function App() {
       case 'gifts-catalog':
       case 'vip-svip':
         return <GiftsAndVipModule />;
+      case 'payment-gateways':
+        return <PaymentGatewayConfigModule />;
       case 'finance-recharge':
       case 'finance-withdraw':
       case 'finance-merchants':
