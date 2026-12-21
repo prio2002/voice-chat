@@ -43,7 +43,6 @@ const ICON_MAP: Record<string, typeof LayoutDashboard> = {
 };
 
 export function AdminSidebar({
-  session,
   activeSection,
   mobileOpen,
   onSelectSection,
@@ -86,24 +85,6 @@ export function AdminSidebar({
         >
           <X className="w-5 h-5" />
         </button>
-      </div>
-
-      {/* Admin Profile Card */}
-      <div className="px-5 py-4 border-b border-white/10 flex flex-col items-center text-center">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#7138F5] via-[#2563EB] to-[#06B6D4] p-0.5 shadow-lg">
-            <div className="w-full h-full rounded-full bg-[#241A5B] flex items-center justify-center text-lg font-extrabold text-white">
-              {session.avatarInitials}
-            </div>
-          </div>
-          <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-[#17103D]" />
-        </div>
-        <div className="mt-2.5 font-bold text-sm text-white">
-          {session.name}
-        </div>
-        <span className="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#7138F5]/30 border border-[#7138F5]/50 text-[11px] font-semibold text-purple-100">
-          {session.role}
-        </span>
       </div>
 
       {/* Expandable 10-Group Navigation */}
