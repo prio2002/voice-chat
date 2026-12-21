@@ -4,10 +4,10 @@ import { AdminLoginScreen } from './components/auth/AdminLoginScreen';
 import { MainDashboard } from './components/dashboard/MainDashboard';
 import { AgencyHostModule } from './components/agency/AgencyHostModule';
 import { ModerationSafetyModule } from './components/moderation/ModerationSafetyModule';
+import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
 import {
   CountryLocalizationModule,
   EnterpriseControlModule,
-  ReportsAuditModule,
 } from './components/enterprise/EnterpriseModules';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
 import { AdminSidebar } from './components/layout/AdminSidebar';
