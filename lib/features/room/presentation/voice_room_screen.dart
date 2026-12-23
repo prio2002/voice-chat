@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_speaker_avatar.dart';
 import '../domain/voice_room_models.dart';
 import 'voice_room_providers.dart';
+import 'widgets/room_customization_sheets.dart';
 
 /// Original FunMela Midnight-Aurora Live Voice Room Screen.
 ///
@@ -81,6 +82,133 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
   String? _floatingReaction;
   int _roomCharm = 1280;
   int _diamondBalance = 2500;
+  final Set<int> _lockedSeats = {};
+  bool _followersOnly = false;
+  bool _roomLocked = false;
+  String _customAvatarAsset = 'assets/images/rooms/music.jpg';
+  final Set<String> _ownedCosmeticIds = {'wp_aurora', 'wp_party', 'wp_butterfly', 'badge_star', 'badge_heart', 'veh_scooter'};
+  String _equippedBadgeId = 'badge_star';
+  String _equippedVehicleId = 'veh_scooter';
+
+  void _openRoomStudio() {
+    showRoomCustomizationSheet(
+      context: context,
+      diamondBalance: _diamondBalance,
+      followersOnly: _followersOnly,
+      roomLocked: _roomLocked,
+      selectedAvatarAsset: _customAvatarAsset,
+      selectedWallpaperIndex: _themeIndex,
+      ownedIds: _ownedCosmeticIds,
+      equippedBadgeId: _equippedBadgeId,
+      equippedVehicleId: _equippedVehicleId,
+      onFollowersOnlyChanged: (v) => setState(() => _followersOnly = v),
+      onRoomLockedChanged: (v) => setState(() => _roomLocked = v),
+      onAvatarSelected: (path) => setState(() => _customAvatarAsset = path),
+      onWallpaperSelected: (idx) => setState(() => _themeIndex = idx.clamp(0, _themes.length - 1)),
+      onBuyWallpaper: (wp) {
+        if (_diamondBalance < wp.diamondPrice) {
+          context.push(AppRoutes.diamondStore);
+          return;
+        }
+        setState(() {
+          _diamondBalance -= wp.diamondPrice;
+          _ownedCosmeticIds.add(wp.id);
+          final idx = kRoomWallpapers.indexWhere((w) => w.id == wp.id);
+          if (idx >= 0) _themeIndex = idx.clamp(0, _themes.length - 1);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('✨ Unlocked & applied ${wp.name} wallpaper!')),
+        );
+      },
+      onSelectOrBuyCosmetic: (item) {
+        final owned = item.isFree || _ownedCosmeticIds.contains(item.id);
+        if (!owned) {
+          if (_diamondBalance < item.diamondPrice) {
+            context.push(AppRoutes.diamondStore);
+            return;
+          }
+          setState(() {
+            _diamondBalance -= item.diamondPrice;
+            _ownedCosmeticIds.add(item.id);
+          });
+        }
+        setState(() {
+          if (item.category == 'badge') {
+            _equippedBadgeId = item.id;
+          } else {
+            _equippedVehicleId = item.id;
+            _floatingReaction = '${item.emoji} ${item.name} Entry!';
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${item.emoji} Equipped ${item.name}!')),
+        );
+      },
+      onOpenGooglePlayDiamondStore: () => context.push(AppRoutes.diamondStore),
+    );
+  }
+
+  void _openSeatSheet(SpeakerSeat seat, VoiceRoomState state) {
+    final isLocked = _lockedSeats.contains(seat.seatNumber);
+    final allLocked = _lockedSeats.length >= state.seats.length;
+    showSeatActionSheet(
+      context: context,
+      seatNumber: seat.seatNumber,
+      isLocked: isLocked,
+      allLocked: allLocked,
+      isOccupied: seat.isOccupied,
+      isCurrentUserOnSeat: seat.isOccupied && seat.isHost,
+      isMuted: seat.isMuted,
+      onToggleLock: () {
+        setState(() {
+          if (isLocked) {
+            _lockedSeats.remove(seat.seatNumber);
+          } else {
+            _lockedSeats.add(seat.seatNumber);
+          }
+        });
+      },
+      onToggleLockAll: () {
+        setState(() {
+          if (allLocked) {
+            _lockedSeats.clear();
+          } else {
+            _lockedSeats.addAll(state.seats.map((s) => s.seatNumber));
+          }
+        });
+      },
+      onToggleMicSeat: () {
+        if (isLocked) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('🔒 This seat is locked. Unlock it first.')),
+          );
+          return;
+        }
+        _controller.toggleSeat(seat);
+      },
+      onInvite: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Invitation sent to followers for Seat ${seat.seatNumber}!')),
+        );
+      },
+      onToggleMuteSeat: seat.isOccupied
+          ? () {
+              _controller.toggleMute();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Toggled mic mute on Seat ${seat.seatNumber}.')),
+              );
+            }
+          : null,
+      onKickUser: seat.isOccupied
+          ? () {
+              _controller.toggleSeat(seat);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Removed user from Seat ${seat.seatNumber}.')),
+              );
+            }
+          : null,
+    );
+  }
 
   VoiceRoomItem get _activeRoom {
     return widget.room ??
@@ -773,8 +901,8 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
                                 const SizedBox(width: 6),
                                 _TopCircleAction(
                                   icon: Icons.more_horiz_rounded,
-                                  tooltip: 'Room Tools',
-                                  onTap: _showRoomMenuSheet,
+                                  tooltip: 'Room Studio & Shop',
+                                  onTap: _openRoomStudio,
                                 ),
                                 const SizedBox(width: 6),
                                 _TopCircleAction(
@@ -873,7 +1001,8 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
                                 final seat = state.seats[index];
                                 return _AuroraSeatTile(
                                   seat: seat,
-                                  onTap: () => _controller.toggleSeat(seat),
+                                  isLocked: _lockedSeats.contains(seat.seatNumber),
+                                  onTap: () => _openSeatSheet(seat, state),
                                 );
                               },
                             ),
@@ -1468,10 +1597,12 @@ class _AuroraSeatTile extends StatelessWidget {
   const _AuroraSeatTile({
     required this.seat,
     required this.onTap,
+    this.isLocked = false,
   });
 
   final SpeakerSeat seat;
   final VoidCallback onTap;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -1498,8 +1629,9 @@ class _AuroraSeatTile extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF7C4DFF).withValues(alpha: 0.28),
-                    Colors.black.withValues(alpha: 0.35),
+                    (isLocked ? const Color(0xFFF59E0B) : const Color(0xFF7C4DFF))
+                        .withValues(alpha: 0.28),
+                    Colors.black.withValues(alpha: 0.42),
                   ],
                 ),
                 border: Border.all(
@@ -1513,9 +1645,9 @@ class _AuroraSeatTile extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.mic_none_rounded,
-                color: Color(0xFFFFE082),
+              child: Icon(
+                isLocked ? Icons.lock_rounded : Icons.mic_none_rounded,
+                color: isLocked ? Colors.white70 : const Color(0xFFFFE082),
                 size: 24,
               ),
             ),
