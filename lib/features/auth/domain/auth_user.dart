@@ -36,6 +36,28 @@ class AuthUser {
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'email': email,
+      'displayName': displayName,
+      'username': username,
+      'avatarUrl': avatarUrl,
+      'bio': bio,
+    };
+  }
+
+  factory AuthUser.fromJson(Map<String, dynamic> json) {
+    return AuthUser(
+      id: (json['id'] as String?) ?? '',
+      email: (json['email'] as String?) ?? '',
+      displayName: (json['displayName'] as String?) ?? 'FunMela User',
+      username: (json['username'] as String?) ?? 'funmela_user',
+      avatarUrl: json['avatarUrl'] as String?,
+      bio: (json['bio'] as String?) ?? '',
+    );
+  }
 }
 
 /// Result of an email registration request.

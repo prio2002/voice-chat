@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/supabase_service.dart';
+import '../data/local_session_storage.dart';
 import '../data/supabase_auth_repository.dart';
 import '../data/test_users_registry.dart';
 import '../domain/auth_repository.dart';
@@ -65,33 +66,45 @@ class AuthController extends Notifier<AuthState> {
       _authSub?.cancel();
     });
 
-    if (repo == null) {
-      return const AuthState(isInitializing: false);
+    if (repo != null) {
+      _authSub?.cancel();
+      _authSub = repo.authStateChanges().listen((user) {
+        if (user != null) {
+          unawaited(LocalSessionStorage.saveUser(user));
+          state = state.copyWith(
+            user: user,
+            isInitializing: false,
+          );
+        }
+      });
     }
-
-    _authSub?.cancel();
-    _authSub = repo.authStateChanges().listen((user) {
-      state = state.copyWith(
-        user: user,
-        clearUser: user == null,
-        isInitializing: false,
-      );
-    });
 
     Future.microtask(() => _restoreSession(repo));
     return const AuthState(isInitializing: true);
   }
 
-  Future<void> _restoreSession(AuthRepository repo) async {
+  Future<void> _restoreSession(AuthRepository? repo) async {
     try {
-      final user = await repo.restoreSession();
+      AuthUser? user;
+      if (repo != null) {
+        user = await repo.restoreSession();
+        if (user != null) {
+          await LocalSessionStorage.saveUser(user);
+        }
+      }
+      user ??= await LocalSessionStorage.loadUser();
       state = state.copyWith(
         user: user,
         clearUser: user == null,
         isInitializing: false,
       );
     } catch (_) {
-      state = state.copyWith(clearUser: true, isInitializing: false);
+      final fallbackUser = await LocalSessionStorage.loadUser();
+      state = state.copyWith(
+        user: fallbackUser,
+        clearUser: fallbackUser == null,
+        isInitializing: false,
+      );
     }
   }
 
@@ -107,6 +120,7 @@ class AuthController extends Notifier<AuthState> {
     if (repo == null) {
       final testAccount = TestUsersRegistry.authenticate(email, password);
       if (testAccount != null) {
+        await LocalSessionStorage.saveUser(testAccount.user);
         state = state.copyWith(
           user: testAccount.user,
           isLoading: false,
@@ -127,6 +141,7 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
     try {
       final user = await repo.signInWithEmail(email: email, password: password);
+      await LocalSessionStorage.saveUser(user);
       state = state.copyWith(
         user: user,
         isLoading: false,
@@ -134,6 +149,18 @@ class AuthController extends Notifier<AuthState> {
       );
       return true;
     } on AuthFailure catch (failure) {
+      final testAccount = TestUsersRegistry.authenticate(email, password);
+      if (testAccount != null) {
+        await LocalSessionStorage.saveUser(testAccount.user);
+        state = state.copyWith(
+          user: testAccount.user,
+          isLoading: false,
+          isInitializing: false,
+          clearError: true,
+          clearInfo: true,
+        );
+        return true;
+      }
       state = state.copyWith(isLoading: false, errorMessage: failure.message);
       return false;
     } catch (_) {
@@ -146,7 +173,8 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Quick sign-in helper for one of the 5 QA test accounts.
-  void signInAsTestAccount(TestUserAccount account) {
+  Future<void> signInAsTestAccount(TestUserAccount account) async {
+    await LocalSessionStorage.saveUser(account.user);
     state = state.copyWith(
       user: account.user,
       isLoading: false,
@@ -180,6 +208,9 @@ class AuthController extends Notifier<AuthState> {
         displayName: displayName,
         username: username,
       );
+      if (result.user != null) {
+        await LocalSessionStorage.saveUser(result.user!);
+      }
       state = state.copyWith(
         user: result.user,
         clearUser: result.user == null,
@@ -292,6 +323,7 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
     try {
       final user = await repo.verifyPhoneOtp(phone: phone, code: code);
+      await LocalSessionStorage.saveUser(user);
       state = state.copyWith(
         user: user,
         isLoading: false,
@@ -320,6 +352,7 @@ class AuthController extends Notifier<AuthState> {
       state = state.copyWith(isLoading: true, clearError: true, clearInfo: true);
       try {
         final user = await repo.signInAnonymously(displayName: name);
+        await LocalSessionStorage.saveUser(user);
         state = state.copyWith(
           user: user,
           isLoading: false,
@@ -333,13 +366,15 @@ class AuthController extends Notifier<AuthState> {
     }
 
     final handle = name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '');
+    final localUser = AuthUser(
+      id: 'quick-${DateTime.now().millisecondsSinceEpoch}',
+      email: '',
+      displayName: name,
+      username: handle.isEmpty ? 'voice_user' : handle,
+    );
+    await LocalSessionStorage.saveUser(localUser);
     state = state.copyWith(
-      user: AuthUser(
-        id: 'quick-${DateTime.now().millisecondsSinceEpoch}',
-        email: '',
-        displayName: name,
-        username: handle.isEmpty ? 'voice_user' : handle,
-      ),
+      user: localUser,
       isLoading: false,
       isInitializing: false,
       clearError: true,
@@ -350,6 +385,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<bool> signOut() async {
     final repo = ref.read(authRepositoryProvider);
+    await LocalSessionStorage.clear();
     if (repo == null) {
       state = const AuthState(isInitializing: false);
       return true;

@@ -29,6 +29,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   Timer? _navigationTimer;
+  bool _minSplashElapsed = false;
+  bool _hasNavigated = false;
 
   @override
   void initState() {
@@ -39,15 +41,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     )..repeat(reverse: true);
 
     if (widget.autoNavigate) {
-      _navigationTimer = Timer(const Duration(milliseconds: 1800), () {
-        _navigateNext();
+      _navigationTimer = Timer(const Duration(milliseconds: 1400), () {
+        _minSplashElapsed = true;
+        _tryNavigateNext();
       });
     }
   }
 
-  void _navigateNext() {
-    if (!mounted) return;
+  void _tryNavigateNext({bool force = false}) {
+    if (!mounted || _hasNavigated) return;
     final authState = ref.read(authControllerProvider);
+    if (authState.isInitializing) return;
+    if (!force && !_minSplashElapsed) return;
+    _hasNavigated = true;
     if (authState.isAuthenticated) {
       context.go(AppRoutes.home);
     } else {
@@ -85,6 +91,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final textTheme = Theme.of(context).textTheme;
     final authState = ref.watch(authControllerProvider);
     final strings = ref.watch(appStringsProvider);
+
+    if (widget.autoNavigate) {
+      ref.listen<AuthState>(authControllerProvider, (previous, next) {
+        if (!next.isInitializing && _minSplashElapsed) {
+          _tryNavigateNext();
+        }
+      });
+    }
 
     return Directionality(
       textDirection: strings.textDirection,
@@ -204,7 +218,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           ),
                           onPressed: () {
                             _navigationTimer?.cancel();
-                            _navigateNext();
+                            _tryNavigateNext(force: true);
                           },
                         ),
                         const SizedBox(height: 18),
