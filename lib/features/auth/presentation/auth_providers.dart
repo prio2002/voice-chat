@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/supabase_service.dart';
+import '../../settings/data/user_settings_service.dart';
 import '../data/local_session_storage.dart';
 import '../data/supabase_auth_repository.dart';
 import '../data/test_users_registry.dart';
@@ -112,17 +113,42 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(clearError: true, clearInfo: true);
   }
 
+  Future<void> updateCurrentUserEmail(String newEmail) async {
+    final current = state.user;
+    if (current == null) return;
+    final updated = AuthUser(
+      id: current.id,
+      email: newEmail.trim().toLowerCase(),
+      displayName: current.displayName,
+      username: current.username,
+      avatarUrl: current.avatarUrl,
+      bio: current.bio,
+    );
+    await LocalSessionStorage.saveUser(updated);
+    state = state.copyWith(user: updated);
+  }
+
   Future<bool> signIn({
     required String email,
     required String password,
   }) async {
     final repo = ref.read(authRepositoryProvider);
     if (repo == null) {
-      final testAccount = TestUsersRegistry.authenticate(email, password);
+      final testAccount =
+          await LocalCredentialsStore.authenticateWithOverrides(email, password);
       if (testAccount != null) {
-        await LocalSessionStorage.saveUser(testAccount.user);
+        final ov = await LocalCredentialsStore.getOverride(testAccount.user.id);
+        final effectiveUser = AuthUser(
+          id: testAccount.user.id,
+          email: ov['email'] ?? testAccount.user.email,
+          displayName: testAccount.user.displayName,
+          username: testAccount.user.username,
+          avatarUrl: testAccount.user.avatarUrl,
+          bio: testAccount.user.bio,
+        );
+        await LocalSessionStorage.saveUser(effectiveUser);
         state = state.copyWith(
-          user: testAccount.user,
+          user: effectiveUser,
           isLoading: false,
           isInitializing: false,
           clearError: true,
@@ -149,11 +175,21 @@ class AuthController extends Notifier<AuthState> {
       );
       return true;
     } on AuthFailure catch (failure) {
-      final testAccount = TestUsersRegistry.authenticate(email, password);
+      final testAccount =
+          await LocalCredentialsStore.authenticateWithOverrides(email, password);
       if (testAccount != null) {
-        await LocalSessionStorage.saveUser(testAccount.user);
+        final ov = await LocalCredentialsStore.getOverride(testAccount.user.id);
+        final effectiveUser = AuthUser(
+          id: testAccount.user.id,
+          email: ov['email'] ?? testAccount.user.email,
+          displayName: testAccount.user.displayName,
+          username: testAccount.user.username,
+          avatarUrl: testAccount.user.avatarUrl,
+          bio: testAccount.user.bio,
+        );
+        await LocalSessionStorage.saveUser(effectiveUser);
         state = state.copyWith(
-          user: testAccount.user,
+          user: effectiveUser,
           isLoading: false,
           isInitializing: false,
           clearError: true,

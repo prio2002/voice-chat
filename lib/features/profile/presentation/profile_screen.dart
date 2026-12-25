@@ -10,6 +10,7 @@ import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
@@ -912,7 +913,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         badgeBg: const Color(0xFFF1F5F9),
                         iconColor: const Color(0xFF475569),
                         title: strings.t('settings'),
-                        onTap: () => _openEditProfileSheet(profile),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        ),
                       ),
                       _AuroraMenuRow(
                         icon: Icons.logout_rounded,
