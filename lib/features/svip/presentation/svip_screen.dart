@@ -491,29 +491,11 @@ class _SvipScreenState extends ConsumerState<SvipScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    Container(
-                                      width: 58,
-                                      height: 58,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            _gold.withValues(alpha: 0.35),
-                                            tier.accent.withValues(alpha: 0.25),
-                                          ],
-                                        ),
-                                        border: Border.all(
-                                          color: _gold,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        tier.emblem,
-                                        style: const TextStyle(fontSize: 28),
-                                      ),
+                                    _Animated3dSvipEmblem(
+                                      emblem: tier.emblem,
+                                      accent: tier.accent,
                                     ),
-                                    const SizedBox(width: 12),
+                                    const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -521,46 +503,59 @@ class _SvipScreenState extends ConsumerState<SvipScreen> {
                                         children: [
                                           Text(
                                             tier.title,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
                                               color: _gold,
                                               fontSize: 21,
                                               fontWeight: FontWeight.w900,
                                             ),
                                           ),
+                                          const SizedBox(height: 3),
                                           Text(
                                             '$displayName • এখনও পাওয়া যায়নি',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               color: Colors.white
-                                                  .withValues(alpha: 0.78),
+                                                  .withValues(alpha: 0.8),
                                               fontSize: 12,
                                             ),
                                           ),
+                                          const SizedBox(height: 8),
+                                          GestureDetector(
+                                            onTap: () =>
+                                                context.push(AppRoutes.diamondStore),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 14,
+                                                vertical: 6,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                gradient: const LinearGradient(
+                                                  colors: [_gold, _goldDeep],
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(99),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: _gold.withValues(alpha: 0.4),
+                                                    blurRadius: 10,
+                                                    offset: const Offset(0, 3),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: const Text(
+                                                '✨ আপগ্রেড করুন',
+                                                style: TextStyle(
+                                                  color: Color(0xFF1F1406),
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ],
-                                      ),
-                                    ),
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          context.push(AppRoutes.wallet),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: _gold,
-                                        foregroundColor: const Color(0xFF1F1406),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 8,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'আপগ্রেড',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 12,
-                                        ),
                                       ),
                                     ),
                                   ],
@@ -940,3 +935,96 @@ class _GoldSectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// 3D Dynamic Floating Metallic Gold Medallion Emblem for SVIP Tiers.
+class _Animated3dSvipEmblem extends StatefulWidget {
+  const _Animated3dSvipEmblem({
+    required this.emblem,
+    required this.accent,
+  });
+
+  final String emblem;
+  final Color accent;
+
+  @override
+  State<_Animated3dSvipEmblem> createState() => _Animated3dSvipEmblemState();
+}
+
+class _Animated3dSvipEmblemState extends State<_Animated3dSvipEmblem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final v = Curves.easeInOut.transform(_controller.value);
+        return Transform.translate(
+          offset: Offset(0, -3 + v * 6),
+          child: Transform.scale(
+            scale: 0.96 + v * 0.08,
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        width: 68,
+        height: 68,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFF3C4),
+              Color(0xFFF59E0B),
+              Color(0xFF92400E),
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: widget.accent.withValues(alpha: 0.5),
+              blurRadius: 18,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              center: const Alignment(-0.3, -0.35),
+              colors: [
+                widget.accent.withValues(alpha: 0.55),
+                const Color(0xFF1A0B3B),
+              ],
+            ),
+          ),
+          child: Text(
+            widget.emblem,
+            style: const TextStyle(fontSize: 32),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
