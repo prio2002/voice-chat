@@ -1003,7 +1003,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen>
   }
 }
 
-class _WalletBalanceBanner extends StatelessWidget {
+class _WalletBalanceBanner extends StatefulWidget {
   const _WalletBalanceBanner({
     required this.balance,
     required this.subtitle,
@@ -1023,40 +1023,95 @@ class _WalletBalanceBanner extends StatelessWidget {
   final VoidCallback onHistoryTap;
 
   @override
+  State<_WalletBalanceBanner> createState() => _WalletBalanceBannerState();
+}
+
+class _WalletBalanceBannerState extends State<_WalletBalanceBanner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _floatCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _floatCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _floatCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      height: 132,
+      height: 142,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(18),
+        gradient: widget.gradient,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFFFF3C4).withValues(alpha: 0.65),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: widget.iconColor.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Stack(
         children: [
+          // Subtle 3D specular highlight glow
+          Positioned(
+            top: -30,
+            left: -20,
+            child: Container(
+              width: 130,
+              height: 130,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.25),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Positioned(
             right: 0,
             top: 0,
             child: InkWell(
-              onTap: onHistoryTap,
+              onTap: widget.onHistoryTap,
               borderRadius: BorderRadius.circular(999),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: 12,
+                  vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.24),
+                  color: Colors.black.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      historyLabel,
+                      widget.historyLabel,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const Icon(
@@ -1071,15 +1126,54 @@ class _WalletBalanceBanner extends StatelessWidget {
           ),
           Row(
             children: [
-              const SizedBox(width: 14),
-              Container(
-                width: 68,
-                height: 68,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
+              const SizedBox(width: 10),
+              // 3D Animated Floating Metallic Medallion
+              AnimatedBuilder(
+                animation: _floatCtrl,
+                builder: (context, child) {
+                  final v = Curves.easeInOut.transform(_floatCtrl.value);
+                  return Transform.translate(
+                    offset: Offset(0, -3 + v * 6),
+                    child: Transform.scale(
+                      scale: 0.96 + v * 0.08,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFFFF8E1),
+                        Color(0xFFF59E0B),
+                        Color(0xFFB45309),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: Alignment(-0.3, -0.35),
+                        colors: [Colors.white, Color(0xFFF1F5F9)],
+                      ),
+                    ),
+                    child: Icon(widget.icon, color: widget.iconColor, size: 38),
+                  ),
                 ),
-                child: Icon(icon, color: iconColor, size: 40),
               ),
               const SizedBox(width: 18),
               Expanded(
@@ -1088,21 +1182,28 @@ class _WalletBalanceBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      balance,
+                      widget.balance,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 32,
+                        fontSize: 34,
                         fontWeight: FontWeight.w900,
                         height: 1.1,
+                        shadows: [
+                          Shadow(
+                            color: Color(0x40000000),
+                            blurRadius: 8,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Text(
-                      subtitle,
+                      widget.subtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.94),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
