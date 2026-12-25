@@ -12,6 +12,8 @@ import '../../room/domain/voice_room_models.dart';
 import '../../room/domain/voice_room_repository.dart';
 import '../../room/presentation/voice_room_providers.dart';
 import '../../room/presentation/widgets/voice_room_card.dart';
+import '../../tasks/data/daily_reward_service.dart';
+import '../../tasks/presentation/daily_reward_dialog.dart';
 
 /// Home Screen (বাড়ি) with Aurora Indigo-Cyan top tabs, Ranking/Club/CP cards,
 /// and live user-created Voice Rooms feed.
@@ -25,9 +27,37 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const _topTabKeys = ['mine', 'popular'];
   static const _filterIds = ['recommended', 'new_tag'];
+  static String? _lastAutoPromptedUserId;
 
   int _selectedTopTab = 1; // popular
   String _selectedFilter = 'recommended';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeShowDailyRewardPopup();
+    });
+  }
+
+  Future<void> _maybeShowDailyRewardPopup() async {
+    if (!mounted) return;
+    final userId = ref.read(authControllerProvider).user?.id ?? 'guest';
+    if (_lastAutoPromptedUserId == userId) return;
+    _lastAutoPromptedUserId = userId;
+
+    final status = await DailyRewardService.load(userId);
+    if (!mounted) return;
+    if (status.isClaimedToday(DateTime.now())) return;
+
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    await showDailyRewardDialog(
+      context,
+      userId: userId,
+      initialStatus: status,
+    );
+  }
 
   List<VoiceRoomItem> _filterRooms(List<VoiceRoomItem> allRooms, String? myName) {
     var list = allRooms;
