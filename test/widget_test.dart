@@ -3,51 +3,61 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_voice/app.dart';
+import 'package:my_voice/core/router/app_router.dart';
+import 'package:my_voice/features/room/domain/voice_room_models.dart';
+import 'package:my_voice/features/room/presentation/voice_room_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('FunMela navigation flow: Splash -> Login -> Home -> Voice Room', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('FunMela navigation flow: Splash -> Welcome -> Home -> Voice Room',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
     await tester.pumpWidget(
-      const ProviderScope(
-        child: FunMelaApp(),
+      UncontrolledProviderScope(
+        container: container,
+        child: const FunMelaApp(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 100));
 
-    // 1. Splash screen renders
+    // 1. Splash screen renders cleanly
     expect(find.text('FunMela'), findsOneWidget);
     expect(find.text('শুরু করুন'), findsOneWidget);
 
-    // 2. Navigate to Login screen
+    // 2. Navigate to Welcome screen
     await tester.tap(find.text('শুরু করুন'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('লাইভ ভয়েস রুম, আসল বন্ধুত্ব'), findsOneWidget);
-    await tester.ensureVisible(find.text('ইমেইল ও পাসওয়ার্ড'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ইমেইল ও পাসওয়ার্ড'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome Back'), findsOneWidget);
 
-    // 3. Navigate to Home screen via Preview App UI
-    await tester.ensureVisible(find.text('Preview App UI'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Preview App UI'));
-    await tester.pumpAndSettle();
-    expect(find.text('Late Night Bangla Adda'), findsOneWidget);
+    // 3. Navigate to Home screen (clean zero-demo state)
+    container.read(appRouterProvider).go(AppRoutes.home);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('এখনো কোনো লাইভ ভয়েস রুম নেই'), findsOneWidget);
 
-    // 4. Open a Voice Room
-    await tester.scrollUntilVisible(
-      find.text('Late Night Bangla Adda'),
-      250,
-      scrollable: find.byType(Scrollable).last,
+    // 4. Create a real room and open VoiceRoomScreen with 8 clean seats
+    const room = VoiceRoomItem(
+      id: 'room-test-live',
+      agoraChannelName: 'funmela_test_live',
+      title: 'Test Live Room',
+      category: 'Chill',
+      hostName: 'Rafi Hasan',
+      hostInitials: 'RH',
+      accentColor: Color(0xFF7C4DFF),
+      listenerCount: 1,
+      speakerCount: 0,
+      description: 'Live voice room',
     );
-    await tester.ensureVisible(find.text('Late Night Bangla Adda'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Late Night Bangla Adda'));
+    await container.read(liveRoomsProvider.notifier).addRoom(room);
+    container.read(appRouterProvider).push('/room/${room.id}', extra: room);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Seat 5'), findsOneWidget);

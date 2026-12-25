@@ -304,7 +304,18 @@ void main() {
     final engine = FakeVoiceAudioEngine();
 
     final controller = VoiceRoomController(
-      room: sampleVoiceRooms.first,
+      room: const VoiceRoomItem(
+        id: 'room-retry-test',
+        agoraChannelName: 'funmela_retry_test',
+        title: 'Retry Test Room',
+        category: 'Chill',
+        hostName: 'Prio',
+        hostInitials: 'PR',
+        accentColor: Color(0xFF7C4DFF),
+        listenerCount: 1,
+        speakerCount: 0,
+        description: 'Retry test room.',
+      ),
       currentUserId: 'me',
       currentUserName: 'Prio',
       currentUserInitials: 'PR',

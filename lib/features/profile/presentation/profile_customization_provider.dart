@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Categories inside the FunMela Badges Hall (অর্জন, ইভেন্ট, গিফট, একটিভ).
 enum BadgeCategory {
@@ -576,11 +578,67 @@ class ProfileCustomizationState {
 }
 
 class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
+  static const String _storageKey = 'funmela_profile_customization_v1';
+
   @override
-  ProfileCustomizationState build() => const ProfileCustomizationState();
+  ProfileCustomizationState build() {
+    Future.microtask(_load);
+    return const ProfileCustomizationState();
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_storageKey);
+      if (raw == null || raw.isEmpty) return;
+      final map = jsonDecode(raw);
+      if (map is! Map<String, dynamic>) return;
+      final avatarB64 = map['avatarB64'] as String?;
+      state = state.copyWith(
+        avatarBytes: avatarB64 != null && avatarB64.isNotEmpty
+            ? base64Decode(avatarB64)
+            : null,
+        customDisplayName: map['customDisplayName'] as String?,
+        customBio: map['customBio'] as String?,
+        equippedBadgeId:
+            (map['equippedBadgeId'] as String?) ?? state.equippedBadgeId,
+        equippedVehicleId:
+            (map['equippedVehicleId'] as String?) ?? state.equippedVehicleId,
+        equippedFrameId:
+            (map['equippedFrameId'] as String?) ?? state.equippedFrameId,
+        familyName: map['familyName'] as String?,
+        cpPartnerName: map['cpPartnerName'] as String?,
+        closeFriends: ((map['closeFriends'] as List?) ?? const [])
+            .whereType<String>()
+            .toList(),
+      );
+    } catch (_) {
+      // Ignore storage errors in headless/test environments.
+    }
+  }
+
+  Future<void> _save(ProfileCustomizationState next) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final payload = <String, dynamic>{
+        'customDisplayName': next.customDisplayName,
+        'customBio': next.customBio,
+        'equippedBadgeId': next.equippedBadgeId,
+        'equippedVehicleId': next.equippedVehicleId,
+        'equippedFrameId': next.equippedFrameId,
+        'familyName': next.familyName,
+        'cpPartnerName': next.cpPartnerName,
+        'closeFriends': next.closeFriends,
+        if (next.avatarBytes != null && next.avatarBytes!.length < 350000)
+          'avatarB64': base64Encode(next.avatarBytes!),
+      };
+      await prefs.setString(_storageKey, jsonEncode(payload));
+    } catch (_) {}
+  }
 
   void setAvatarBytes(Uint8List bytes) {
     state = state.copyWith(avatarBytes: bytes);
+    _save(state);
   }
 
   void setCoverBytes(Uint8List bytes) {
@@ -599,16 +657,19 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
               : state.customDisplayName,
       customBio: bio?.trim() ?? state.customBio,
     );
+    _save(state);
   }
 
   void setFamily(String name) {
     if (name.trim().isEmpty) return;
     state = state.copyWith(familyName: name.trim());
+    _save(state);
   }
 
   void setCpPartner(String name) {
     if (name.trim().isEmpty) return;
     state = state.copyWith(cpPartnerName: name.trim());
+    _save(state);
   }
 
   void addCloseFriend(String name) {
@@ -617,6 +678,7 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
     state = state.copyWith(
       closeFriends: [...state.closeFriends, name.trim()],
     );
+    _save(state);
   }
 
   /// Saves the answers collected by the first-run profile setup wizard.
@@ -636,14 +698,17 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
 
   void equipBadge(String badgeId) {
     state = state.copyWith(equippedBadgeId: badgeId);
+    _save(state);
   }
 
   void equipVehicle(String vehicleId) {
     state = state.copyWith(equippedVehicleId: vehicleId);
+    _save(state);
   }
 
   void equipFrame(String frameId) {
     state = state.copyWith(equippedFrameId: frameId);
+    _save(state);
   }
 }
 

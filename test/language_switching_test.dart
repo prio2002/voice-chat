@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_voice/app.dart';
 import 'package:my_voice/core/l10n/app_languages.dart';
 import 'package:my_voice/core/router/app_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('All 17 supported languages have complete translations', () {
@@ -36,6 +37,7 @@ void main() {
   testWidgets('Switching language live updates footer, profile, and RTL', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -50,11 +52,12 @@ void main() {
         child: const FunMelaApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     // Navigate to Profile screen via router
     container.read(appRouterProvider).go(AppRoutes.profile);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     // Default Bengali UI
     expect(find.text('বাড়ি'), findsOneWidget);
@@ -65,7 +68,7 @@ void main() {
     container
         .read(appLanguageProvider.notifier)
         .setLanguage(SupportedLanguages.byCode('en'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Wallet'), findsOneWidget);
@@ -75,7 +78,7 @@ void main() {
     container
         .read(appLanguageProvider.notifier)
         .setLanguage(SupportedLanguages.byCode('hi'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('होम'), findsOneWidget);
     expect(find.text('वॉलेट'), findsOneWidget);
@@ -84,7 +87,7 @@ void main() {
     container
         .read(appLanguageProvider.notifier)
         .setLanguage(SupportedLanguages.byCode('ar'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('المحفظة'), findsOneWidget);

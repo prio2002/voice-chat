@@ -43,7 +43,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _maybeShowDailyRewardPopup() async {
     if (!mounted) return;
-    final userId = ref.read(authControllerProvider).user?.id ?? 'guest';
+    final userId = ref.read(authControllerProvider).user?.id;
+    if (userId == null || userId.isEmpty) return;
     if (_lastAutoPromptedUserId == userId) return;
     _lastAutoPromptedUserId = userId;
 

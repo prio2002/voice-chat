@@ -376,16 +376,19 @@ class _RankingPodiumVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        _MiniCrestPill(label: '2', color: const Color(0xFF38BDF8), size: 26),
-        const SizedBox(width: 4),
-        _MiniCrestPill(label: '1', color: const Color(0xFFFDE047), size: 36),
-        const SizedBox(width: 4),
-        _MiniCrestPill(label: '3', color: const Color(0xFFC084FC), size: 26),
-      ],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: const [
+          _MiniCrestPill(label: '2', color: Color(0xFF38BDF8), size: 24),
+          SizedBox(width: 3),
+          _MiniCrestPill(label: '1', color: Color(0xFFFDE047), size: 34),
+          SizedBox(width: 3),
+          _MiniCrestPill(label: '3', color: Color(0xFFC084FC), size: 24),
+        ],
+      ),
     );
   }
 }
