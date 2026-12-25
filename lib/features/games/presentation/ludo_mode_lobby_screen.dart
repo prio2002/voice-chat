@@ -20,29 +20,13 @@ class LudoMultiplayerLobbyScreen extends StatefulWidget {
 
 class _LudoMultiplayerLobbyScreenState
     extends State<LudoMultiplayerLobbyScreen> {
-  static const _popularRooms = [
-    (
-      name: 'Fun Ludo Room',
-      code: '#Ludo78452',
-      online: 892,
-      players: '4 Players',
-      avatar: 'assets/images/moments/moment_rafi.jpg',
-    ),
-    (
-      name: 'Pro Ludo Club',
-      code: '#Ludo91204',
-      online: 657,
-      players: '4 Players',
-      avatar: 'assets/images/moments/moment_nadia.jpg',
-    ),
-    (
-      name: 'Ludo King',
-      code: '#Ludo44519',
-      online: 720,
-      players: '4 Players',
-      avatar: 'assets/images/moments/moment_tanvir.jpg',
-    ),
-  ];
+  static const List<({
+    String name,
+    String code,
+    int online,
+    String players,
+    String avatar,
+  })> _popularRooms = [];
 
   int _selectedMode = 0; // 0: Quick Join, 1: Create Room, 2: Join with Code
 

@@ -6,8 +6,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_languages.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
-import '../../home/presentation/home_screen.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../profile/presentation/profile_customization_provider.dart';
 
 class _MomentComment {
   const _MomentComment({
@@ -29,8 +31,7 @@ class _MomentPost {
     required this.caption,
     required this.likes,
     required this.comments,
-    this.avatarAsset,
-    this.photoAsset,
+    this.avatarBytes,
     this.photoBytes,
     this.isFollowing = false,
   });
@@ -39,8 +40,7 @@ class _MomentPost {
   final String authorName;
   final String timeAgo;
   final String caption;
-  final String? avatarAsset;
-  final String? photoAsset;
+  final Uint8List? avatarBytes;
   final Uint8List? photoBytes;
   int likes;
   final List<_MomentComment> comments;
@@ -48,8 +48,8 @@ class _MomentPost {
   bool isLiked = false;
 }
 
-/// Original FunMela Moments Social Photo Feed (মুহূর্ত) with 5 rich demo profiles,
-/// portrait 3:4 photo cards, gallery photo upload, interactive comments & fullscreen viewer.
+/// FunMela Moments Social Photo Feed (মুহূর্ত) — starts clean with zero demo posts.
+/// Real users upload photos, captions, and comments directly.
 class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key});
 
@@ -60,89 +60,7 @@ class MomentsScreen extends ConsumerStatefulWidget {
 class _MomentsScreenState extends ConsumerState<MomentsScreen> {
   int _selectedTab = 1; // 0 = Following, 1 = Featured
 
-  late final List<_MomentPost> _posts = [
-    _MomentPost(
-      id: 'm1',
-      authorName: 'Nadia Islam 🎀',
-      timeAgo: '2 hours ago',
-      caption: 'সকালের রোদে প্রকৃতির মাঝে সুন্দর একটা মুহূর্ত 💚✨',
-      avatarAsset: 'assets/images/moments/moment_nadia.jpg',
-      photoAsset: 'assets/images/moments/moment_nadia.jpg',
-      likes: 183,
-      isFollowing: true,
-      comments: [
-        const _MomentComment(
-          author: 'Rafi Hasan',
-          text: 'অসাধারণ ছবি হয়েছে! 🔥',
-          timeAgo: '1h ago',
-        ),
-        const _MomentComment(
-          author: 'Sadia Rahman',
-          text: 'খুব সুন্দর লাগছে আপু ❤️',
-          timeAgo: '35m ago',
-        ),
-      ],
-    ),
-    _MomentPost(
-      id: 'm2',
-      authorName: 'Rafi Hasan 🎸',
-      timeAgo: '5 hours ago',
-      caption: 'আজ রাতে আমাদের ৫-জন লাইভ ভয়েস রুমে গান ও আড্ডা হবে! সবাই চলে আসো 🎶🎙️',
-      avatarAsset: 'assets/images/moments/moment_rafi.jpg',
-      photoAsset: 'assets/images/moments/moment_rafi.jpg',
-      likes: 117,
-      isFollowing: true,
-      comments: [
-        const _MomentComment(
-          author: 'Tanvir Ahmed',
-          text: 'আমি ১০০% আসছি ভাই!',
-          timeAgo: '3h ago',
-        ),
-      ],
-    ),
-    _MomentPost(
-      id: 'm3',
-      authorName: 'Sadia Rahman ✨',
-      timeAgo: '1 day ago',
-      caption: 'মায়াবী প্রজাপতির মতো রঙিন হোক সবার দিন 💜🦋',
-      avatarAsset: 'assets/images/moments/moment_sadia.jpg',
-      photoAsset: 'assets/images/moments/moment_sadia.jpg',
-      likes: 94,
-      comments: [
-        const _MomentComment(
-          author: 'Nadia Islam',
-          text: 'So aesthetic!! ✨',
-          timeAgo: '18h ago',
-        ),
-      ],
-    ),
-    _MomentPost(
-      id: 'm4',
-      authorName: 'Tanvir Ahmed 🎧',
-      timeAgo: '2 days ago',
-      caption: 'রাতের মিউজিক সেশন + লুডু স্কোয়াড রেডি! কে কে খেলবে? 🎲🎵',
-      avatarAsset: 'assets/images/moments/moment_tanvir.jpg',
-      photoAsset: 'assets/images/moments/moment_tanvir.jpg',
-      likes: 76,
-      comments: [
-        const _MomentComment(
-          author: 'Mehedi Karim',
-          text: 'আমাকে ইনভাইট দিও!',
-          timeAgo: '1d ago',
-        ),
-      ],
-    ),
-    _MomentPost(
-      id: 'm5',
-      authorName: 'Mehedi Karim ☕',
-      timeAgo: '4 days ago',
-      caption: 'ভোরের চা আর শান্ত সকালের ভয়েস আড্ডা — এর চেয়ে ভালো কিছু হয় না 🌅☕',
-      avatarAsset: 'assets/images/moments/moment_mehedi.jpg',
-      photoAsset: 'assets/images/moments/moment_mehedi.jpg',
-      likes: 129,
-      comments: [],
-    ),
-  ];
+  final List<_MomentPost> _posts = [];
 
   List<_MomentPost> get _visiblePosts {
     if (_selectedTab == 0) {
@@ -152,6 +70,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
   }
 
   void _openFullScreenPhoto(_MomentPost post) {
+    if (post.photoBytes == null) return;
     showDialog<void>(
       context: context,
       barrierColor: Colors.black87,
@@ -164,9 +83,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: post.photoBytes != null
-                    ? Image.memory(post.photoBytes!, fit: BoxFit.contain)
-                    : Image.asset(post.photoAsset!, fit: BoxFit.contain),
+                child: Image.memory(post.photoBytes!, fit: BoxFit.contain),
               ),
               Positioned(
                 top: 8,
@@ -439,21 +356,22 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                     onPressed: () {
                       final text = controller.text.trim();
                       if (text.isNotEmpty || pickedBytes != null) {
+                        final authUser = ref.read(authControllerProvider).user;
+                        final custom = ref.read(profileCustomizationProvider);
+                        final authorName = custom.customDisplayName ??
+                            authUser?.displayName ??
+                            'FunMela User';
                         setState(() {
                           _posts.insert(
                             0,
                             _MomentPost(
                               id: 'm_${DateTime.now().millisecondsSinceEpoch}',
-                              authorName: 'You ✨',
+                              authorName: authorName,
                               timeAgo: 'Just now',
-                              caption: text.isEmpty ? '✨' : text,
-                              avatarAsset:
-                                  'assets/images/moments/moment_rafi.jpg',
-                              photoAsset: pickedBytes == null
-                                  ? 'assets/images/moments/moment_sadia.jpg'
-                                  : null,
+                              caption: text,
+                              avatarBytes: custom.avatarBytes,
                               photoBytes: pickedBytes,
-                              likes: 1,
+                              likes: 0,
                               isFollowing: true,
                               comments: [],
                             ),
@@ -554,14 +472,45 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
 
                   // 2. Photo Moments Feed
                   if (visible.isEmpty)
-                    const SliverFillRemaining(
+                    SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
-                        child: Text(
-                          'Follow friends to see their Moments here!',
-                          style: TextStyle(
-                            color: Color(0xFF8A8F9E),
-                            fontSize: 14,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.photo_library_outlined,
+                                size: 52,
+                                color: Color(0xFF9CA3AF),
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'এখনো কোনো মোমেন্ট পোস্ট করা হয়নি',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFF1E2230),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'নিজের ছবি ও স্ট্যাটাস শেয়ার করে শুরু করুন।',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFF8A8F9E),
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                onPressed: _openComposeSheet,
+                                icon: const Icon(Icons.add_a_photo_rounded),
+                                label: const Text('প্রথম পোস্ট করুন'),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -591,8 +540,20 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                                         radius: 23,
                                         backgroundColor:
                                             const Color(0xFFEDE9FE),
-                                        backgroundImage: post.avatarAsset != null
-                                            ? AssetImage(post.avatarAsset!)
+                                        backgroundImage: post.avatarBytes != null
+                                            ? MemoryImage(post.avatarBytes!)
+                                            : null,
+                                        child: post.avatarBytes == null
+                                            ? Text(
+                                                post.authorName.isNotEmpty
+                                                    ? post.authorName[0]
+                                                        .toUpperCase()
+                                                    : 'U',
+                                                style: const TextStyle(
+                                                  color: Color(0xFF5B21B6),
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              )
                                             : null,
                                       ),
                                       Positioned(
@@ -698,8 +659,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                               const SizedBox(height: 10),
 
                               // Vertical 3:4 Portrait Photo Card (tappable fullscreen)
-                              if (post.photoBytes != null ||
-                                  post.photoAsset != null)
+                              if (post.photoBytes != null)
                                 GestureDetector(
                                   onTap: () => _openFullScreenPhoto(post),
                                   child: Container(
@@ -718,15 +678,10 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                                     ),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(14),
-                                      child: post.photoBytes != null
-                                          ? Image.memory(
-                                              post.photoBytes!,
-                                              fit: BoxFit.cover,
-                                            )
-                                          : Image.asset(
-                                              post.photoAsset!,
-                                              fit: BoxFit.cover,
-                                            ),
+                                      child: Image.memory(
+                                        post.photoBytes!,
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -824,10 +779,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 InkWell(
-                  onTap: () => context.push(
-                    '/room/${fiveUserTestRoom.id}',
-                    extra: fiveUserTestRoom,
-                  ),
+                  onTap: () => context.push(AppRoutes.rooms),
                   borderRadius: const BorderRadius.horizontal(
                     left: Radius.circular(999),
                   ),

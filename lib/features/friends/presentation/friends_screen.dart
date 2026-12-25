@@ -1,9 +1,11 @@
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/animated_speaker_avatar.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../auth/data/test_users_registry.dart';
+import '../../auth/presentation/auth_providers.dart';
 
 class _FriendItem {
   const _FriendItem({
@@ -13,7 +15,6 @@ class _FriendItem {
     required this.color,
     required this.statusText,
     required this.isOnline,
-    this.activeRoomId,
   });
 
   final String name;
@@ -22,86 +23,55 @@ class _FriendItem {
   final Color color;
   final String statusText;
   final bool isOnline;
-  final String? activeRoomId;
 }
 
-/// Friends screen showing pending requests and online/offline friends.
-class FriendsScreen extends StatefulWidget {
+/// Friends screen showing the real registered FunMela accounts (no demo bots).
+class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
 
   @override
-  State<FriendsScreen> createState() => _FriendsScreenState();
+  ConsumerState<FriendsScreen> createState() => _FriendsScreenState();
 }
 
-class _FriendsScreenState extends State<FriendsScreen> {
-  final List<_FriendItem> _requests = [
-    const _FriendItem(
-      name: 'Mehedi Hasan',
-      handle: '@mehedi_live',
-      initials: 'MH',
-      color: Color(0xFF00B8D9),
-      statusText: 'Wants to connect with you',
-      isOnline: true,
-    ),
+class _FriendsScreenState extends ConsumerState<FriendsScreen> {
+  static const List<Color> _palette = [
+    Color(0xFF7C4DFF),
+    Color(0xFFFF4D8D),
+    Color(0xFF10B981),
+    Color(0xFFF59E0B),
+    Color(0xFF00B8D9),
   ];
 
-  final List<_FriendItem> _friends = [
-    const _FriendItem(
-      name: 'Rafi Hasan',
-      handle: '@rafi_host',
-      initials: 'RH',
-      color: Color(0xFF7C4DFF),
-      statusText: 'Live in Late Night Bangla Adda',
-      isOnline: true,
-      activeRoomId: 'room-101',
-    ),
-    const _FriendItem(
-      name: 'Nadia Islam',
-      handle: '@nadia_sings',
-      initials: 'NI',
-      color: Color(0xFFFF4D8D),
-      statusText: 'Live in Acoustic Guitar & Singing',
-      isOnline: true,
-      activeRoomId: 'room-102',
-    ),
-    const _FriendItem(
-      name: 'Tanvir Ahmed',
-      handle: '@tanvir_gg',
-      initials: 'TA',
-      color: Color(0xFF10B981),
-      statusText: 'Online',
-      isOnline: true,
-    ),
-    const _FriendItem(
-      name: 'Farhana Akter',
-      handle: '@farhana_a',
-      initials: 'FA',
-      color: Color(0xFFF59E0B),
-      statusText: 'Last seen 2h ago',
-      isOnline: false,
-    ),
-  ];
+  final List<_FriendItem> _requests = [];
+
+  List<_FriendItem> _buildRealUsers(String? currentUserId) {
+    final others = TestUsersRegistry.accounts
+        .where((acc) => acc.user.id != currentUserId)
+        .toList();
+    return [
+      for (var i = 0; i < others.length; i++)
+        _FriendItem(
+          name: others[i].user.displayName,
+          handle: '@${others[i].user.username}',
+          initials: others[i].user.initials,
+          color: _palette[i % _palette.length],
+          statusText: 'ID: ${others[i].numericId}',
+          isOnline: true,
+        ),
+    ];
+  }
 
   void _acceptRequest(_FriendItem request) {
     setState(() {
       _requests.remove(request);
-      _friends.insert(
-        0,
-        _FriendItem(
-          name: request.name,
-          handle: request.handle,
-          initials: request.initials,
-          color: request.color,
-          statusText: 'Online',
-          isOnline: true,
-        ),
-      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final currentUserId = ref.watch(authControllerProvider).user?.id;
+    final friends = _buildRealUsers(currentUserId);
 
     return Scaffold(
       appBar: AppBar(
@@ -166,13 +136,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 const SizedBox(height: 10),
               ],
               Text(
-                'Your Friends (${_friends.length})',
+                'Your Friends (${friends.length})',
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 10),
-              ..._friends.map(
+              ...friends.map(
                 (friend) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: GlassCard(
@@ -197,24 +167,16 @@ class _FriendsScreenState extends State<FriendsScreen> {
                                 ),
                               ),
                               Text(
-                                friend.statusText,
+                                '${friend.handle} • ${friend.statusText}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: friend.activeRoomId != null
-                                      ? AppColors.secondary
-                                      : AppColors.textSecondary,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        if (friend.activeRoomId != null)
-                          FilledButton.tonal(
-                            onPressed: () =>
-                                context.push('/room/${friend.activeRoomId}'),
-                            child: const Text('Join'),
-                          ),
                       ],
                     ),
                   ),

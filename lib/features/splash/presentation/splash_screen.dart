@@ -68,24 +68,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.dispose();
   }
 
-  static const _collage = [
-    [
-      ('assets/images/moments/moment_nadia.jpg', 3),
-      ('assets/images/rooms/party.jpg', 2),
-      ('assets/images/moments/moment_tanvir.jpg', 3),
-    ],
-    [
-      ('assets/images/rooms/music.jpg', 2),
-      ('assets/images/moments/moment_rafi.jpg', 3),
-      ('assets/images/rooms/adda.jpg', 3),
-    ],
-    [
-      ('assets/images/moments/moment_sadia.jpg', 3),
-      ('assets/images/rooms/gaming.jpg', 2),
-      ('assets/images/moments/moment_mehedi.jpg', 3),
-    ],
-  ];
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -107,46 +89,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Photo collage of real people & rooms.
-            Row(
-              children: [
-                for (final column in _collage)
-                  Expanded(
-                    child: Column(
-                      children: [
-                        for (final (asset, flex) in column)
-                          Expanded(
-                            flex: flex,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: Padding(
-                                padding: const EdgeInsets.all(1.5),
-                                child: Image.asset(
-                                  asset,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-            // Violet → magenta wash so the brand stays readable on top.
+            // Clean Royal Amethyst & Gold gradient backdrop (zero demo photos)
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    Color(0xB3512DA8),
-                    Color(0xCC7C4DFF),
-                    Color(0xE6D6307C),
-                    Color(0xF2FF3D77),
+                    Color(0xFF14082E),
+                    Color(0xFF2E1065),
+                    Color(0xFF5B21B6),
+                    Color(0xFF0E0720),
                   ],
-                  stops: [0.0, 0.4, 0.75, 1.0],
+                  stops: [0.0, 0.35, 0.72, 1.0],
                 ),
               ),
             ),

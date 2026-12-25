@@ -211,11 +211,25 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
   }
 
   VoiceRoomItem get _activeRoom {
-    return widget.room ??
-        sampleVoiceRooms.firstWhere(
-          (item) => item.id == widget.roomId,
-          orElse: () => sampleVoiceRooms.first,
-        );
+    if (widget.room != null) return widget.room!;
+    final rooms = ref.read(liveRoomsProvider);
+    for (final item in rooms) {
+      if (item.id == widget.roomId) return item;
+    }
+    return VoiceRoomItem(
+      id: widget.roomId,
+      agoraChannelName: 'funmela_${widget.roomId}',
+      title: 'Live Voice Room',
+      category: 'Chill',
+      hostName: 'Host',
+      hostInitials: 'HO',
+      accentColor: AppColors.primary,
+      listenerCount: 1,
+      speakerCount: 0,
+      roomLevel: 1,
+      badgeTag: 'LIVE',
+      description: 'Live voice room on FunMela.',
+    );
   }
 
   String get _roomNumericId {

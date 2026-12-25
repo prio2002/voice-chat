@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/services/supabase_service.dart';
@@ -13,6 +15,63 @@ import '../data/supabase_voice_room_repository.dart';
 import '../domain/voice_audio_engine.dart';
 import '../domain/voice_room_models.dart';
 import '../domain/voice_room_repository.dart';
+
+/// Persists real user-created voice rooms locally (no demo/seed rooms).
+class LiveRoomsController extends Notifier<List<VoiceRoomItem>> {
+  static const String _storageKey = 'funmela_created_voice_rooms_v1';
+
+  @override
+  List<VoiceRoomItem> build() {
+    Future.microtask(_loadSavedRooms);
+    return const [];
+  }
+
+  Future<void> _loadSavedRooms() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_storageKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final loaded = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(VoiceRoomItem.fromJson)
+          .toList();
+      state = loaded;
+    } catch (_) {
+      // Ignore storage errors in test environments.
+    }
+  }
+
+  Future<void> _saveRooms(List<VoiceRoomItem> rooms) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _storageKey,
+        jsonEncode(rooms.map((r) => r.toJson()).toList()),
+      );
+    } catch (_) {
+      // Ignore storage errors in test environments.
+    }
+  }
+
+  Future<void> addRoom(VoiceRoomItem room) async {
+    final updated = [room, ...state.where((r) => r.id != room.id)];
+    state = updated;
+    await _saveRooms(updated);
+  }
+
+  Future<void> removeRoom(String roomId) async {
+    final updated = state.where((r) => r.id != roomId).toList();
+    state = updated;
+    await _saveRooms(updated);
+  }
+}
+
+final liveRoomsProvider =
+    NotifierProvider<LiveRoomsController, List<VoiceRoomItem>>(
+  LiveRoomsController.new,
+);
 
 /// Provides the [VoiceRoomRepository] when Supabase is configured, or `null` in UI preview mode.
 final voiceRoomRepositoryProvider = Provider<VoiceRoomRepository?>((ref) {
@@ -132,64 +191,8 @@ class VoiceRoomController extends ChangeNotifier {
   VoiceRoomState _buildInitialState(VoiceRoomItem room) {
     final isLive = repository != null || AppConfig.isAgoraConfigured;
 
-    final seats = isLive
-        ? List.generate(8, (i) => SpeakerSeat(seatNumber: i + 1))
-        : [
-            SpeakerSeat(
-              seatNumber: 1,
-              userId: 'host-1',
-              displayName: room.hostName,
-              initials: room.hostInitials,
-              avatarColor: room.accentColor,
-              isHost: true,
-              isSpeaking: true,
-            ),
-            const SpeakerSeat(
-              seatNumber: 2,
-              userId: 'user-2',
-              displayName: 'Nadia',
-              initials: 'NI',
-              avatarColor: Color(0xFFFF4D8D),
-              isSpeaking: true,
-            ),
-            const SpeakerSeat(
-              seatNumber: 3,
-              userId: 'user-3',
-              displayName: 'Tanvir',
-              initials: 'TA',
-              avatarColor: Color(0xFF00B8D9),
-              isMuted: true,
-            ),
-            const SpeakerSeat(
-              seatNumber: 4,
-              userId: 'user-4',
-              displayName: 'Farhana',
-              initials: 'FA',
-              avatarColor: Color(0xFF10B981),
-            ),
-            const SpeakerSeat(seatNumber: 5),
-            const SpeakerSeat(seatNumber: 6),
-            const SpeakerSeat(seatNumber: 7),
-            const SpeakerSeat(seatNumber: 8),
-          ];
-
-    final participants = isLive
-        ? const <RoomParticipant>[]
-        : seats
-            .where((s) => s.isOccupied)
-            .map(
-              (s) => RoomParticipant(
-                userId: s.userId!,
-                displayName: s.displayName ?? 'Speaker',
-                initials: s.initials ?? '?',
-                avatarColor: s.avatarColor ?? AppColors.primary,
-                role: s.isHost ? RoomRole.host : RoomRole.speaker,
-                seatNumber: s.seatNumber,
-                isMuted: s.isMuted,
-                isSpeaking: s.isSpeaking,
-              ),
-            )
-            .toList();
+    // Start with 8 clean empty speaker seats — no fake/demo bots or messages.
+    final seats = List.generate(8, (i) => SpeakerSeat(seatNumber: i + 1));
 
     final messages = [
       RoomChatMessage(
@@ -199,26 +202,12 @@ class VoiceRoomController extends ChangeNotifier {
         timestampLabel: 'Now',
         isSystem: true,
       ),
-      if (!isLive) ...[
-        RoomChatMessage(
-          id: 'msg-1',
-          senderName: room.hostName,
-          content: 'Hey everyone! Tap any open seat to join us on the mic.',
-          timestampLabel: 'Just now',
-        ),
-        const RoomChatMessage(
-          id: 'msg-2',
-          senderName: 'Nadia',
-          content: 'Audio sounds super clear tonight!',
-          timestampLabel: 'Just now',
-        ),
-      ],
     ];
 
     return VoiceRoomState(
       room: room,
       seats: seats,
-      participants: participants,
+      participants: const <RoomParticipant>[],
       messages: messages,
       connectionStatus: isLive
           ? VoiceConnectionStatus.connecting

@@ -177,98 +177,43 @@ class VoiceRoomItem {
   final int roomLevel;
   final String badgeTag;
   final String agoraChannelName;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'category': category,
+      'hostName': hostName,
+      'hostInitials': hostInitials,
+      'accentColor': accentColor.toARGB32(),
+      'listenerCount': listenerCount,
+      'speakerCount': speakerCount,
+      'description': description,
+      'coverAsset': coverAsset,
+      'roomLevel': roomLevel,
+      'badgeTag': badgeTag,
+      'agoraChannelName': agoraChannelName,
+    };
+  }
+
+  factory VoiceRoomItem.fromJson(Map<String, dynamic> json) {
+    return VoiceRoomItem(
+      id: (json['id'] as String?) ?? 'room-1',
+      title: (json['title'] as String?) ?? 'Live Room',
+      category: (json['category'] as String?) ?? 'Chill',
+      hostName: (json['hostName'] as String?) ?? 'Host',
+      hostInitials: (json['hostInitials'] as String?) ?? 'HO',
+      accentColor: Color((json['accentColor'] as int?) ?? 0xFF7C4DFF),
+      listenerCount: (json['listenerCount'] as int?) ?? 1,
+      speakerCount: (json['speakerCount'] as int?) ?? 1,
+      description: (json['description'] as String?) ?? '',
+      coverAsset: json['coverAsset'] as String?,
+      roomLevel: (json['roomLevel'] as int?) ?? 1,
+      badgeTag: (json['badgeTag'] as String?) ?? 'LIVE',
+      agoraChannelName: (json['agoraChannelName'] as String?) ?? 'funmela_room',
+    );
+  }
 }
 
-/// 6 original demo voice room profiles with bespoke copyright-free cover artworks.
-const List<VoiceRoomItem> sampleVoiceRooms = [
-  VoiceRoomItem(
-    id: 'room-101',
-    agoraChannelName: 'myvoice_room_101',
-    title: 'Late Night Bangla Adda',
-    category: 'Chill',
-    hostName: 'Rafi Hasan',
-    hostInitials: 'RH',
-    accentColor: Color(0xFF7C4DFF),
-    listenerCount: 28,
-    speakerCount: 6,
-    roomLevel: 64,
-    badgeTag: 'HOT',
-    coverAsset: 'assets/images/rooms/adda.jpg',
-    description: 'Music, stories, and friendly late-night conversations.',
-  ),
-  VoiceRoomItem(
-    id: 'room-102',
-    agoraChannelName: 'myvoice_room_102',
-    title: 'Butterfly Chill Zone',
-    category: 'Chill',
-    hostName: 'Nadia Islam',
-    hostInitials: 'NI',
-    accentColor: Color(0xFF00D4FF),
-    listenerCount: 21,
-    speakerCount: 5,
-    roomLevel: 60,
-    badgeTag: 'Activity',
-    coverAsset: 'assets/images/rooms/butterfly.jpg',
-    description: 'Relaxing evening chats, poetry, and soft vibes.',
-  ),
-  VoiceRoomItem(
-    id: 'room-103',
-    agoraChannelName: 'myvoice_room_103',
-    title: 'শিশির ভেজা সকাল',
-    category: 'Chill',
-    hostName: 'Farhana Akter',
-    hostInitials: 'FA',
-    accentColor: Color(0xFFFF9800),
-    listenerCount: 18,
-    speakerCount: 4,
-    roomLevel: 58,
-    badgeTag: 'LIVE',
-    coverAsset: 'assets/images/rooms/morning.jpg',
-    description: 'Morning tea, good vibes, and warm Bangla conversations.',
-  ),
-  VoiceRoomItem(
-    id: 'room-104',
-    agoraChannelName: 'myvoice_room_104',
-    title: 'Acoustic Guitar & Singing',
-    category: 'Music',
-    hostName: 'Sakib Chowdhury',
-    hostInitials: 'SC',
-    accentColor: Color(0xFFFF4D8D),
-    listenerCount: 34,
-    speakerCount: 7,
-    roomLevel: 62,
-    badgeTag: 'Music',
-    coverAsset: 'assets/images/rooms/music.jpg',
-    description: 'Open mic acoustic sessions — hop on a seat and sing!',
-  ),
-  VoiceRoomItem(
-    id: 'room-105',
-    agoraChannelName: 'myvoice_room_105',
-    title: 'Mobile Gaming Squad',
-    category: 'Gaming',
-    hostName: 'Tanvir Ahmed',
-    hostInitials: 'TA',
-    accentColor: Color(0xFF06B6D4),
-    listenerCount: 24,
-    speakerCount: 5,
-    roomLevel: 48,
-    badgeTag: 'Gaming',
-    coverAsset: 'assets/images/rooms/gaming.jpg',
-    description: 'Find teammates for ranked matches and live voice comms.',
-  ),
-  VoiceRoomItem(
-    id: 'room-106',
-    agoraChannelName: 'myvoice_room_106',
-    title: 'ঢাকা রুফটপ নাইট পার্টি',
-    category: 'Music',
-    hostName: 'Mehedi Hasan',
-    hostInitials: 'MH',
-    accentColor: Color(0xFFA855F7),
-    listenerCount: 42,
-    speakerCount: 8,
-    roomLevel: 65,
-    badgeTag: 'Party',
-    coverAsset: 'assets/images/rooms/party.jpg',
-    description: 'Live DJ beats, group voice games, and Dhaka rooftop vibes.',
-  ),
-];
+/// No pre-populated demo rooms — real testers create and join live rooms.
+const List<VoiceRoomItem> sampleVoiceRooms = [];

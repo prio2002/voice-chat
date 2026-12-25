@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
-import '../../home/presentation/home_screen.dart';
 import 'ludo_mode_lobby_screen.dart';
 import 'playable_ludo_sheet.dart';
 
@@ -306,10 +305,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
               children: [
                 // Live Voice Room Shortcut Pill
                 InkWell(
-                  onTap: () => context.push(
-                    '/room/${fiveUserTestRoom.id}',
-                    extra: fiveUserTestRoom,
-                  ),
+                  onTap: () => context.push(AppRoutes.rooms),
                   borderRadius: const BorderRadius.horizontal(
                     left: Radius.circular(999),
                   ),

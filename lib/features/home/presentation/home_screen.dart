@@ -7,28 +7,14 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../room/domain/voice_room_models.dart';
 import '../../room/domain/voice_room_repository.dart';
 import '../../room/presentation/voice_room_providers.dart';
 import '../../room/presentation/widgets/voice_room_card.dart';
 
-/// Shared 5-tester Agora RTC live voice test room.
-const VoiceRoomItem fiveUserTestRoom = VoiceRoomItem(
-  id: 'room-test-5',
-  agoraChannelName: 'myvoice_test_room_5',
-  title: '৫-জন লাইভ ভয়েস টেস্ট রুম',
-  category: 'Live Test',
-  hostName: 'Rafi Hasan (User 1)',
-  hostInitials: 'U1',
-  accentColor: Color(0xFFFF4D8D),
-  listenerCount: 5,
-  speakerCount: 5,
-  description:
-      '৫ জন ইউজার একসাথে এই রুমে জয়েন করে সিট নিয়ে সরাসরি কথা বলুন।',
-);
-
 /// Home Screen (বাড়ি) with Aurora Indigo-Cyan top tabs, Ranking/Club/CP cards,
-/// and Popular Voice Rooms feed.
+/// and live user-created Voice Rooms feed.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -43,13 +29,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _selectedTopTab = 1; // popular
   String _selectedFilter = 'recommended';
 
-  List<VoiceRoomItem> get _filteredRooms {
-    if (_selectedFilter == 'recommended' || _selectedFilter == 'new_tag') {
-      return sampleVoiceRooms;
+  List<VoiceRoomItem> _filterRooms(List<VoiceRoomItem> allRooms, String? myName) {
+    var list = allRooms;
+    if (_selectedTopTab == 0 && myName != null && myName.isNotEmpty) {
+      list = list.where((room) => room.hostName == myName).toList();
     }
-    return sampleVoiceRooms
-        .where((room) => room.category == _selectedFilter)
-        .toList();
+    if (_selectedFilter == 'recommended' || _selectedFilter == 'new_tag') {
+      return list;
+    }
+    return list.where((room) => room.category == _selectedFilter).toList();
   }
 
   void _openCreateRoomSheet() {
@@ -136,21 +124,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ? 'My Live Voice Room'
                           : titleController.text.trim();
                       final repo = ref.read(voiceRoomRepositoryProvider);
+                      final currentUser = ref.read(authControllerProvider).user;
+                      final hostName = currentUser?.displayName ?? 'Host';
+                      final hostInitials = currentUser?.initials ?? 'ME';
 
                       if (repo == null) {
+                        final ts = DateTime.now().millisecondsSinceEpoch;
                         final newRoom = VoiceRoomItem(
-                          id: 'room-custom',
-                          agoraChannelName: 'myvoice_test_room_5',
+                          id: 'room-$ts',
+                          agoraChannelName: 'funmela_room_$ts',
                           title: title,
                           category: selectedCategory,
-                          hostName: 'You',
-                          hostInitials: 'ME',
+                          hostName: hostName,
+                          hostInitials: hostInitials,
                           accentColor: AppColors.primary,
                           listenerCount: 1,
                           speakerCount: 1,
-                          description: 'Live voice room created just now.',
+                          roomLevel: 1,
+                          badgeTag: 'LIVE',
+                          description: 'Live voice room hosted by $hostName.',
                         );
-                        Navigator.of(sheetContext).pop();
+                        await ref
+                            .read(liveRoomsProvider.notifier)
+                            .addRoom(newRoom);
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
                         if (mounted) {
                           this.context.push('/room/${newRoom.id}', extra: newRoom);
                         }
@@ -167,6 +166,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           category: selectedCategory,
                           description: 'Live voice room on FunMela',
                         );
+                        await ref
+                            .read(liveRoomsProvider.notifier)
+                            .addRoom(created);
                         if (sheetContext.mounted) {
                           Navigator.of(sheetContext).pop();
                         }
@@ -198,7 +200,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
-    final rooms = _filteredRooms;
+    final allRooms = ref.watch(liveRoomsProvider);
+    final myName = ref.watch(authControllerProvider).user?.displayName;
+    final rooms = _filterRooms(allRooms, myName);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
@@ -231,10 +235,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       subtitle: 'TOP 3',
                       icon: Icons.emoji_events_rounded,
                       colors: const [Color(0xFFFFC107), Color(0xFFFF9800)],
-                      onTap: () => context.push(
-                        '/room/${fiveUserTestRoom.id}',
-                        extra: fiveUserTestRoom,
-                      ),
+                      onTap: () => context.push(AppRoutes.rooms),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -254,7 +255,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       subtitle: 'COUPLE',
                       icon: Icons.favorite_rounded,
                       colors: const [Color(0xFFFF6B9D), Color(0xFFE91E63)],
-                      onTap: () => context.go(AppRoutes.messages),
+                      onTap: () => context.push(AppRoutes.friends),
                     ),
                   ),
                 ],
@@ -309,32 +310,112 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
 
-          // Responsive 2-Column Visual Room Cover Grid
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.crossAxisExtent;
-                final crossAxisCount = width >= 1000
-                    ? 4
-                    : width >= 640
-                        ? 3
-                        : 2;
-
-                return SliverGrid.builder(
-                  itemCount: rooms.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.84,
+          // Live Rooms Grid or Clean Empty State
+          if (rooms.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 96),
+              sliver: SliverToBoxAdapter(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 34,
                   ),
-                  itemBuilder: (context, index) =>
-                      VoiceRoomCard(room: rooms[index]),
-                );
-              },
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFF7C4DFF).withValues(alpha: 0.14),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF1F1644).withValues(alpha: 0.06),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF7C4DFF), Color(0xFF00D4FF)],
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF7C4DFF)
+                                  .withValues(alpha: 0.35),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.mic_rounded,
+                          color: Colors.white,
+                          size: 34,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'এখনো কোনো লাইভ ভয়েস রুম নেই',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Color(0xFF1E2230),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'নিজের রুম তৈরি করুন এবং অন্য ইউজারদের সাথে রিয়েল-টাইম ভয়েস চ্যাট শুরু করুন।',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Color(0xFF6B7280),
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      GradientButton(
+                        label: 'নতুন রুম তৈরি করুন',
+                        icon: Icons.add_rounded,
+                        onPressed: _openCreateRoomSheet,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.crossAxisExtent;
+                  final crossAxisCount = width >= 1000
+                      ? 4
+                      : width >= 640
+                          ? 3
+                          : 2;
+
+                  return SliverGrid.builder(
+                    itemCount: rooms.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.84,
+                    ),
+                    itemBuilder: (context, index) =>
+                        VoiceRoomCard(room: rooms[index]),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );

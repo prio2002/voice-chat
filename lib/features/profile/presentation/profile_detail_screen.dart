@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
@@ -189,63 +190,55 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
   }
 
   void _openFamilyPicker() {
-    const sampleFamilies = [
-      'Aurora Stars BD 🌟',
-      'Dhaka Music Club 🎸',
-      'Royal Voice Family 👑',
-      'Night Owls Lounge 🌙',
-    ];
+    final controller = TextEditingController();
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
-        return SafeArea(
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Join a FunMela Family',
-                  style: TextStyle(
-                    color: _inkDark,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              ...sampleFamilies.map(
-                (fam) => ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFEDE9FE),
-                    child: Icon(Icons.groups_rounded, color: AppColors.primary),
-                  ),
-                  title: Text(
-                    fam,
-                    style: const TextStyle(
-                      color: _inkDark,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  trailing: const Text(
-                    'Join',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  onTap: () {
-                    ref
-                        .read(profileCustomizationProvider.notifier)
-                        .setFamily(fam);
-                    Navigator.of(sheetContext).pop();
-                  },
+              const Text(
+                'Create or Join a Family',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                decoration: const InputDecoration(
+                  labelText: 'Family Name',
+                  hintText: 'Enter your family name',
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () {
+                  final fam = controller.text.trim();
+                  if (fam.isNotEmpty) {
+                    ref
+                        .read(profileCustomizationProvider.notifier)
+                        .setFamily(fam);
+                  }
+                  Navigator.of(sheetContext).pop();
+                },
+                child: const Text('Save Family'),
+              ),
             ],
           ),
         );
@@ -254,12 +247,11 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
   }
 
   void _openCpInviteSheet() {
-    const candidates = [
-      'Nadia Islam 🎀',
-      'Sadia Rahman ✨',
-      'Tanvir Ahmed 🎧',
-      'Mehedi Karim ☕',
-    ];
+    final currentUserId = ref.read(authControllerProvider).user?.id;
+    final candidates = TestUsersRegistry.accounts
+        .where((acc) => acc.user.id != currentUserId)
+        .map((acc) => acc.user.displayName)
+        .toList();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -319,13 +311,11 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
   }
 
   void _openInviteCloseFriendSheet() {
-    const candidates = [
-      'Nadia Islam',
-      'Tanvir Ahmed',
-      'Sadia Rahman',
-      'Mehedi Karim',
-      'Arif Chowdhury',
-    ];
+    final currentUserId = ref.read(authControllerProvider).user?.id;
+    final candidates = TestUsersRegistry.accounts
+        .where((acc) => acc.user.id != currentUserId)
+        .map((acc) => acc.user.displayName)
+        .toList();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,

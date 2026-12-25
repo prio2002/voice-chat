@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
-import '../../home/presentation/home_screen.dart';
 
 /// Notifications & Messages screen (বার্তা / প্রজ্ঞাপন) with live 17-language support.
 class MessagesScreen extends ConsumerStatefulWidget {
@@ -161,13 +160,8 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                               icon: Icons.flag_rounded,
                               color: const Color(0xFFFF6B6B),
                               title: strings.t('activity'),
-                              subtitle: strings.t('test_room_title'),
-                              dateLabel: '19/12 2026',
-                              unreadCount: 2,
-                              onTap: () => context.push(
-                                '/room/${fiveUserTestRoom.id}',
-                                extra: fiveUserTestRoom,
-                              ),
+                              subtitle: 'কোনো নতুন অ্যাক্টিভিটি নেই',
+                              onTap: () => context.push(AppRoutes.rooms),
                             ),
                             const Divider(height: 1, indent: 72),
                             _InboxRow(
@@ -245,8 +239,6 @@ class _InboxRow extends StatelessWidget {
     required this.color,
     required this.title,
     required this.subtitle,
-    this.dateLabel,
-    this.unreadCount = 0,
     required this.onTap,
   });
 
@@ -254,8 +246,6 @@ class _InboxRow extends StatelessWidget {
   final Color color;
   final String title;
   final String subtitle;
-  final String? dateLabel;
-  final int unreadCount;
   final VoidCallback onTap;
 
   @override
@@ -276,62 +266,23 @@ class _InboxRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: const TextStyle(
-                            color: Color(0xFF1E2230),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                      if (dateLabel != null)
-                        Text(
-                          dateLabel!,
-                          style: const TextStyle(
-                            color: Color(0xFF8A8F9E),
-                            fontSize: 12,
-                          ),
-                        ),
-                    ],
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Color(0xFF1E2230),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF8A8F9E),
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      if (unreadCount > 0)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF3B30),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '$unreadCount',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF8A8F9E),
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
