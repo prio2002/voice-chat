@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/room/domain/voice_room_models.dart';
+import '../../features/room/presentation/voice_room_providers.dart';
 import '../l10n/app_languages.dart';
 import '../theme/app_colors.dart';
 
@@ -45,7 +47,7 @@ class MainShell extends ConsumerWidget {
       icon: Icons.mark_email_unread_rounded,
       activeIcon: Icons.mark_email_read_rounded,
       gradient: [Color(0xFFF9A8D4), Color(0xFFEC4899), Color(0xFF7E22CE)],
-      badge: 2,
+      badge: 0,
     ),
     (
       key: 'me',
@@ -66,6 +68,7 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
+    final keptRoom = ref.watch(minimizedRoomProvider);
     final isWide = MediaQuery.sizeOf(context).width >= 760;
 
     if (isWide) {
@@ -110,7 +113,24 @@ class MainShell extends ConsumerWidget {
 
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      body: Stack(
+        children: [
+          navigationShell,
+          if (keptRoom != null)
+            Positioned(
+              right: 14,
+              bottom: 94 + bottomInset,
+              child: _MinimizedRoomFloatingPill(
+                room: keptRoom,
+                onReopen: () {
+                  ref.read(minimizedRoomProvider.notifier).clear();
+                  context.push('/room/${keptRoom.id}', extra: keptRoom);
+                },
+                onClose: () => ref.read(minimizedRoomProvider.notifier).clear(),
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: SizedBox(
         height: 82 + bottomInset,
         child: Stack(
@@ -373,4 +393,101 @@ class _RoyalSilkWavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _MinimizedRoomFloatingPill extends StatelessWidget {
+  const _MinimizedRoomFloatingPill({
+    required this.room,
+    required this.onReopen,
+    required this.onClose,
+  });
+
+  final VoiceRoomItem room;
+  final VoidCallback onReopen;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onReopen,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF1E1047), Color(0xFF3B1A7A)],
+          ),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0xFF14D9A2), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF14D9A2).withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1CE2A8), Color(0xFF0FB88A)],
+                ),
+              ),
+              child: const Icon(Icons.mic_rounded, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 110),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    room.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const Text(
+                    'LIVE • Tap to return',
+                    style: TextStyle(
+                      color: Color(0xFF1CE2A8),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 4),
+            GestureDetector(
+              onTap: onClose,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white70,
+                  size: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

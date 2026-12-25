@@ -73,6 +73,22 @@ final liveRoomsProvider =
   LiveRoomsController.new,
 );
 
+/// Holds the currently minimized ("Keep") voice room so the user can browse
+/// the app and jump back into the room from the floating mini-bubble.
+class MinimizedRoomController extends Notifier<VoiceRoomItem?> {
+  @override
+  VoiceRoomItem? build() => null;
+
+  void keepRoom(VoiceRoomItem room) => state = room;
+
+  void clear() => state = null;
+}
+
+final minimizedRoomProvider =
+    NotifierProvider<MinimizedRoomController, VoiceRoomItem?>(
+  MinimizedRoomController.new,
+);
+
 /// Provides the [VoiceRoomRepository] when Supabase is configured, or `null` in UI preview mode.
 final voiceRoomRepositoryProvider = Provider<VoiceRoomRepository?>((ref) {
   final client = ref.watch(supabaseClientProvider);

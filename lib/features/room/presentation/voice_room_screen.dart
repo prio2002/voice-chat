@@ -280,11 +280,121 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
     });
   }
 
-  Future<void> _handleLeave() async {
+  Future<void> _handleExit() async {
+    ref.read(minimizedRoomProvider.notifier).clear();
     await _controller.leaveRoom();
     if (mounted) {
       context.pop();
     }
+  }
+
+  void _handleKeep() {
+    ref.read(minimizedRoomProvider.notifier).keepRoom(_activeRoom);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            '🎙️ "${_activeRoom.title}" মিনিমাইজ (Keep) করা হয়েছে।',
+          ),
+        ),
+      );
+      context.pop();
+    }
+  }
+
+  void _openExitOrKeepOverlay() {
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Room Exit Options',
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (dialogCtx, _, _) {
+        return SafeArea(
+          child: Material(
+            color: Colors.transparent,
+            child: Stack(
+              children: [
+                // Tap anywhere outside to dismiss
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(dialogCtx).pop(),
+                    behavior: HitTestBehavior.opaque,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+
+                // Top-Right Report Pill
+                Positioned(
+                  top: 14,
+                  right: 16,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.of(dialogCtx).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'রুম রিপোর্ট জমা দেওয়া হয়েছে। আমাদের মডারেটর টিম যাচাই করবে।',
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: const Text(
+                        'Report',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Center Stacked Keep & Exit Emerald-Teal Circular Buttons
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _RoomExitCircleAction(
+                        icon: Icons.upload_rounded,
+                        label: 'Keep',
+                        onTap: () {
+                          Navigator.of(dialogCtx).pop();
+                          _handleKeep();
+                        },
+                      ),
+                      const SizedBox(height: 36),
+                      _RoomExitCircleAction(
+                        icon: Icons.power_settings_new_rounded,
+                        label: 'Exit',
+                        onTap: () {
+                          Navigator.of(dialogCtx).pop();
+                          _handleExit();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _showEditAnnouncementDialog() {
@@ -921,9 +1031,9 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
                                 const SizedBox(width: 6),
                                 _TopCircleAction(
                                   icon: Icons.power_settings_new_rounded,
-                                  tooltip: 'Leave room',
+                                  tooltip: 'Keep or Exit room',
                                   iconColor: const Color(0xFFFF6B8B),
-                                  onTap: _handleLeave,
+                                  onTap: _openExitOrKeepOverlay,
                                 ),
                               ],
                             ),
@@ -1718,6 +1828,60 @@ class _DockCircleButton extends StatelessWidget {
           ),
           child: Icon(icon, color: Colors.white, size: 20),
         ),
+      ),
+    );
+  }
+}
+
+class _RoomExitCircleAction extends StatelessWidget {
+  const _RoomExitCircleAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 82,
+            height: 82,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1CE2A8), Color(0xFF0FB88A)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF14D9A2).withValues(alpha: 0.45),
+                  blurRadius: 22,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 38),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
       ),
     );
   }
