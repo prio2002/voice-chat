@@ -340,19 +340,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     right: 16,
                     bottom: 24,
                   ),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF150E36),
-                        Color(0xFF421F9E),
-                        Color(0xFF0E7490),
+                        Color(0xFF14082E),
+                        Color(0xFF2E1065),
+                        Color(0xFF4C1D95),
                       ],
                     ),
-                    borderRadius: BorderRadius.vertical(
+                    border: const Border(
+                      bottom: BorderSide(
+                        color: Color(0xFFF59E0B),
+                        width: 1.6,
+                      ),
+                    ),
+                    borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(30),
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF4C1D95).withValues(alpha: 0.45),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Column(
                     children: [
@@ -1058,24 +1071,56 @@ class _QuickHubCard extends StatelessWidget {
             colors: colors,
           ),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFFFDE68A).withValues(alpha: 0.55),
+            width: 1.3,
+          ),
           boxShadow: [
             BoxShadow(
-              color: colors.first.withValues(alpha: 0.25),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
+              color: colors.first.withValues(alpha: 0.32),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: Row(
           children: [
             Container(
-              width: 38,
-              height: 38,
+              width: 42,
+              height: 42,
+              padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFFFF3C4),
+                    Color(0xFFF59E0B),
+                    Color(0xFF92400E),
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.3, -0.35),
+                    colors: [
+                      colors.first.withValues(alpha: 0.85),
+                      const Color(0xFF1A0B3B),
+                    ],
+                  ),
+                ),
+                child: Icon(icon, color: const Color(0xFFFFE082), size: 20),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1174,11 +1219,28 @@ class _AuroraMenuRow extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(11),
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.3, -0.35),
+                      colors: [
+                        Colors.white,
+                        badgeBg,
+                      ],
+                    ),
+                    border: Border.all(
+                      color: iconColor.withValues(alpha: 0.35),
+                      width: 1.3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: iconColor.withValues(alpha: 0.18),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Icon(icon, color: iconColor, size: 19),
                 ),
