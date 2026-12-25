@@ -106,13 +106,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               AuthErrorBanner(message: error),
                               const SizedBox(height: 12),
                             ],
-                            AuthPrimaryButton(
-                              label: strings.t('quick_reg'),
-                              icon: Icons.bolt_rounded,
-                              isLoading: auth.isLoading,
-                              onPressed: () => context.push(AppRoutes.setup),
-                            ),
-                            const SizedBox(height: 12),
                             _SocialPill(
                               glyph: const Icon(
                                 Icons.phone_iphone_rounded,
