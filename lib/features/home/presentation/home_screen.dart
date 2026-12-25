@@ -14,6 +14,7 @@ import '../../room/presentation/voice_room_providers.dart';
 import '../../room/presentation/widgets/voice_room_card.dart';
 import '../../tasks/data/daily_reward_service.dart';
 import '../../tasks/presentation/daily_reward_dialog.dart';
+import 'widgets/home_promo_section.dart';
 
 /// Home Screen (বাড়ি) with Aurora Indigo-Cyan top tabs, Ranking/Club/CP cards,
 /// and live user-created Voice Rooms feed.
@@ -253,43 +254,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
 
-          // 3 Feature Promo Cards: Ranking, Club, CP
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+          // Admin-Controlled Banner Carousel + Ranking, Family, CP / Friend Cards
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(14, 12, 14, 12),
             sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _PromoTile(
-                      title: strings.t('ranking'),
-                      subtitle: 'TOP 3',
-                      icon: Icons.emoji_events_rounded,
-                      colors: const [Color(0xFFFFC107), Color(0xFFFF9800)],
-                      onTap: () => context.push(AppRoutes.rooms),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _PromoTile(
-                      title: strings.t('club'),
-                      subtitle: 'FAMILY',
-                      icon: Icons.groups_rounded,
-                      colors: const [Color(0xFF29B6F6), Color(0xFF0288D1)],
-                      onTap: _openCreateRoomSheet,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _PromoTile(
-                      title: strings.t('cp'),
-                      subtitle: 'COUPLE',
-                      icon: Icons.favorite_rounded,
-                      colors: const [Color(0xFFFF6B9D), Color(0xFFE91E63)],
-                      onTap: () => context.push(AppRoutes.friends),
-                    ),
-                  ),
-                ],
-              ),
+              child: HomePromoSection(),
             ),
           ),
 
@@ -447,163 +416,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _PromoTile extends StatelessWidget {
-  const _PromoTile({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.colors,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final List<Color> colors;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        height: 88,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: colors,
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: const Color(0xFFFFF3C4).withValues(alpha: 0.65),
-            width: 1.4,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: colors.last.withValues(alpha: 0.36),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // 3D top-left specular highlight
-            Positioned(
-              top: -18,
-              left: -14,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.32),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w900,
-                      shadows: [
-                        Shadow(
-                          color: Color(0x33000000),
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          subtitle,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      // 3D Metallic Medallion Icon
-                      Container(
-                        width: 30,
-                        height: 30,
-                        padding: const EdgeInsets.all(1.8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFFFFF8E1),
-                              Color(0xFFF59E0B),
-                              Color(0xFFB45309),
-                            ],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              center: const Alignment(-0.3, -0.35),
-                              colors: [
-                                Colors.white.withValues(alpha: 0.95),
-                                colors.first.withValues(alpha: 0.25),
-                              ],
-                            ),
-                          ),
-                          child: Icon(icon, color: colors.last, size: 16),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
