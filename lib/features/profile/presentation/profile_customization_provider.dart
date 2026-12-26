@@ -484,6 +484,30 @@ abstract final class AvatarFramesCatalog {
       colors: [Color(0xFFEC4899), Color(0xFFF43F5E)],
       priceDiamonds: 4000,
     ),
+    AvatarFrame(
+      id: 'frame-cyber-dragon',
+      name: 'Cyber Dragon Halo',
+      colors: [Color(0xFF06B6D4), Color(0xFF3B82F6), Color(0xFF9333EA)],
+      priceDiamonds: 8500,
+    ),
+    AvatarFrame(
+      id: 'frame-phoenix',
+      name: 'Phoenix Fire Ring',
+      colors: [Color(0xFFFF6B00), Color(0xFFFF0055), Color(0xFFFFD54F)],
+      priceDiamonds: 12000,
+    ),
+    AvatarFrame(
+      id: 'frame-angel-wings',
+      name: 'Diamond Angel Wings',
+      colors: [Color(0xFFE0F2FE), Color(0xFF38BDF8), Color(0xFFA855F7)],
+      priceDiamonds: 15000,
+    ),
+    AvatarFrame(
+      id: 'frame-svip-obsidian',
+      name: 'SVIP Obsidian Crown',
+      colors: [Color(0xFFFDE047), Color(0xFF7C3AED), Color(0xFFEC4899)],
+      priceDiamonds: 25000,
+    ),
   ];
 }
 
@@ -498,6 +522,8 @@ class ProfileCustomizationState {
     this.equippedBadgeId = 'badge-active-funmela',
     this.equippedVehicleId = 'ride-car',
     this.equippedFrameId = 'frame-aurora',
+    this.ownedFrameIds = const ['frame-aurora'],
+    this.ownedVehicleIds = const ['ride-car'],
     this.familyName,
     this.cpPartnerName,
     this.closeFriends = const [],
@@ -515,6 +541,8 @@ class ProfileCustomizationState {
   final String equippedBadgeId;
   final String equippedVehicleId;
   final String equippedFrameId;
+  final List<String> ownedFrameIds;
+  final List<String> ownedVehicleIds;
   final String? familyName;
   final String? cpPartnerName;
   final List<String> closeFriends;
@@ -548,6 +576,8 @@ class ProfileCustomizationState {
     String? equippedBadgeId,
     String? equippedVehicleId,
     String? equippedFrameId,
+    List<String>? ownedFrameIds,
+    List<String>? ownedVehicleIds,
     String? familyName,
     String? cpPartnerName,
     List<String>? closeFriends,
@@ -565,6 +595,8 @@ class ProfileCustomizationState {
       equippedBadgeId: equippedBadgeId ?? this.equippedBadgeId,
       equippedVehicleId: equippedVehicleId ?? this.equippedVehicleId,
       equippedFrameId: equippedFrameId ?? this.equippedFrameId,
+      ownedFrameIds: ownedFrameIds ?? this.ownedFrameIds,
+      ownedVehicleIds: ownedVehicleIds ?? this.ownedVehicleIds,
       familyName: familyName ?? this.familyName,
       cpPartnerName: cpPartnerName ?? this.cpPartnerName,
       closeFriends: closeFriends ?? this.closeFriends,
@@ -606,6 +638,13 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
             (map['equippedVehicleId'] as String?) ?? state.equippedVehicleId,
         equippedFrameId:
             (map['equippedFrameId'] as String?) ?? state.equippedFrameId,
+        ownedFrameIds: ((map['ownedFrameIds'] as List?) ?? state.ownedFrameIds)
+            .whereType<String>()
+            .toList(),
+        ownedVehicleIds:
+            ((map['ownedVehicleIds'] as List?) ?? state.ownedVehicleIds)
+                .whereType<String>()
+                .toList(),
         familyName: map['familyName'] as String?,
         cpPartnerName: map['cpPartnerName'] as String?,
         closeFriends: ((map['closeFriends'] as List?) ?? const [])
@@ -626,6 +665,8 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
         'equippedBadgeId': next.equippedBadgeId,
         'equippedVehicleId': next.equippedVehicleId,
         'equippedFrameId': next.equippedFrameId,
+        'ownedFrameIds': next.ownedFrameIds,
+        'ownedVehicleIds': next.ownedVehicleIds,
         'familyName': next.familyName,
         'cpPartnerName': next.cpPartnerName,
         'closeFriends': next.closeFriends,
@@ -706,8 +747,30 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
     _save(state);
   }
 
+  void purchaseAndEquipVehicle(String vehicleId) {
+    final nextOwned = state.ownedVehicleIds.contains(vehicleId)
+        ? state.ownedVehicleIds
+        : [...state.ownedVehicleIds, vehicleId];
+    state = state.copyWith(
+      ownedVehicleIds: nextOwned,
+      equippedVehicleId: vehicleId,
+    );
+    _save(state);
+  }
+
   void equipFrame(String frameId) {
     state = state.copyWith(equippedFrameId: frameId);
+    _save(state);
+  }
+
+  void purchaseAndEquipFrame(String frameId) {
+    final nextOwned = state.ownedFrameIds.contains(frameId)
+        ? state.ownedFrameIds
+        : [...state.ownedFrameIds, frameId];
+    state = state.copyWith(
+      ownedFrameIds: nextOwned,
+      equippedFrameId: frameId,
+    );
     _save(state);
   }
 }

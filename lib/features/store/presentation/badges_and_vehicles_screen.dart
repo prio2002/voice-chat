@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
+import 'animated_store_previews.dart';
 import 'badge_detail_screen.dart';
 
-/// FunMela Badges Hall (ব্যাজ: অর্জন, ইভেন্ট, গিফট, একটিভ) & Entrance Vehicles Store.
+/// FunMela Store: Luxury Badges Hall, Animated Profile Frames & Animated Entrance Vehicles.
 class BadgesAndVehiclesScreen extends ConsumerStatefulWidget {
   const BadgesAndVehiclesScreen({super.key});
 
@@ -32,7 +34,7 @@ class _BadgesAndVehiclesScreenState
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -196,6 +198,10 @@ class _BadgesAndVehiclesScreenState
   Widget build(BuildContext context) {
     final custom = ref.watch(profileCustomizationProvider);
     final strings = ref.watch(appStringsProvider);
+    final authUser = ref.watch(authControllerProvider).user;
+    final displayName = custom.customDisplayName?.trim().isNotEmpty == true
+        ? custom.customDisplayName!
+        : (authUser?.displayName ?? 'FunMela User');
     final visibleBadges =
         BadgesAndVehiclesCatalog.byCategory(_selectedBadgeCategory);
 
@@ -210,7 +216,7 @@ class _BadgesAndVehiclesScreenState
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
         title: const Text(
-          'ব্যাজ ও যানবাহন স্টোর',
+          'FunMela স্টোর',
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
         ),
         bottom: TabBar(
@@ -223,6 +229,10 @@ class _BadgesAndVehiclesScreenState
             const Tab(
               icon: Icon(Icons.military_tech_rounded),
               text: 'ব্যাজ',
+            ),
+            const Tab(
+              icon: Icon(Icons.auto_awesome_rounded),
+              text: 'ফ্রেম',
             ),
             Tab(
               icon: const Icon(Icons.directions_car_filled_rounded),
@@ -430,9 +440,221 @@ class _BadgesAndVehiclesScreenState
                 ],
               ),
 
-              // Tab 2: Entrance Vehicles / Rides
+              // Tab 2: Animated Profile Frames Store (Preview + Buy/Equip)
               Container(
-                color: const Color(0xFFF3F4FA),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF171333), Color(0xFF110E24)],
+                  ),
+                ),
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: AvatarFramesCatalog.all.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.72,
+                  ),
+                  itemBuilder: (context, index) {
+                    final frame = AvatarFramesCatalog.all[index];
+                    final equipped = custom.equippedFrameId == frame.id;
+                    final owned = frame.priceDiamonds == 0 ||
+                        custom.ownedFrameIds.contains(frame.id);
+                    final initials = displayName.trim().isNotEmpty
+                        ? displayName.trim()[0].toUpperCase()
+                        : 'F';
+
+                    void buyOrEquipFrame() {
+                      ref
+                          .read(profileCustomizationProvider.notifier)
+                          .purchaseAndEquipFrame(frame.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            owned
+                                ? '${frame.name} — প্রোফাইলে সেট করা হয়েছে!'
+                                : '${frame.name} সফলভাবে কেনা ও সেট করা হয়েছে!',
+                          ),
+                        ),
+                      );
+                    }
+
+                    return GestureDetector(
+                      onTap: () => showAnimatedFramePreviewSheet(
+                        context: context,
+                        frame: frame,
+                        isOwned: owned,
+                        isEquipped: equipped,
+                        avatarBytes: custom.avatarBytes,
+                        displayName: displayName,
+                        onBuyOrEquip: buyOrEquipFrame,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1F1A42),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: equipped
+                                ? const Color(0xFFF59E0B)
+                                : Colors.white.withValues(alpha: 0.12),
+                            width: equipped ? 1.8 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    '3D',
+                                    style: TextStyle(
+                                      color: Color(0xFFFDE047),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.play_circle_fill_rounded,
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  size: 18,
+                                ),
+                              ],
+                            ),
+                            AnimatedAvatarFrameRing(
+                              frame: frame,
+                              size: 86,
+                              avatarBytes: custom.avatarBytes,
+                              initials: initials,
+                            ),
+                            Column(
+                              children: [
+                                Text(
+                                  frame.name,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  frame.priceDiamonds == 0
+                                      ? 'FREE'
+                                      : '💎 ${frame.priceDiamonds}',
+                                  style: const TextStyle(
+                                    color: Color(0xFFFDE047),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        showAnimatedFramePreviewSheet(
+                                      context: context,
+                                      frame: frame,
+                                      isOwned: owned,
+                                      isEquipped: equipped,
+                                      avatarBytes: custom.avatarBytes,
+                                      displayName: displayName,
+                                      onBuyOrEquip: buyOrEquipFrame,
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(
+                                        color: Colors.white24,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'প্রিভিউ',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed:
+                                        equipped ? null : buyOrEquipFrame,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: equipped
+                                          ? Colors.white24
+                                          : const Color(0xFFF59E0B),
+                                      foregroundColor: const Color(0xFF2B1303),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      equipped
+                                          ? 'সক্রিয়'
+                                          : owned
+                                              ? 'সেট'
+                                              : 'কিনুন',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              // Tab 3: Animated Entrance Vehicles / Rides (Full-Screen Preview + Buy/Equip)
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF171333), Color(0xFF110E24)],
+                  ),
+                ),
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: BadgesAndVehiclesCatalog.vehicles.length,
@@ -440,100 +662,177 @@ class _BadgesAndVehiclesScreenState
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.85,
+                    childAspectRatio: 0.72,
                   ),
                   itemBuilder: (context, index) {
                     final vehicle = BadgesAndVehiclesCatalog.vehicles[index];
                     final equipped = custom.equippedVehicleId == vehicle.id;
-                    return Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: equipped
-                              ? AppColors.primary
-                              : const Color(0xFFEAECEF),
-                          width: equipped ? 1.8 : 1,
+                    final owned = custom.ownedVehicleIds.contains(vehicle.id);
+
+                    void buyOrEquipVehicle() {
+                      ref
+                          .read(profileCustomizationProvider.notifier)
+                          .purchaseAndEquipVehicle(vehicle.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            owned
+                                ? '${vehicle.name} — ${strings.t('equipped')}'
+                                : '${vehicle.name} সফলভাবে কেনা ও সেট করা হয়েছে!',
+                          ),
                         ),
+                      );
+                    }
+
+                    return GestureDetector(
+                      onTap: () => showAnimatedVehiclePreviewDialog(
+                        context: context,
+                        vehicle: vehicle,
+                        isOwned: owned,
+                        isEquipped: equipped,
+                        displayName: displayName,
+                        onBuyOrEquip: buyOrEquipVehicle,
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            width: 66,
-                            height: 66,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: vehicle.colors),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              vehicle.icon,
-                              color: Colors.white,
-                              size: 34,
-                            ),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1F1A42),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: equipped
+                                ? AppColors.primary
+                                : Colors.white.withValues(alpha: 0.12),
+                            width: equipped ? 1.8 : 1,
                           ),
-                          Column(
-                            children: [
-                              Text(
-                                vehicle.name,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF171A2B),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13.5,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    vehicle.category,
+                                    style: const TextStyle(
+                                      color: Color(0xFF38BDF8),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '💎 ${vehicle.priceDiamonds} • ${vehicle.category}',
-                                style: const TextStyle(
-                                  color: Color(0xFF7B8196),
-                                  fontSize: 11,
+                                Icon(
+                                  Icons.play_circle_fill_rounded,
+                                  color: Colors.white.withValues(alpha: 0.75),
+                                  size: 18,
                                 ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: equipped
-                                  ? null
-                                  : () {
-                                      ref
-                                          .read(
-                                            profileCustomizationProvider
-                                                .notifier,
-                                          )
-                                          .equipVehicle(vehicle.id);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            '${vehicle.name} — ${strings.t('equipped')}',
-                                          ),
-                                        ),
-                                      );
-                                    },
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 6),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                              ),
-                              child: Text(
-                                equipped
-                                    ? strings.t('equipped')
-                                    : strings.t('equip_btn'),
-                                style: const TextStyle(fontSize: 12),
-                              ),
+                              ],
                             ),
-                          ),
-                        ],
+                            AnimatedVehicleEmblem(vehicle: vehicle, size: 78),
+                            Column(
+                              children: [
+                                Text(
+                                  vehicle.name,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '💎 ${vehicle.priceDiamonds}',
+                                  style: const TextStyle(
+                                    color: Color(0xFFFDE047),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        showAnimatedVehiclePreviewDialog(
+                                      context: context,
+                                      vehicle: vehicle,
+                                      isOwned: owned,
+                                      isEquipped: equipped,
+                                      displayName: displayName,
+                                      onBuyOrEquip: buyOrEquipVehicle,
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(
+                                        color: Colors.white24,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'প্রিভিউ',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed:
+                                        equipped ? null : buyOrEquipVehicle,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: equipped
+                                          ? Colors.white24
+                                          : AppColors.primary,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      equipped
+                                          ? 'সক্রিয়'
+                                          : owned
+                                              ? 'সেট'
+                                              : 'কিনুন',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
