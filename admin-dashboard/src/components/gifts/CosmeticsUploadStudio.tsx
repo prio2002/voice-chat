@@ -80,11 +80,18 @@ const ASSET_TABS: {
   },
   {
     id: 'frame',
-    label: 'Avatar Frames',
-    bnLabel: 'ফ্রেম',
+    label: 'Profile Frames',
+    bnLabel: 'প্রোফাইল ফ্রেম',
     icon: CircleDashed,
     color: 'from-[#7138F5] to-[#A855F7]',
-    subCategories: ['Aurora Halo', 'Royal Gold', 'SVIP Exclusive', 'Event Frame'],
+    subCategories: [
+      'Royal Gold Frame',
+      'SVIP Profile Frame',
+      'Aurora Halo Frame',
+      'CP Couple Frame',
+      'Animated GIF Frame',
+      'Free Profile Frame',
+    ],
   },
   {
     id: 'theme',
@@ -419,11 +426,24 @@ export function CosmeticsUploadStudio() {
               className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden flex flex-col hover:shadow-md transition"
             >
               <div className="relative h-40 bg-gradient-to-br from-[#17103D] to-[#2E1065] flex items-center justify-center p-4">
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  className="max-h-28 max-w-full object-contain rounded-xl drop-shadow-lg"
-                />
+                {item.assetType === 'frame' ? (
+                  <div className="relative w-28 h-28 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#7138F5] to-[#EC4899] border-2 border-white/30 flex items-center justify-center text-white font-extrabold text-sm shadow-inner">
+                      USER
+                    </div>
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="absolute inset-0 w-28 h-28 object-contain pointer-events-none drop-shadow-lg"
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="max-h-28 max-w-full object-contain rounded-xl drop-shadow-lg"
+                  />
+                )}
                 <span
                   className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                     item.isActive
@@ -532,11 +552,24 @@ export function CosmeticsUploadStudio() {
                 >
                   {imagePreview ? (
                     <div className="flex flex-col items-center gap-2">
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="h-24 w-24 object-contain rounded-xl bg-[#17103D] p-2"
-                      />
+                      {activeTab === 'frame' ? (
+                        <div className="relative h-28 w-28 rounded-2xl bg-[#17103D] flex items-center justify-center p-2">
+                          <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#7138F5] to-[#EC4899] border-2 border-white/40 flex items-center justify-center text-white text-xs font-extrabold">
+                            USER
+                          </div>
+                          <img
+                            src={imagePreview}
+                            alt="Profile Frame Preview"
+                            className="absolute inset-0 h-28 w-28 object-contain p-1 pointer-events-none"
+                          />
+                        </div>
+                      ) : (
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
+                          className="h-24 w-24 object-contain rounded-xl bg-[#17103D] p-2"
+                        />
+                      )}
                       <span className="text-xs font-bold text-[#7138F5]">
                         {imageFile?.name} (Click to change)
                       </span>
