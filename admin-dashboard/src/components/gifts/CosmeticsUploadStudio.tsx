@@ -4,6 +4,7 @@ import {
   Car,
   CheckCircle2,
   CircleDashed,
+  Edit3,
   Gift,
   Heart,
   Image as ImageIcon,
@@ -22,6 +23,7 @@ import {
   deleteCosmeticAsset,
   listCosmeticAssets,
   toggleCosmeticAssetActive,
+  updateCosmeticAsset,
   uploadAssetFile,
   type CosmeticAssetItem,
   type CosmeticAssetType,
@@ -144,10 +146,11 @@ export function CosmeticsUploadStudio() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<CosmeticAssetItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Upload form state
+  // Upload / Edit form state
   const currentTabConfig = ASSET_TABS.find((t) => t.id === activeTab)!;
   const [title, setTitle] = useState('');
   const [subCategory, setSubCategory] = useState(currentTabConfig.subCategories[0]);
@@ -168,7 +171,9 @@ export function CosmeticsUploadStudio() {
   }, []);
 
   useEffect(() => {
-    setSubCategory(currentTabConfig.subCategories[0]);
+    if (!editingItem) {
+      setSubCategory(currentTabConfig.subCategories[0]);
+    }
   }, [activeTab]);
 
   const notify = (msg: string) => {
@@ -177,6 +182,7 @@ export function CosmeticsUploadStudio() {
   };
 
   const resetForm = () => {
+    setEditingItem(null);
     setTitle('');
     setSubCategory(currentTabConfig.subCategories[0]);
     setDescription('');
@@ -187,6 +193,25 @@ export function CosmeticsUploadStudio() {
     setImageFile(null);
     setImagePreview('');
     setAnimationFile(null);
+  };
+
+  const openEditModal = (item: CosmeticAssetItem) => {
+    setEditingItem(item);
+    setTitle(item.title);
+    setSubCategory(
+      currentTabConfig.subCategories.includes(item.subCategory)
+        ? item.subCategory
+        : currentTabConfig.subCategories[0]
+    );
+    setDescription(item.description);
+    setPriceDiamonds(String(item.priceDiamonds));
+    setDurationDays(String(item.durationDays));
+    setIsFree(item.isFree);
+    setVipLevelRequired(item.vipLevelRequired);
+    setImageFile(null);
+    setImagePreview(item.imageUrl);
+    setAnimationFile(null);
+    setShowUploadModal(true);
   };
 
   const handleImagePick = (file: File | undefined) => {
@@ -201,13 +226,54 @@ export function CosmeticsUploadStudio() {
     if (!title.trim()) return;
     setSaving(true);
     try {
-      let imageUrl = './logo.png';
+      let imageUrl = editingItem ? editingItem.imageUrl : './logo.png';
       if (imageFile) {
         imageUrl = await uploadAssetFile(imageFile, activeTab);
       }
-      let animationUrl: string | undefined;
+      let animationUrl: string | undefined = editingItem?.animationUrl;
       if (animationFile) {
         animationUrl = await uploadAssetFile(animationFile, activeTab);
+      }
+
+      const finalPrice = isFree ? 0 : Math.max(0, Number(priceDiamonds) || 0);
+      const finalDuration = Math.max(0, Number(durationDays) || 0);
+
+      if (editingItem) {
+        const updated = await updateCosmeticAsset(editingItem.id, {
+          title: title.trim(),
+          subCategory,
+          description: description.trim(),
+          imageUrl,
+          animationUrl,
+          priceDiamonds: finalPrice,
+          durationDays: finalDuration,
+          isFree,
+          vipLevelRequired,
+        });
+        setItems((prev) =>
+          prev.map((x) =>
+            x.id === editingItem.id
+              ? updated ?? {
+                  ...x,
+                  title: title.trim(),
+                  subCategory,
+                  description: description.trim(),
+                  imageUrl,
+                  animationUrl,
+                  priceDiamonds: finalPrice,
+                  durationDays: finalDuration,
+                  isFree,
+                  vipLevelRequired,
+                }
+              : x
+          )
+        );
+        setShowUploadModal(false);
+        resetForm();
+        notify(
+          `Updated "${title.trim()}" — ${isFree ? 'FREE' : `💎 ${finalPrice.toLocaleString()}`}`
+        );
+        return;
       }
 
       const created = await createCosmeticAsset({
@@ -217,8 +283,8 @@ export function CosmeticsUploadStudio() {
         description: description.trim(),
         imageUrl,
         animationUrl,
-        priceDiamonds: isFree ? 0 : Math.max(0, Number(priceDiamonds) || 0),
-        durationDays: Math.max(0, Number(durationDays) || 0),
+        priceDiamonds: finalPrice,
+        durationDays: finalDuration,
         isFree,
         isActive: true,
         vipLevelRequired,
@@ -487,8 +553,17 @@ export function CosmeticsUploadStudio() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    onClick={() => openEditModal(item)}
+                    className="flex-1 py-2 rounded-xl bg-purple-50 text-[#7138F5] hover:bg-purple-100 text-xs font-bold cursor-pointer transition inline-flex items-center justify-center gap-1"
+                    title="Set / Edit Price & Details"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    Edit Price
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleToggleActive(item)}
-                    className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    className={`px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
                       item.isActive
                         ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -511,22 +586,29 @@ export function CosmeticsUploadStudio() {
         </div>
       )}
 
-      {/* Upload Asset Modal */}
+      {/* Upload / Edit Price Modal */}
       {showUploadModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[#17103D]">
-                  Upload New {currentTabConfig.label} ({currentTabConfig.bnLabel})
+                  {editingItem
+                    ? `Edit Price & Details — ${editingItem.title}`
+                    : `Upload New ${currentTabConfig.label} (${currentTabConfig.bnLabel})`}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Supports PNG, JPG, WebP, GIF, SVGA / Lottie animations
+                  {editingItem
+                    ? 'Update diamond price, duration, VIP lock, or replace image/GIF'
+                    : 'Supports PNG, JPG, WebP, GIF, SVGA / Lottie animations'}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setShowUploadModal(false)}
+                onClick={() => {
+                  setShowUploadModal(false);
+                  resetForm();
+                }}
                 className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -701,6 +783,43 @@ export function CosmeticsUploadStudio() {
                 </div>
               </div>
 
+              {/* Quick Diamond Price Presets */}
+              <div>
+                <div className="text-[11px] font-bold text-slate-500 mb-1.5">
+                  Quick Diamond Price (💎 দ্রুত মূল্য সেট করুন):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[0, 100, 500, 1000, 2500, 5000, 10000, 50000].map((preset) => {
+                    const selected =
+                      preset === 0
+                        ? isFree
+                        : !isFree && Number(priceDiamonds) === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          if (preset === 0) {
+                            setIsFree(true);
+                            setPriceDiamonds('0');
+                          } else {
+                            setIsFree(false);
+                            setPriceDiamonds(String(preset));
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                          selected
+                            ? 'bg-[#7138F5] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-[#7138F5]'
+                        }`}
+                      >
+                        {preset === 0 ? 'FREE' : `💎 ${preset.toLocaleString()}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
@@ -714,7 +833,10 @@ export function CosmeticsUploadStudio() {
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowUploadModal(false)}
+                  onClick={() => {
+                    setShowUploadModal(false);
+                    resetForm();
+                  }}
                   className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
                 >
                   Cancel
@@ -724,7 +846,11 @@ export function CosmeticsUploadStudio() {
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#2563EB] text-white text-xs font-extrabold shadow-md cursor-pointer disabled:opacity-60"
                 >
-                  {saving ? 'Uploading...' : `Publish ${currentTabConfig.label}`}
+                  {saving
+                    ? 'Saving...'
+                    : editingItem
+                      ? 'Save Price & Changes'
+                      : `Publish ${currentTabConfig.label}`}
                 </button>
               </div>
             </form>

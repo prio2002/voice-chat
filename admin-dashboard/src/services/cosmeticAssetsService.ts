@@ -281,6 +281,54 @@ export async function toggleCosmeticAssetActive(
   saveLocal(all);
 }
 
+export async function updateCosmeticAsset(
+  id: string,
+  updates: Partial<Omit<CosmeticAssetItem, 'id' | 'createdAt'>>
+): Promise<CosmeticAssetItem | null> {
+  const normalizedPrice = updates.isFree
+    ? 0
+    : updates.priceDiamonds !== undefined
+      ? Math.max(0, updates.priceDiamonds)
+      : undefined;
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const payload: Record<string, unknown> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (updates.title !== undefined) payload.title = updates.title;
+      if (updates.subCategory !== undefined) payload.sub_category = updates.subCategory;
+      if (updates.description !== undefined) payload.description = updates.description;
+      if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+      if (updates.animationUrl !== undefined) payload.animation_url = updates.animationUrl;
+      if (normalizedPrice !== undefined) payload.price_diamonds = normalizedPrice;
+      if (updates.durationDays !== undefined) payload.duration_days = updates.durationDays;
+      if (updates.isFree !== undefined) payload.is_free = updates.isFree;
+      if (updates.isActive !== undefined) payload.is_active = updates.isActive;
+      if (updates.vipLevelRequired !== undefined)
+        payload.vip_level_required = updates.vipLevelRequired;
+
+      await supabase.from('cosmetic_assets').update(payload).eq('id', id);
+    } catch {
+      // Fallback to local update below
+    }
+  }
+
+  let updatedItem: CosmeticAssetItem | null = null;
+  const all = loadLocal().map((item) => {
+    if (item.id !== id) return item;
+    updatedItem = {
+      ...item,
+      ...updates,
+      priceDiamonds:
+        normalizedPrice !== undefined ? normalizedPrice : item.priceDiamonds,
+    };
+    return updatedItem;
+  });
+  saveLocal(all);
+  return updatedItem;
+}
+
 export async function deleteCosmeticAsset(id: string): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     try {
