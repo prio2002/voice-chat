@@ -1,12 +1,12 @@
 -- ============================================================================
--- Migration 018: FunMela All-in-One Asset Store (Gift, Badge, CP, Vehicle, Frame, Theme, Emoji, Banner, Bubble, Daily Reward)
+-- Migration 018: FunMela All-in-One Asset Store (Gift, Badge, Level Badge, CP, Vehicle, Frame, Theme, Emoji, Banner, Bubble, Daily Reward)
 -- Supports Admin Panel uploads (image/GIF + animation), pricing, VIP gating, and
 -- real-time delivery to the FunMela Flutter application.
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.cosmetic_assets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  asset_type TEXT NOT NULL CHECK (asset_type IN ('gift', 'badge', 'cp', 'vehicle', 'frame', 'theme', 'emoji', 'banner', 'bubble', 'daily_reward')),
+  asset_type TEXT NOT NULL CHECK (asset_type IN ('gift', 'badge', 'level_badge', 'cp', 'vehicle', 'frame', 'theme', 'emoji', 'banner', 'bubble', 'daily_reward')),
   title TEXT NOT NULL,
   sub_category TEXT NOT NULL DEFAULT 'General',
   description TEXT NOT NULL DEFAULT '',

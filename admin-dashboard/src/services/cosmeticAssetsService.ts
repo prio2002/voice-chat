@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 export type CosmeticAssetType =
   | 'gift'
   | 'badge'
+  | 'level_badge'
   | 'cp'
   | 'vehicle'
   | 'frame'
@@ -69,6 +70,34 @@ const INITIAL_CATALOG: CosmeticAssetItem[] = [
     priceDiamonds: 0,
     durationDays: 0,
     isFree: true,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-level-1',
+    assetType: 'level_badge',
+    title: 'Wealth Level 10 — Royal Crest',
+    subCategory: 'Wealth Level (Lv.1–100)',
+    description: 'Unlocked at 10,000 Diamond Recharge / Wealth EXP',
+    imageUrl: './logo.png',
+    priceDiamonds: 10000,
+    durationDays: 0,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-level-2',
+    assetType: 'level_badge',
+    title: 'Charm Level 20 — Star Host Crest',
+    subCategory: 'Charm Level (Lv.1–100)',
+    description: 'Unlocked by receiving 25,000 Gift Charm EXP',
+    imageUrl: './logo.png',
+    priceDiamonds: 25000,
+    durationDays: 0,
+    isFree: false,
     isActive: true,
     vipLevelRequired: 'None',
     createdAt: '2026-12-26',

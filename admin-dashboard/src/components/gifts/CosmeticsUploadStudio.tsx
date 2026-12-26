@@ -17,6 +17,7 @@ import {
   Smile,
   Sparkles,
   Trash2,
+  Trophy,
   UploadCloud,
   X,
 } from 'lucide-react';
@@ -65,6 +66,20 @@ const ASSET_TABS: {
       'ইভেন্ট (Event)',
       'গিফট (Gift)',
       'একটিভ (Active)',
+    ],
+  },
+  {
+    id: 'level_badge',
+    label: 'Level Badges',
+    bnLabel: 'লেভেল ব্যাজ',
+    icon: Trophy,
+    color: 'from-[#059669] to-[#0D9488]',
+    subCategories: [
+      'Wealth Level (Lv.1–100)',
+      'Charm Level (Lv.1–100)',
+      'Host Level Badge',
+      'Room Level Badge',
+      'VIP / SVIP Level Badge',
     ],
   },
   {
@@ -784,7 +799,7 @@ export function CosmeticsUploadStudio() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Price (💎)
+                    {activeTab === 'level_badge' ? 'Req. EXP / 💎' : 'Price (💎)'}
                   </label>
                   <input
                     type="number"
