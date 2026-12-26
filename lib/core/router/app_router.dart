@@ -20,6 +20,7 @@ import '../../features/room/presentation/voice_room_screen.dart';
 import '../../features/social/presentation/invite_friends_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/store/presentation/badges_and_vehicles_screen.dart';
+import '../../features/store/presentation/my_items_screen.dart';
 import '../../features/wallet/presentation/diamond_store_screen.dart';
 import '../../features/wallet/presentation/wallet_screen.dart';
 import '../widgets/main_shell.dart';
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
   static const String wallet = '/wallet';
   static const String diamondStore = '/wallet/diamonds';
   static const String store = '/store';
+  static const String myItems = '/my-items';
   static const String rooms = '/rooms';
   static const String friends = '/friends';
   static const String inviteFriends = '/invite';
@@ -159,6 +161,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.store,
         name: 'store',
         builder: (context, state) => const BadgesAndVehiclesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.myItems,
+        name: 'myItems',
+        builder: (context, state) => const MyItemsScreen(),
       ),
       GoRoute(
         path: AppRoutes.rooms,

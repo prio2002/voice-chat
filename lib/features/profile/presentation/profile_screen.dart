@@ -857,6 +857,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         onTap: () => context.push(AppRoutes.inviteFriends),
                       ),
                       _AuroraMenuRow(
+                        icon: Icons.inventory_2_rounded,
+                        badgeBg: const Color(0xFFFEF3C7),
+                        iconColor: const Color(0xFFD97706),
+                        title: 'My Items (আমার আইটেম)',
+                        trailingText:
+                            '${ref.watch(profileCustomizationProvider).ownedFrameIds.length + ref.watch(profileCustomizationProvider).ownedVehicleIds.length} টি',
+                        onTap: () => context.push(AppRoutes.myItems),
+                      ),
+                      _AuroraMenuRow(
                         icon: Icons.military_tech_rounded,
                         badgeBg: const Color(0xFFEDE9FE),
                         iconColor: const Color(0xFF7C3AED),

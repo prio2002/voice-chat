@@ -219,6 +219,23 @@ class _BadgesAndVehiclesScreenState
           'FunMela স্টোর',
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.push('/my-items'),
+            icon: const Icon(
+              Icons.inventory_2_rounded,
+              color: Color(0xFFFDE047),
+              size: 18,
+            ),
+            label: const Text(
+              'My Items',
+              style: TextStyle(
+                color: Color(0xFFFDE047),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: const Color(0xFFF3D078),
