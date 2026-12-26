@@ -44,6 +44,7 @@ export type NavSectionId =
   | 'diamond-ledger'
   | 'finance-withdraw'
   | 'finance-merchants'
+  | 'coin-resellers'
   | 'comm-notices'
   | 'comm-support'
   | 'agency-hosts'

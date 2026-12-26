@@ -82,6 +82,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { id: 'diamond-ledger', label: 'Diamond Wallet & Ledger', phase: 4 },
       { id: 'finance-withdraw', label: 'Withdrawal Requests', phase: 4, badge: 3 },
       { id: 'finance-merchants', label: 'Merchants & Commissions', phase: 4 },
+      { id: 'coin-resellers', label: 'Coin Resellers & Sellers', phase: 4 },
     ],
   },
   {

@@ -11,6 +11,7 @@ import { ReportsAuditModule } from './components/reports/ReportsAuditModule';
 import { ApprovalCenterModule } from './components/enterprise/ApprovalCenterModule';
 import { EnterpriseControlModule } from './components/enterprise/EnterpriseControlModule';
 import { AdminPaymentCenter } from './components/finance/AdminPaymentCenter';
+import { CoinResellerModule } from './components/finance/CoinResellerModule';
 import { DiamondWalletLedgerModule } from './components/finance/DiamondWalletLedgerModule';
 import { PaymentGatewayConfigModule } from './components/finance/PaymentGatewayConfigModule';
 import { AdminSidebar } from './components/layout/AdminSidebar';
@@ -109,6 +110,8 @@ export function App() {
       case 'finance-withdraw':
       case 'finance-merchants':
         return <AdminPaymentCenter />;
+      case 'coin-resellers':
+        return <CoinResellerModule />;
       case 'comm-notices':
       case 'comm-support':
         return <CommunicationSupportModule />;
