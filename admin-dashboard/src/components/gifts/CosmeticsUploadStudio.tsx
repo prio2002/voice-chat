@@ -4,6 +4,7 @@ import {
   Car,
   CheckCircle2,
   CircleDashed,
+  Gift,
   Heart,
   Image as ImageIcon,
   Palette,
@@ -34,6 +35,20 @@ const ASSET_TABS: {
   color: string;
   subCategories: string[];
 }[] = [
+  {
+    id: 'gift',
+    label: 'Gifts',
+    bnLabel: 'গিফট / GIF',
+    icon: Gift,
+    color: 'from-[#E11D48] to-[#9333EA]',
+    subCategories: [
+      'Popular Gift',
+      'Animated Gift (GIF/SVGA)',
+      'Luxury / SVIP',
+      'CP Gift',
+      'Event Gift',
+    ],
+  },
   {
     id: 'badge',
     label: 'Badges',
@@ -258,10 +273,10 @@ export function CosmeticsUploadStudio() {
             </span>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">
-            Badge, CP, Vehicle, Frame, Theme & Emoji Upload Studio
+            Gift, Badge, CP, Vehicle, Frame, Theme & Emoji Upload Studio
           </h1>
           <p className="text-sm text-purple-100/85 mt-1">
-            Upload, price, schedule, and publish all visual cosmetics & room emojis directly to the FunMela mobile app.
+            Upload PNG/GIF/SVGA Gifts, Badges, CP, Vehicles, Frames, Room Themes & Emojis directly to FunMela.
           </p>
         </div>
         <button
@@ -306,8 +321,8 @@ export function CosmeticsUploadStudio() {
         </div>
       </div>
 
-      {/* 6 Category Tabs: Badge | CP | Vehicle | Frame | Theme | Emoji */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {/* 7 Category Tabs: Gift | Badge | CP | Vehicle | Frame | Theme | Emoji */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {ASSET_TABS.map((tab) => {
           const Icon = tab.icon;
           const selected = activeTab === tab.id;

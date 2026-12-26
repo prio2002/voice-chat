@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-export type CosmeticAssetType = 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme' | 'emoji';
+export type CosmeticAssetType = 'gift' | 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme' | 'emoji';
 
 export interface CosmeticAssetItem {
   id: string;
@@ -21,6 +21,20 @@ export interface CosmeticAssetItem {
 const LOCAL_STORAGE_KEY = 'funmela_admin_cosmetic_assets_v1';
 
 const INITIAL_CATALOG: CosmeticAssetItem[] = [
+  {
+    id: 'asset-gift-1',
+    assetType: 'gift',
+    title: 'Royal Golden Dragon Gift',
+    subCategory: 'Animated Gift',
+    description: 'Full-screen animated luxury gift with GIF/SVGA effect',
+    imageUrl: './logo.png',
+    priceDiamonds: 5000,
+    durationDays: 0,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
   {
     id: 'asset-badge-1',
     assetType: 'badge',
