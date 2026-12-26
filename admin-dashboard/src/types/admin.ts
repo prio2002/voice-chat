@@ -36,6 +36,7 @@ export type NavSectionId =
   | 'rewards-weekly'
   | 'rewards-events'
   | 'gifts-catalog'
+  | 'cosmetics-studio'
   | 'vip-svip'
   | 'agency-earnings'
   | 'finance-recharge'

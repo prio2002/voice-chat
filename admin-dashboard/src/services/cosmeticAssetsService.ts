@@ -1,0 +1,267 @@
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+
+export type CosmeticAssetType = 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme';
+
+export interface CosmeticAssetItem {
+  id: string;
+  assetType: CosmeticAssetType;
+  title: string;
+  subCategory: string;
+  description: string;
+  imageUrl: string;
+  animationUrl?: string;
+  priceDiamonds: number;
+  durationDays: number; // 0 = Permanent
+  isFree: boolean;
+  isActive: boolean;
+  vipLevelRequired: string;
+  createdAt: string;
+}
+
+const LOCAL_STORAGE_KEY = 'funmela_admin_cosmetic_assets_v1';
+
+const INITIAL_CATALOG: CosmeticAssetItem[] = [
+  {
+    id: 'asset-badge-1',
+    assetType: 'badge',
+    title: 'SVIP10 অনারেবল ব্যাজ',
+    subCategory: 'অর্জন (Achievement)',
+    description: 'SVIP10 Honor winged golden emblem',
+    imageUrl: './logo.png',
+    priceDiamonds: 0,
+    durationDays: 0,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'SVIP10',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-badge-2',
+    assetType: 'badge',
+    title: 'আই লাভ FunMela',
+    subCategory: 'একটিভ (Active)',
+    description: 'Daily active check-in badge',
+    imageUrl: './logo.png',
+    priceDiamonds: 0,
+    durationDays: 0,
+    isFree: true,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-cp-1',
+    assetType: 'cp',
+    title: 'Royal Golden Couple Ring',
+    subCategory: 'CP Ring',
+    description: 'Animated golden heart ring for CP partners',
+    imageUrl: './logo.png',
+    priceDiamonds: 5000,
+    durationDays: 30,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-vehicle-1',
+    assetType: 'vehicle',
+    title: 'Cyber Sports Car',
+    subCategory: 'Super Car',
+    description: '3D neon sports car entrance animation',
+    imageUrl: './logo.png',
+    priceDiamonds: 15000,
+    durationDays: 30,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'VIP',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-frame-1',
+    assetType: 'frame',
+    title: 'Royal Gold Crown Frame',
+    subCategory: 'Royal Gold',
+    description: 'Glowing metallic gold avatar ring frame',
+    imageUrl: './logo.png',
+    priceDiamonds: 5000,
+    durationDays: 30,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-theme-1',
+    assetType: 'theme',
+    title: 'Royal Amethyst Stage Theme',
+    subCategory: 'Royal Night',
+    description: 'Animated concert spotlight voice room wallpaper',
+    imageUrl: './logo.png',
+    priceDiamonds: 2500,
+    durationDays: 30,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+];
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Failed to read selected file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadLocal(): CosmeticAssetItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return INITIAL_CATALOG;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : INITIAL_CATALOG;
+  } catch {
+    return INITIAL_CATALOG;
+  }
+}
+
+function saveLocal(items: CosmeticAssetItem[]): void {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore localStorage quota errors for large previews
+  }
+}
+
+export async function listCosmeticAssets(): Promise<CosmeticAssetItem[]> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('cosmetic_assets')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        return data.map((row) => ({
+          id: String(row.id),
+          assetType: row.asset_type as CosmeticAssetType,
+          title: String(row.title),
+          subCategory: String(row.sub_category ?? 'General'),
+          description: String(row.description ?? ''),
+          imageUrl: String(row.image_url ?? ''),
+          animationUrl: row.animation_url ? String(row.animation_url) : undefined,
+          priceDiamonds: Number(row.price_diamonds ?? 0),
+          durationDays: Number(row.duration_days ?? 30),
+          isFree: Boolean(row.is_free),
+          isActive: Boolean(row.is_active),
+          vipLevelRequired: String(row.vip_level_required ?? 'None'),
+          createdAt: String(row.created_at ?? '').slice(0, 10),
+        }));
+      }
+    } catch {
+      // Fall through to local catalog
+    }
+  }
+  return loadLocal();
+}
+
+export async function uploadAssetFile(
+  file: File,
+  assetType: CosmeticAssetType
+): Promise<string> {
+  if (isSupabaseConfigured && supabase) {
+    const ext = file.name.split('.').pop() || 'png';
+    const path = `${assetType}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage
+      .from('cosmetic-assets')
+      .upload(path, file, { upsert: true });
+    if (!error) {
+      const { data } = supabase.storage.from('cosmetic-assets').getPublicUrl(path);
+      return data.publicUrl;
+    }
+  }
+  return readFileAsDataUrl(file);
+}
+
+export async function createCosmeticAsset(
+  input: Omit<CosmeticAssetItem, 'id' | 'createdAt'>
+): Promise<CosmeticAssetItem> {
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('cosmetic_assets')
+        .insert({
+          asset_type: input.assetType,
+          title: input.title,
+          sub_category: input.subCategory,
+          description: input.description,
+          image_url: input.imageUrl,
+          animation_url: input.animationUrl ?? null,
+          price_diamonds: input.isFree ? 0 : input.priceDiamonds,
+          duration_days: input.durationDays,
+          is_free: input.isFree,
+          is_active: input.isActive,
+          vip_level_required: input.vipLevelRequired,
+        })
+        .select()
+        .single();
+      if (!error && data) {
+        return {
+          ...input,
+          id: String(data.id),
+          priceDiamonds: input.isFree ? 0 : input.priceDiamonds,
+          createdAt: today,
+        };
+      }
+    } catch {
+      // Fallback to local save
+    }
+  }
+
+  const created: CosmeticAssetItem = {
+    ...input,
+    id: `asset-${input.assetType}-${Date.now()}`,
+    priceDiamonds: input.isFree ? 0 : input.priceDiamonds,
+    createdAt: today,
+  };
+  const all = [created, ...loadLocal()];
+  saveLocal(all);
+  return created;
+}
+
+export async function toggleCosmeticAssetActive(
+  id: string,
+  nextActive: boolean
+): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase
+        .from('cosmetic_assets')
+        .update({ is_active: nextActive, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      return;
+    } catch {
+      // Fallback
+    }
+  }
+  const all = loadLocal().map((item) =>
+    item.id === id ? { ...item, isActive: nextActive } : item
+  );
+  saveLocal(all);
+}
+
+export async function deleteCosmeticAsset(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('cosmetic_assets').delete().eq('id', id);
+      return;
+    } catch {
+      // Fallback
+    }
+  }
+  const all = loadLocal().filter((item) => item.id !== id);
+  saveLocal(all);
+}

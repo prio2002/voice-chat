@@ -18,6 +18,7 @@ import { TopNavbar } from './components/layout/TopNavbar';
 import { GrowthMarketingModule } from './components/marketing/GrowthMarketingModule';
 import { CommunicationSupportModule } from './components/communication/CommunicationSupportModule';
 import { GamesAndRewardsModule } from './components/games/GamesAndRewardsModule';
+import { CosmeticsUploadStudio } from './components/gifts/CosmeticsUploadStudio';
 import { GiftsAndVipModule } from './components/gifts/GiftsAndVipModule';
 import { MomentsModerationModule } from './components/operations/OperationsModules';
 import { SystemControlModule } from './components/system/SystemControlModule';
@@ -98,6 +99,8 @@ export function App() {
       case 'gifts-catalog':
       case 'vip-svip':
         return <GiftsAndVipModule />;
+      case 'cosmetics-studio':
+        return <CosmeticsUploadStudio />;
       case 'payment-gateways':
         return <PaymentGatewayConfigModule />;
       case 'diamond-ledger':
