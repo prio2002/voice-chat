@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../auth/data/test_users_registry.dart';
 
-/// Persisted user account security & privacy/SVIP preferences.
+/// Persisted user account security, privacy/SVIP, notification, and room/animation preferences.
 class UserSettingsState {
   const UserSettingsState({
     this.phone = '',
@@ -18,6 +18,14 @@ class UserSettingsState {
     this.invisibleInGames = false,
     this.blockedUsers = const [],
     this.cacheSizeMb = 12.4,
+    this.pushNotifications = true,
+    this.roomInviteAlerts = true,
+    this.giftSoundEffects = true,
+    this.messageVibration = true,
+    this.vehicleAnimations = true,
+    this.frameAnimations = true,
+    this.giftAnimations = true,
+    this.lowDataAudio = false,
   });
 
   final String phone;
@@ -30,6 +38,14 @@ class UserSettingsState {
   final bool invisibleInGames;
   final List<String> blockedUsers;
   final double cacheSizeMb;
+  final bool pushNotifications;
+  final bool roomInviteAlerts;
+  final bool giftSoundEffects;
+  final bool messageVibration;
+  final bool vehicleAnimations;
+  final bool frameAnimations;
+  final bool giftAnimations;
+  final bool lowDataAudio;
 
   bool get isAccountProtected => phone.trim().isNotEmpty;
 
@@ -46,6 +62,14 @@ class UserSettingsState {
     bool? invisibleInGames,
     List<String>? blockedUsers,
     double? cacheSizeMb,
+    bool? pushNotifications,
+    bool? roomInviteAlerts,
+    bool? giftSoundEffects,
+    bool? messageVibration,
+    bool? vehicleAnimations,
+    bool? frameAnimations,
+    bool? giftAnimations,
+    bool? lowDataAudio,
   }) {
     return UserSettingsState(
       phone: phone ?? this.phone,
@@ -61,6 +85,14 @@ class UserSettingsState {
       invisibleInGames: invisibleInGames ?? this.invisibleInGames,
       blockedUsers: blockedUsers ?? this.blockedUsers,
       cacheSizeMb: cacheSizeMb ?? this.cacheSizeMb,
+      pushNotifications: pushNotifications ?? this.pushNotifications,
+      roomInviteAlerts: roomInviteAlerts ?? this.roomInviteAlerts,
+      giftSoundEffects: giftSoundEffects ?? this.giftSoundEffects,
+      messageVibration: messageVibration ?? this.messageVibration,
+      vehicleAnimations: vehicleAnimations ?? this.vehicleAnimations,
+      frameAnimations: frameAnimations ?? this.frameAnimations,
+      giftAnimations: giftAnimations ?? this.giftAnimations,
+      lowDataAudio: lowDataAudio ?? this.lowDataAudio,
     );
   }
 
@@ -75,6 +107,14 @@ class UserSettingsState {
         'invisibleInGames': invisibleInGames,
         'blockedUsers': blockedUsers,
         'cacheSizeMb': cacheSizeMb,
+        'pushNotifications': pushNotifications,
+        'roomInviteAlerts': roomInviteAlerts,
+        'giftSoundEffects': giftSoundEffects,
+        'messageVibration': messageVibration,
+        'vehicleAnimations': vehicleAnimations,
+        'frameAnimations': frameAnimations,
+        'giftAnimations': giftAnimations,
+        'lowDataAudio': lowDataAudio,
       };
 
   factory UserSettingsState.fromJson(Map<String, dynamic> json) {
@@ -91,6 +131,14 @@ class UserSettingsState {
           .whereType<String>()
           .toList(),
       cacheSizeMb: (json['cacheSizeMb'] as num?)?.toDouble() ?? 12.4,
+      pushNotifications: (json['pushNotifications'] as bool?) ?? true,
+      roomInviteAlerts: (json['roomInviteAlerts'] as bool?) ?? true,
+      giftSoundEffects: (json['giftSoundEffects'] as bool?) ?? true,
+      messageVibration: (json['messageVibration'] as bool?) ?? true,
+      vehicleAnimations: (json['vehicleAnimations'] as bool?) ?? true,
+      frameAnimations: (json['frameAnimations'] as bool?) ?? true,
+      giftAnimations: (json['giftAnimations'] as bool?) ?? true,
+      lowDataAudio: (json['lowDataAudio'] as bool?) ?? false,
     );
   }
 }
@@ -314,6 +362,30 @@ class UserSettingsController extends Notifier<UserSettingsState> {
     final updated = state.blockedUsers.where((u) => u != name).toList();
     await _persist(state.copyWith(blockedUsers: updated));
   }
+
+  Future<void> setPushNotifications(bool value) =>
+      _persist(state.copyWith(pushNotifications: value));
+
+  Future<void> setRoomInviteAlerts(bool value) =>
+      _persist(state.copyWith(roomInviteAlerts: value));
+
+  Future<void> setGiftSoundEffects(bool value) =>
+      _persist(state.copyWith(giftSoundEffects: value));
+
+  Future<void> setMessageVibration(bool value) =>
+      _persist(state.copyWith(messageVibration: value));
+
+  Future<void> setVehicleAnimations(bool value) =>
+      _persist(state.copyWith(vehicleAnimations: value));
+
+  Future<void> setFrameAnimations(bool value) =>
+      _persist(state.copyWith(frameAnimations: value));
+
+  Future<void> setGiftAnimations(bool value) =>
+      _persist(state.copyWith(giftAnimations: value));
+
+  Future<void> setLowDataAudio(bool value) =>
+      _persist(state.copyWith(lowDataAudio: value));
 
   Future<void> cleanCache() => _persist(state.copyWith(cacheSizeMb: 0.0));
 }

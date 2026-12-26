@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -73,10 +74,118 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  void _openLanguageSheet() {
+    final current = ref.read(appLanguageProvider);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                'Language (ভাষা নির্বাচন করুন)',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: SupportedLanguages.all.length,
+                itemBuilder: (context, index) {
+                  final lang = SupportedLanguages.all[index];
+                  final selected = lang.code == current.code;
+                  return ListTile(
+                    title: Text(
+                      lang.nativeName,
+                      style: const TextStyle(
+                        color: _inkDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(lang.region),
+                    trailing: selected
+                        ? const Icon(Icons.check_circle_rounded, color: _teal)
+                        : null,
+                    onTap: () {
+                      ref.read(appLanguageProvider.notifier).setLanguage(lang);
+                      Navigator.of(sheetCtx).pop();
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _openCurrencySheet() {
+    final current = ref.read(appCurrencyProvider);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Text(
+                'Country & Currency (দেশ ও মুদ্রা)',
+                style: TextStyle(
+                  color: _inkDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            ...SupportedCurrencies.all.map((curr) {
+              final selected = curr.countryCode == current.countryCode;
+              return ListTile(
+                title: Text(
+                  '${curr.countryName} — ${curr.currencyCode} (${curr.symbol})',
+                  style: const TextStyle(
+                    color: _inkDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(curr.paymentMethods.join(' • ')),
+                trailing: selected
+                    ? const Icon(Icons.check_circle_rounded, color: _teal)
+                    : null,
+                onTap: () {
+                  ref.read(appCurrencyProvider.notifier).setCurrency(curr);
+                  Navigator.of(sheetCtx).pop();
+                },
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(userSettingsProvider);
     final authState = ref.watch(authControllerProvider);
+    final currentLang = ref.watch(appLanguageProvider);
+    final currentCurrency = ref.watch(appCurrencyProvider);
 
     return Scaffold(
       backgroundColor: _bgGrey,
@@ -239,7 +348,101 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 10),
 
-          // Section 2: Policies, About Us, Contact Us
+          // Section 2: Notifications, Room & 3D Effects, Language, Currency
+          Container(
+            color: Colors.white,
+            child: Column(
+              children: [
+                _SettingsRow(
+                  leading: const Icon(
+                    Icons.notifications_active_rounded,
+                    color: Color(0xFF7C3AED),
+                    size: 23,
+                  ),
+                  title: 'Notifications & Sound',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NotificationSoundSettingsScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                _SettingsRow(
+                  leading: const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: Color(0xFFEC4899),
+                    size: 23,
+                  ),
+                  title: 'Room & 3D Effects',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RoomEffectsSettingsScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                _SettingsRow(
+                  leading: const Icon(
+                    Icons.translate_rounded,
+                    color: Color(0xFF0284C7),
+                    size: 23,
+                  ),
+                  title: 'Language (ভাষা)',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        currentLang.nativeName,
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFFBDBDBD),
+                      ),
+                    ],
+                  ),
+                  onTap: _openLanguageSheet,
+                ),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                _SettingsRow(
+                  leading: const Icon(
+                    Icons.currency_exchange_rounded,
+                    color: Color(0xFF16A34A),
+                    size: 23,
+                  ),
+                  title: 'Country & Currency',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${currentCurrency.currencyCode} (${currentCurrency.symbol})',
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFFBDBDBD),
+                      ),
+                    ],
+                  ),
+                  onTap: _openCurrencySheet,
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Section 3: Policies, About Us, Version, Contact Us
           Container(
             color: Colors.white,
             child: Column(
@@ -283,9 +486,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () => _openTextPage(
                     'About Us',
                     'FunMela — Social Voice Chat & Gaming Platform\n\n'
-                        'Version: 1.0.8\n'
-                        'Connect with friends through live voice rooms, Ludo games, Moments, and virtual gifts.',
+                        'Version: 1.0.13 (Build 113)\n'
+                        'Connect with friends through live voice rooms, Ludo games, Moments, animated 3D frames & vehicles, and virtual gifts.',
                   ),
+                ),
+                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
+                _SettingsRow(
+                  title: 'App Version',
+                  trailing: const Text(
+                    'v1.0.13 (Latest)',
+                    style: TextStyle(
+                      color: Color(0xFF10B981),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('আপনি FunMela-এর সর্বশেষ ভার্সন v1.0.13 ব্যবহার করছেন!'),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
                 _SettingsRow(
@@ -1322,6 +1544,190 @@ class _SvipLinkTile extends StatelessWidget {
             const Icon(Icons.chevron_right_rounded, color: Color(0xFFBDBDBD)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Notifications & Sound preferences sub-screen (persisted via UserSettingsController).
+class NotificationSoundSettingsScreen extends ConsumerWidget {
+  const NotificationSoundSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(userSettingsProvider);
+    final ctrl = ref.read(userSettingsProvider.notifier);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F5F7),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF1E2230),
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          'Notifications & Sound',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
+      ),
+      body: ListView(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            color: Colors.white,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: settings.pushNotifications,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Push Notifications',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Receive new messages, follower & reward alerts',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setPushNotifications,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.roomInviteAlerts,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Voice Room Invite Alerts',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Notify when friends invite you to a live room',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setRoomInviteAlerts,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.giftSoundEffects,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Gift & Diamond Sound Effects',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Play celebratory chimes when sending/receiving gifts',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setGiftSoundEffects,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.messageVibration,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Message Vibration',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Vibrate on incoming direct messages',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setMessageVibration,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Voice Room & 3D Visual Effects settings sub-screen.
+class RoomEffectsSettingsScreen extends ConsumerWidget {
+  const RoomEffectsSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(userSettingsProvider);
+    final ctrl = ref.read(userSettingsProvider.notifier);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F5F7),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF1E2230),
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          'Room & 3D Effects',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
+      ),
+      body: ListView(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            color: Colors.white,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: settings.vehicleAnimations,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Entrance Vehicle Animations',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Show 3D ride entrance effects when users join a room',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setVehicleAnimations,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.frameAnimations,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Animated 3D Profile Frames',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Enable glowing rotating avatar rings on mic seats & profiles',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setFrameAnimations,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.giftAnimations,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Full-Screen Gift Animations',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Play luxury animated gift effects inside voice rooms',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setGiftAnimations,
+                ),
+                const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
+                SwitchListTile(
+                  value: settings.lowDataAudio,
+                  activeThumbColor: const Color(0xFF14CE9C),
+                  title: const Text(
+                    'Low-Data Voice Mode',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Optimize voice streaming bandwidth for slower mobile data',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  onChanged: ctrl.setLowDataAudio,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
