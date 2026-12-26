@@ -67,7 +67,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     iconName: 'Gift',
     items: [
       { id: 'gifts-catalog', label: 'Gift Catalog & Analysis', phase: 3 },
-      { id: 'cosmetics-studio', label: 'Gift, Badge, CP, Vehicle, Profile Frame, Theme & Emoji', phase: 3 },
+      { id: 'cosmetics-studio', label: 'All-in-One Upload & Price Studio', phase: 3 },
       { id: 'vip-svip', label: 'VIP & SVIP Levels', phase: 3 },
     ],
   },

@@ -240,7 +240,7 @@ export function MainDashboard({
           <div className="grid grid-cols-2 gap-2.5">
             <QuickTile label="Add User" icon={<UserPlus className="w-4 h-4" />} gradient="from-[#7138F5] to-[#6366F1]" onClick={() => onQuickAction('add-user')} />
             <QuickTile label="Create Room" icon={<PlusCircle className="w-4 h-4" />} gradient="from-[#0284C7] to-[#06B6D4]" onClick={() => onQuickAction('create-room')} />
-            <QuickTile label="Add Gift" icon={<Gift className="w-4 h-4" />} gradient="from-[#10B981] to-[#22C55E]" onClick={() => onNavigate('gifts-catalog')} />
+            <QuickTile label="Upload Studio" icon={<Gift className="w-4 h-4" />} gradient="from-[#10B981] to-[#22C55E]" onClick={() => onNavigate('cosmetics-studio')} />
             <QuickTile label="Add Package" icon={<Diamond className="w-4 h-4" />} gradient="from-[#F59E0B] to-[#EA580C]" onClick={() => onNavigate('finance-recharge')} />
             <QuickTile label="View Reports" icon={<BarChart3 className="w-4 h-4" />} gradient="from-[#EC4899] to-[#F43F5E]" onClick={() => onNavigate('reports-audit')} />
             <QuickTile label="System Settings" icon={<Settings className="w-4 h-4" />} gradient="from-[#6D28D9] to-[#4F46E5]" onClick={() => onQuickAction('settings')} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Award,
+  Calendar,
   Car,
   CheckCircle2,
   CircleDashed,
@@ -8,6 +9,8 @@ import {
   Gift,
   Heart,
   Image as ImageIcon,
+  Megaphone,
+  MessageSquare,
   Palette,
   Plus,
   Search,
@@ -121,6 +124,45 @@ const ASSET_TABS: {
       'VIP Emoji',
       'Funny Sticker',
       'Love & Heart',
+    ],
+  },
+  {
+    id: 'banner',
+    label: 'Home Banners',
+    bnLabel: 'হোম ব্যানার',
+    icon: Megaphone,
+    color: 'from-[#0EA5E9] to-[#6366F1]',
+    subCategories: [
+      'Home Top Banner',
+      'Event Promo Slider',
+      'Recharge Offer Banner',
+      'Room Notice Banner',
+    ],
+  },
+  {
+    id: 'bubble',
+    label: 'Chat Bubbles',
+    bnLabel: 'চ্যাট বাবল',
+    icon: MessageSquare,
+    color: 'from-[#8B5CF6] to-[#EC4899]',
+    subCategories: [
+      'VIP Chat Bubble',
+      'Neon Glow Bubble',
+      'Couple Bubble',
+      'Free Bubble',
+    ],
+  },
+  {
+    id: 'daily_reward',
+    label: 'Daily Rewards',
+    bnLabel: 'ডেইলি রিওয়ার্ড',
+    icon: Calendar,
+    color: 'from-[#D97706] to-[#DC2626]',
+    subCategories: [
+      'Day 1–3 Reward',
+      'Day 4–6 Reward',
+      'Day 7 Grand Reward',
+      'Bonus Coins / Diamonds',
     ],
   },
 ];
@@ -346,10 +388,10 @@ export function CosmeticsUploadStudio() {
             </span>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">
-            Gift, Badge, CP, Vehicle, Frame, Theme & Emoji Upload Studio
+            All-in-One App Upload & Price Studio
           </h1>
           <p className="text-sm text-purple-100/85 mt-1">
-            Upload PNG/GIF/SVGA Gifts, Badges, CP, Vehicles, Frames, Room Themes & Emojis directly to FunMela.
+            Add, upload (PNG/GIF/SVGA), and set Diamond prices for Gifts, Badges, CP, Vehicles, Profile Frames, Room Themes, Emojis, Home Banners, Chat Bubbles & Daily Rewards.
           </p>
         </div>
         <button
@@ -361,7 +403,7 @@ export function CosmeticsUploadStudio() {
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#1F1206] font-extrabold text-sm shadow-lg hover:brightness-105 transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
-          Upload New {currentTabConfig.label.replace(/s$/, '')}
+          Add New {currentTabConfig.label.replace(/s$/, '')}
         </button>
       </div>
 
@@ -394,8 +436,8 @@ export function CosmeticsUploadStudio() {
         </div>
       </div>
 
-      {/* 7 Category Tabs: Gift | Badge | CP | Vehicle | Frame | Theme | Emoji */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      {/* 10 Category Tabs (2x5 Grid): Gift | Badge | CP | Vehicle | Frame | Theme | Emoji | Banner | Bubble | Daily Reward */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {ASSET_TABS.map((tab) => {
           const Icon = tab.icon;
           const selected = activeTab === tab.id;

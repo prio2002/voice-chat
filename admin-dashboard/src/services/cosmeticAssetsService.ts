@@ -1,6 +1,16 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-export type CosmeticAssetType = 'gift' | 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme' | 'emoji';
+export type CosmeticAssetType =
+  | 'gift'
+  | 'badge'
+  | 'cp'
+  | 'vehicle'
+  | 'frame'
+  | 'theme'
+  | 'emoji'
+  | 'banner'
+  | 'bubble'
+  | 'daily_reward';
 
 export interface CosmeticAssetItem {
   id: string;
@@ -128,6 +138,48 @@ const INITIAL_CATALOG: CosmeticAssetItem[] = [
     imageUrl: './logo.png',
     priceDiamonds: 0,
     durationDays: 0,
+    isFree: true,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-banner-1',
+    assetType: 'banner',
+    title: 'FunMela Grand Festival Promo',
+    subCategory: 'Home Top Banner',
+    description: 'Home screen top promotional carousel banner controlled by Admin',
+    imageUrl: './logo.png',
+    priceDiamonds: 0,
+    durationDays: 7,
+    isFree: true,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-bubble-1',
+    assetType: 'bubble',
+    title: 'Neon Galaxy Chat Bubble',
+    subCategory: 'VIP Chat Bubble',
+    description: 'Glowing animated message bubble inside Voice Rooms',
+    imageUrl: './logo.png',
+    priceDiamonds: 1200,
+    durationDays: 30,
+    isFree: false,
+    isActive: true,
+    vipLevelRequired: 'VIP',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-daily-1',
+    assetType: 'daily_reward',
+    title: 'Day 7 Royal Mystery Box',
+    subCategory: 'Day 7 Grand Reward',
+    description: '7-day login streak reward item shown in the daily popup',
+    imageUrl: './logo.png',
+    priceDiamonds: 500,
+    durationDays: 7,
     isFree: true,
     isActive: true,
     vipLevelRequired: 'None',
