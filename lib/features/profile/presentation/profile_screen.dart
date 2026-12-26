@@ -849,6 +849,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: _GroupedMenuCard(
                     children: [
                       _AuroraMenuRow(
+                        icon: Icons.person_add_alt_1_rounded,
+                        badgeBg: const Color(0xFFFFEDD5),
+                        iconColor: const Color(0xFFEA580C),
+                        title: 'Invite Friends (বন্ধু ইনভাইট)',
+                        trailingText: '+200 💎',
+                        onTap: () => context.push(AppRoutes.inviteFriends),
+                      ),
+                      _AuroraMenuRow(
                         icon: Icons.military_tech_rounded,
                         badgeBg: const Color(0xFFEDE9FE),
                         iconColor: const Color(0xFF7C3AED),

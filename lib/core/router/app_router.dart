@@ -17,6 +17,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/room/domain/voice_room_models.dart';
 import '../../features/room/presentation/voice_room_list_screen.dart';
 import '../../features/room/presentation/voice_room_screen.dart';
+import '../../features/social/presentation/invite_friends_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/store/presentation/badges_and_vehicles_screen.dart';
 import '../../features/wallet/presentation/diamond_store_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const String store = '/store';
   static const String rooms = '/rooms';
   static const String friends = '/friends';
+  static const String inviteFriends = '/invite';
   static const String roomDetail = '/room/:roomId';
 }
 
@@ -167,6 +169,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.friends,
         name: 'friends',
         builder: (context, state) => const FriendsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.inviteFriends,
+        name: 'inviteFriends',
+        builder: (context, state) => const InviteFriendsScreen(),
       ),
       GoRoute(
         path: AppRoutes.roomDetail,
