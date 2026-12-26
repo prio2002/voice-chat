@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Lock, Mail, Mic, ShieldCheck, Sparkles } from 'lucide-react';
+import { Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import type { AdminRole, AdminSession } from '../../types/admin';
 
 interface AdminLoginScreenProps {
@@ -67,9 +67,11 @@ export function AdminLoginScreen({
 
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-white/10">
         <div className="flex items-center justify-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7138F5] to-[#2563EB] flex items-center justify-center text-white shadow-lg shadow-[#7138F5]/30">
-            <Mic className="w-6 h-6" />
-          </div>
+          <img
+            src="./logo.png"
+            alt="FunMela Logo"
+            className="w-12 h-12 rounded-2xl object-cover shadow-lg shadow-[#7138F5]/30"
+          />
           <div>
             <h1 className="text-2xl font-extrabold text-[#17103D] tracking-tight">
               FunMela

@@ -7,7 +7,6 @@ import {
   Image,
   LayoutDashboard,
   Megaphone,
-  Mic,
   Radio,
   Settings,
   ShieldCheck,
@@ -61,9 +60,11 @@ export function AdminSidebar({
       {/* Brand Header */}
       <div className="px-5 pt-5 pb-4 flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7138F5] to-[#2563EB] flex items-center justify-center shadow-lg shadow-[#7138F5]/40">
-            <Mic className="w-5 h-5 text-white" />
-          </div>
+          <img
+            src="./logo.png"
+            alt="FunMela Logo"
+            className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-[#7138F5]/40"
+          />
           <div>
             <div className="font-extrabold text-lg leading-tight tracking-tight">
               FunMela
