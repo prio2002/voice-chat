@@ -9,6 +9,7 @@ import {
   Palette,
   Plus,
   Search,
+  Smile,
   Sparkles,
   Trash2,
   UploadCloud,
@@ -82,6 +83,20 @@ const ASSET_TABS: {
       'Music Lounge',
       'Romantic',
       'Free Wallpaper',
+    ],
+  },
+  {
+    id: 'emoji',
+    label: 'Emojis',
+    bnLabel: 'ইমোজি / স্টিকার',
+    icon: Smile,
+    color: 'from-[#F97316] to-[#E11D48]',
+    subCategories: [
+      'Room Reaction',
+      'Animated Emoji',
+      'VIP Emoji',
+      'Funny Sticker',
+      'Love & Heart',
     ],
   },
 ];
@@ -243,10 +258,10 @@ export function CosmeticsUploadStudio() {
             </span>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">
-            Badge, CP, Vehicle, Frame & Theme Upload Studio
+            Badge, CP, Vehicle, Frame, Theme & Emoji Upload Studio
           </h1>
           <p className="text-sm text-purple-100/85 mt-1">
-            Upload, price, schedule, and publish all visual cosmetics directly to the FunMela mobile app.
+            Upload, price, schedule, and publish all visual cosmetics & room emojis directly to the FunMela mobile app.
           </p>
         </div>
         <button
@@ -291,8 +306,8 @@ export function CosmeticsUploadStudio() {
         </div>
       </div>
 
-      {/* 5 Category Tabs: Badge | CP | Vehicle | Frame | Theme */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {/* 6 Category Tabs: Badge | CP | Vehicle | Frame | Theme | Emoji */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {ASSET_TABS.map((tab) => {
           const Icon = tab.icon;
           const selected = activeTab === tab.id;

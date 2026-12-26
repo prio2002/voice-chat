@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-export type CosmeticAssetType = 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme';
+export type CosmeticAssetType = 'badge' | 'cp' | 'vehicle' | 'frame' | 'theme' | 'emoji';
 
 export interface CosmeticAssetItem {
   id: string;
@@ -101,6 +101,20 @@ const INITIAL_CATALOG: CosmeticAssetItem[] = [
     priceDiamonds: 2500,
     durationDays: 30,
     isFree: false,
+    isActive: true,
+    vipLevelRequired: 'None',
+    createdAt: '2026-12-26',
+  },
+  {
+    id: 'asset-emoji-1',
+    assetType: 'emoji',
+    title: 'Party Laugh Reaction',
+    subCategory: 'Animated Emoji',
+    description: 'Animated voice room mic seat laugh reaction emoji',
+    imageUrl: './logo.png',
+    priceDiamonds: 0,
+    durationDays: 0,
+    isFree: true,
     isActive: true,
     vipLevelRequired: 'None',
     createdAt: '2026-12-26',

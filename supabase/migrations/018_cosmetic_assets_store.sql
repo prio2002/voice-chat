@@ -1,12 +1,12 @@
 -- ============================================================================
--- Migration 018: FunMela Cosmetic Assets Store (Badge, CP, Vehicle, Frame, Theme)
+-- Migration 018: FunMela Cosmetic Assets Store (Badge, CP, Vehicle, Frame, Theme, Emoji)
 -- Supports Admin Panel uploads (image + animation), pricing, VIP gating, and
 -- real-time delivery to the FunMela Flutter application.
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.cosmetic_assets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  asset_type TEXT NOT NULL CHECK (asset_type IN ('badge', 'cp', 'vehicle', 'frame', 'theme')),
+  asset_type TEXT NOT NULL CHECK (asset_type IN ('badge', 'cp', 'vehicle', 'frame', 'theme', 'emoji')),
   title TEXT NOT NULL,
   sub_category TEXT NOT NULL DEFAULT 'General',
   description TEXT NOT NULL DEFAULT '',
