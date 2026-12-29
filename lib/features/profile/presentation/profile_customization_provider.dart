@@ -647,6 +647,11 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
                 .toList(),
         familyName: map['familyName'] as String?,
         cpPartnerName: map['cpPartnerName'] as String?,
+        gender: map['gender'] as String?,
+        countryCode: map['countryCode'] as String?,
+        birthDate: map['birthDate'] != null
+            ? DateTime.tryParse(map['birthDate'] as String)
+            : null,
         closeFriends: ((map['closeFriends'] as List?) ?? const [])
             .whereType<String>()
             .toList(),
@@ -669,6 +674,9 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
         'ownedVehicleIds': next.ownedVehicleIds,
         'familyName': next.familyName,
         'cpPartnerName': next.cpPartnerName,
+        'gender': next.gender,
+        'countryCode': next.countryCode,
+        'birthDate': next.birthDate?.toIso8601String(),
         'closeFriends': next.closeFriends,
         if (next.avatarBytes != null && next.avatarBytes!.length < 350000)
           'avatarB64': base64Encode(next.avatarBytes!),
@@ -697,6 +705,29 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
               ? displayName.trim()
               : state.customDisplayName,
       customBio: bio?.trim() ?? state.customBio,
+    );
+    _save(state);
+  }
+
+  /// Saves all editable fields from ProfileModifyScreen persistently.
+  void updateProfileModify({
+    Uint8List? avatarBytes,
+    String? displayName,
+    String? bio,
+    String? gender,
+    DateTime? birthDate,
+    String? countryCode,
+  }) {
+    state = state.copyWith(
+      avatarBytes: avatarBytes ?? state.avatarBytes,
+      customDisplayName:
+          (displayName != null && displayName.trim().isNotEmpty)
+              ? displayName.trim()
+              : state.customDisplayName,
+      customBio: bio?.trim() ?? state.customBio,
+      gender: gender ?? state.gender,
+      birthDate: birthDate ?? state.birthDate,
+      countryCode: countryCode ?? state.countryCode,
     );
     _save(state);
   }

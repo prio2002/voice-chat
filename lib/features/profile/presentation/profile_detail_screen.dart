@@ -11,6 +11,7 @@ import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
+import 'profile_modify_screen.dart';
 
 /// Original Fun Star Full Profile Showcase Screen (`/profile/detail`).
 /// Designed in Fun Star's Midnight-Aurora Indigo-Cyan aesthetic with:
@@ -107,85 +108,10 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
   }
 
   void _openEditBioSheet(UserProfileModel profile) {
-    final nameCtrl = TextEditingController(text: profile.displayName);
-    final bioCtrl = TextEditingController(text: profile.bio);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileModifyScreen(profile: profile),
       ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Edit Profile & About Me',
-                style: TextStyle(
-                  color: _inkDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: nameCtrl,
-                style: const TextStyle(color: _inkDark),
-                decoration: InputDecoration(
-                  labelText: 'Display Name',
-                  filled: true,
-                  fillColor: _softBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: bioCtrl,
-                maxLines: 3,
-                style: const TextStyle(color: _inkDark),
-                decoration: InputDecoration(
-                  labelText: 'About Me',
-                  hintText: 'Tell friends about yourself...',
-                  filled: true,
-                  fillColor: _softBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () {
-                  ref.read(profileCustomizationProvider.notifier).updateDetails(
-                        displayName: nameCtrl.text,
-                        bio: bioCtrl.text,
-                      );
-                  Navigator.of(sheetContext).pop();
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(46),
-                ),
-                child: const Text('Save Changes'),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
