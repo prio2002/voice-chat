@@ -746,15 +746,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             title: strings.t('store'),
                             onTap: () => context.push(AppRoutes.store),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.checkroom_rounded,
-                              color: Color(0xFF38BDF8),
-                              size: 24,
-                            ),
-                            title: 'My Items',
-                            onTap: () => context.push(AppRoutes.myItems),
-                          ),
                         ],
                       ),
                     ),
