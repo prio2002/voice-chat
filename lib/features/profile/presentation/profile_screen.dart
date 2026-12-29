@@ -656,20 +656,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           _MintMenuRow(
                             leading: const Icon(
-                              Icons.savings_rounded,
-                              color: Color(0xFFF59E0B),
-                              size: 24,
-                            ),
-                            title: 'Gold Mine',
-                            trailingText: 'Join Now',
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const DailyTasksScreen(),
-                              ),
-                            ),
-                          ),
-                          _MintMenuRow(
-                            leading: const Icon(
                               Icons.military_tech_rounded,
                               color: Color(0xFF3B82F6),
                               size: 24,
