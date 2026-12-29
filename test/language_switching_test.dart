@@ -61,7 +61,7 @@ void main() {
 
     // Default Bengali UI
     expect(find.text('বাড়ি'), findsOneWidget);
-    expect(find.text('আমি'), findsOneWidget);
+    expect(find.text('My Items'), findsOneWidget);
     expect(find.text('ওয়ালেট'), findsOneWidget);
 
     // Switch live to English

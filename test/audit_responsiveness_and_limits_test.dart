@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.text('আমাকে'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('আমি'), findsOneWidget);
+    expect(find.text('My Items'), findsOneWidget);
     expect(find.text('ওয়ালেট'), findsOneWidget);
   });
 
