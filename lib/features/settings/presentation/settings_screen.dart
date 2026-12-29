@@ -486,7 +486,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () => _openTextPage(
                     'About Us',
                     'Fun Star — Social Voice Chat & Gaming Platform\n\n'
-                        'Version: 1.0.14 (Build 114)\n'
+                        'Version: 1.0.15 (Build 114)\n'
                         'Connect with friends through live voice rooms, Ludo games, Moments, animated 3D frames & vehicles, and virtual gifts.',
                   ),
                 ),
@@ -494,7 +494,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _SettingsRow(
                   title: 'App Version',
                   trailing: const Text(
-                    'v1.0.14 (Latest)',
+                    'v1.0.15 (Latest)',
                     style: TextStyle(
                       color: Color(0xFF10B981),
                       fontSize: 13.5,
@@ -504,7 +504,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('আপনি Fun Star-এর সর্বশেষ ভার্সন v1.0.14 ব্যবহার করছেন!'),
+                        content: Text('আপনি Fun Star-এর সর্বশেষ ভার্সন v1.0.15 ব্যবহার করছেন!'),
                       ),
                     );
                   },
