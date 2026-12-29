@@ -1,17 +1,18 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/room/domain/voice_room_models.dart';
 import '../../features/room/presentation/voice_room_providers.dart';
+import '../config/demo_showcase_config.dart';
 import '../l10n/app_languages.dart';
 import '../theme/app_colors.dart';
 
-/// Original Fun Star Royal Amethyst & Gold Velvet 3D Medallion Footer.
-///
-/// Full-width luxury silk-wave bottom bar with a shimmering golden top rim,
-/// custom 3D-styled gemstone medallion icons, elevated active golden crest,
-/// and live unread badge support across all 17 languages.
+/// Fun Star Floating Midnight Pill Footer with Smooth Sliding Violet-to-Cyan
+/// Active Indicator, minimalist line icons, unread pink badge on Inbox,
+/// and cyan notification dot on Me — supporting all 17 languages and RTL.
 class MainShell extends ConsumerWidget {
   const MainShell({
     super.key,
@@ -23,38 +24,28 @@ class MainShell extends ConsumerWidget {
   static const _destinations = [
     (
       key: 'home',
-      icon: Icons.home_rounded,
-      activeIcon: Icons.workspace_premium_rounded,
-      gradient: [Color(0xFFFFE082), Color(0xFFF59E0B), Color(0xFFB45309)],
-      badge: 0,
+      icon: Icons.graphic_eq_rounded,
+      activeIcon: Icons.graphic_eq_rounded,
     ),
     (
       key: 'games',
-      icon: Icons.sports_esports_rounded,
+      icon: Icons.sports_esports_outlined,
       activeIcon: Icons.sports_esports_rounded,
-      gradient: [Color(0xFF67E8F9), Color(0xFF06B6D4), Color(0xFF1D4ED8)],
-      badge: 0,
     ),
     (
       key: 'moments',
-      icon: Icons.explore_rounded,
-      activeIcon: Icons.explore_rounded,
-      gradient: [Color(0xFFFDE68A), Color(0xFFF97316), Color(0xFFBE185D)],
-      badge: 0,
+      icon: Icons.auto_awesome_outlined,
+      activeIcon: Icons.auto_awesome_rounded,
     ),
     (
       key: 'messages',
-      icon: Icons.mark_email_unread_rounded,
-      activeIcon: Icons.mark_email_read_rounded,
-      gradient: [Color(0xFFF9A8D4), Color(0xFFEC4899), Color(0xFF7E22CE)],
-      badge: 0,
+      icon: Icons.chat_bubble_outline_rounded,
+      activeIcon: Icons.chat_bubble_outline_rounded,
     ),
     (
       key: 'me',
-      icon: Icons.person_rounded,
-      activeIcon: Icons.person_rounded,
-      gradient: [Color(0xFFC4B5FD), Color(0xFF7C3AED), Color(0xFF312E81)],
-      badge: 0,
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_outline_rounded,
     ),
   ];
 
@@ -76,18 +67,18 @@ class MainShell extends ConsumerWidget {
         body: Row(
           children: [
             NavigationRail(
-              backgroundColor: const Color(0xFF14092E),
-              indicatorColor: AppColors.primary.withValues(alpha: 0.32),
-              selectedIconTheme: const IconThemeData(color: Color(0xFFFFD54F)),
-              unselectedIconTheme: IconThemeData(
-                color: Colors.white.withValues(alpha: 0.7),
+              backgroundColor: const Color(0xFF130E24),
+              indicatorColor: const Color(0xFF7B5CFF).withValues(alpha: 0.35),
+              selectedIconTheme: const IconThemeData(color: Color(0xFF00D2FF)),
+              unselectedIconTheme: const IconThemeData(
+                color: Color(0xFFA8A3C4),
               ),
               selectedLabelTextStyle: const TextStyle(
-                color: Color(0xFFFFD54F),
-                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
               ),
-              unselectedLabelTextStyle: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
+              unselectedLabelTextStyle: const TextStyle(
+                color: Color(0xFFA8A3C4),
               ),
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onSelect,
@@ -110,6 +101,12 @@ class MainShell extends ConsumerWidget {
     }
 
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final currentIndex = navigationShell.currentIndex.clamp(
+      0,
+      _destinations.length - 1,
+    );
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final inboxBadgeCount = kEnableShowcaseDemoData ? 2 : 0;
 
     return Scaffold(
       extendBody: true,
@@ -131,71 +128,229 @@ class MainShell extends ConsumerWidget {
             ),
         ],
       ),
-      bottomNavigationBar: SizedBox(
-        height: 82 + bottomInset,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
-          children: [
-            // Full-width Royal Amethyst Velvet Bar with Golden Top Rim & Silk Wave
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 68 + bottomInset,
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset + 10),
+        child: Container(
+          height: 70,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(35),
+            border: Border.all(
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.55),
+              width: 1.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: const Color(0xFF6D28D9).withValues(alpha: 0.22),
+                blurRadius: 16,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(34),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
               child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF2E1065),
-                      Color(0xFF1A0B3B),
-                      Color(0xFF120729),
-                    ],
-                  ),
-                  border: const Border(
-                    top: BorderSide(
-                      color: Color(0xFFF59E0B),
-                      width: 1.5,
-                    ),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF7C3AED).withValues(alpha: 0.35),
-                      blurRadius: 18,
-                      offset: const Offset(0, -4),
-                    ),
-                  ],
-                ),
-                child: CustomPaint(
-                  painter: _RoyalSilkWavePainter(),
+                color: const Color(0xFF130E24).withValues(alpha: 0.94),
+                padding: const EdgeInsets.all(5),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final count = _destinations.length;
+                    final slotWidth = constraints.maxWidth / count;
+                    final visualIndex =
+                        isRtl ? (count - 1 - currentIndex) : currentIndex;
+
+                    return Stack(
+                      children: [
+                        // Smooth Sliding Glowing Violet-to-Cyan Active Pill
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          left: visualIndex * slotWidth,
+                          top: 0,
+                          bottom: 0,
+                          width: slotWidth,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF7B5CFF),
+                                  Color(0xFF3B82F6),
+                                  Color(0xFF00D2FF),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(29),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF00D2FF)
+                                      .withValues(alpha: 0.42),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: const Color(0xFF7B5CFF)
+                                      .withValues(alpha: 0.36),
+                                  blurRadius: 12,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // 5 Interactive Footer Tabs
+                        Row(
+                          children: List.generate(count, (index) {
+                            final dest = _destinations[index];
+                            final selected = currentIndex == index;
+                            final badgeCount =
+                                index == 3 ? inboxBadgeCount : 0;
+                            final showCyanDot = index == 4;
+
+                            return Expanded(
+                              child: _FloatingPillTabItem(
+                                icon: selected ? dest.activeIcon : dest.icon,
+                                label: strings.t(dest.key),
+                                selected: selected,
+                                badgeCount: badgeCount,
+                                showCyanDot: showCyanDot,
+                                onTap: () => _onSelect(index),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-            // 5 Elevated 3D Medallion Navigation Items
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: bottomInset + 4,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(_destinations.length, (index) {
-                  final dest = _destinations[index];
-                  final selected = navigationShell.currentIndex == index;
+class _FloatingPillTabItem extends StatelessWidget {
+  const _FloatingPillTabItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.badgeCount,
+    required this.showCyanDot,
+    required this.onTap,
+  });
 
-                  return Expanded(
-                    child: _RoyalMedallionTab(
-                      icon: selected ? dest.activeIcon : dest.icon,
-                      label: strings.t(dest.key),
-                      gradientColors: dest.gradient,
-                      selected: selected,
-                      badgeCount: dest.badge,
-                      onTap: () => _onSelect(index),
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final int badgeCount;
+  final bool showCyanDot;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fgColor = selected ? Colors.white : const Color(0xFFA8A3C4);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: selected ? 1.08 : 1.0,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    icon,
+                    size: 24,
+                    color: fgColor,
+                  ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      top: -5,
+                      right: -9,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 18,
+                          minHeight: 18,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF3B7F),
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFFF3B7F)
+                                  .withValues(alpha: 0.55),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          badgeCount > 99 ? '99+' : '$badgeCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
                     ),
-                  );
-                }),
+                  if (showCyanDot)
+                    Positioned(
+                      top: -2,
+                      right: -4,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00D2FF),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF00D2FF)
+                                  .withValues(alpha: 0.65),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: TextStyle(
+                color: fgColor,
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: 0.15,
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -203,196 +358,6 @@ class MainShell extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _RoyalMedallionTab extends StatelessWidget {
-  const _RoyalMedallionTab({
-    required this.icon,
-    required this.label,
-    required this.gradientColors,
-    required this.selected,
-    required this.badgeCount,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final List<Color> gradientColors;
-  final bool selected;
-  final int badgeCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
-            transform: Matrix4.translationValues(0, selected ? -10 : 0, 0),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // 3D Metallic Medallion Emblem
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  width: selected ? 46 : 36,
-                  height: selected ? 46 : 36,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: selected
-                          ? const [
-                              Color(0xFFFFF3C4),
-                              Color(0xFFF59E0B),
-                              Color(0xFF92400E),
-                            ]
-                          : gradientColors,
-                    ),
-                    border: Border.all(
-                      color: selected
-                          ? const Color(0xFFFFF8E1)
-                          : Colors.white.withValues(alpha: 0.35),
-                      width: selected ? 2.2 : 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (selected
-                                ? const Color(0xFFF59E0B)
-                                : gradientColors[1])
-                            .withValues(alpha: selected ? 0.65 : 0.3),
-                        blurRadius: selected ? 14 : 6,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.all(2.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.3, -0.35),
-                        colors: selected
-                            ? const [
-                                Color(0xFF5B21B6),
-                                Color(0xFF2E1065),
-                              ]
-                            : [
-                                gradientColors[0].withValues(alpha: 0.45),
-                                gradientColors[2].withValues(alpha: 0.9),
-                              ],
-                      ),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: selected ? 24 : 20,
-                      color: selected
-                          ? const Color(0xFFFFE082)
-                          : Colors.white.withValues(alpha: 0.95),
-                    ),
-                  ),
-                ),
-
-                // Unread Badge
-                if (badgeCount > 0)
-                  Positioned(
-                    right: -6,
-                    top: -4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5.5,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF4D6D), Color(0xFFE11D48)],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white, width: 1.2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFE11D48).withValues(alpha: 0.5),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        '$badgeCount',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selected
-                  ? const Color(0xFFFFD54F)
-                  : Colors.white.withValues(alpha: 0.82),
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              letterSpacing: 0.1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Subtle Royal Silk Wave painted along the bottom of the velvet footer.
-class _RoyalSilkWavePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final wavePaint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFF59E0B).withValues(alpha: 0.06),
-          const Color(0xFFA855F7).withValues(alpha: 0.22),
-          const Color(0xFFF59E0B).withValues(alpha: 0.08),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path = Path()
-      ..moveTo(0, size.height * 0.62)
-      ..quadraticBezierTo(
-        size.width * 0.28,
-        size.height * 0.28,
-        size.width * 0.55,
-        size.height * 0.58,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.80,
-        size.height * 0.85,
-        size.width,
-        size.height * 0.45,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    canvas.drawPath(path, wavePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _MinimizedRoomFloatingPill extends StatelessWidget {
