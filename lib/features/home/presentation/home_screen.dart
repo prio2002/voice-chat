@@ -54,14 +54,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     await Future<void>.delayed(const Duration(milliseconds: 350));
     if (!mounted) return;
-    await showDailyRewardDialog(
-      context,
-      userId: userId,
-      initialStatus: status,
-    );
+    await showDailyRewardDialog(context, userId: userId, initialStatus: status);
   }
 
-  List<VoiceRoomItem> _filterRooms(List<VoiceRoomItem> allRooms, String? myName) {
+  List<VoiceRoomItem> _filterRooms(
+    List<VoiceRoomItem> allRooms,
+    String? myName,
+  ) {
     var list = allRooms;
     if (_selectedTopTab == 0 && myName != null && myName.isNotEmpty) {
       list = list.where((room) => room.hostName == myName).toList();
@@ -112,15 +111,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 18),
                   Text(
                     'নতুন ভয়েস রুম তৈরি করুন',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 16),
                   if (errorText != null) ...[
                     Text(
                       errorText!,
-                      style: const TextStyle(color: AppColors.error, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.error,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -137,14 +138,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     runSpacing: 8,
                     children: ['Chill', 'Music', 'Gaming', 'Learn', 'Sports']
                         .map((cat) {
-                      return ChoiceChip(
-                        label: Text(cat),
-                        selected: selectedCategory == cat,
-                        onSelected: (_) {
-                          setModalState(() => selectedCategory = cat);
-                        },
-                      );
-                    }).toList(),
+                          return ChoiceChip(
+                            label: Text(cat),
+                            selected: selectedCategory == cat,
+                            onSelected: (_) {
+                              setModalState(() => selectedCategory = cat);
+                            },
+                          );
+                        })
+                        .toList(),
                   ),
                   const SizedBox(height: 20),
                   GradientButton(
@@ -183,7 +185,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Navigator.of(sheetContext).pop();
                         }
                         if (mounted) {
-                          this.context.push('/room/${newRoom.id}', extra: newRoom);
+                          this.context.push(
+                            '/room/${newRoom.id}',
+                            extra: newRoom,
+                          );
                         }
                         return;
                       }
@@ -205,7 +210,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Navigator.of(sheetContext).pop();
                         }
                         if (mounted) {
-                          this.context.push('/room/${created.id}', extra: created);
+                          this.context.push(
+                            '/room/${created.id}',
+                            extra: created,
+                          );
                         }
                       } on VoiceRoomFailure catch (e) {
                         setModalState(() {
@@ -215,7 +223,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       } catch (_) {
                         setModalState(() {
                           isCreating = false;
-                          errorText = 'Failed to create room. Please try again.';
+                          errorText =
+                              'Failed to create room. Please try again.';
                         });
                       }
                     },
@@ -238,182 +247,244 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
-      body: CustomScrollView(
-        slivers: [
-          // Fresh Mint-Teal Header seamlessly flowing behind Promo Carousel & Cards
-          SliverToBoxAdapter(
-            child: MyVoiceNeonHeader(
-              tabs: _topTabKeys.map(strings.t).toList(),
-              selectedIndex: _selectedTopTab,
-              onTabSelected: (i) => setState(() => _selectedTopTab = i),
-              leadingIcon: Icons.add_home_work_rounded,
-              leadingTooltip: strings.t('create_game_room'),
-              onLeadingTap: _openCreateRoomSheet,
-              trailingIcon: Icons.search_rounded,
-              trailingTooltip: strings.t('discover'),
-              onTrailingTap: () => context.push(AppRoutes.rooms),
-              bottomChild: const Padding(
-                padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
-                child: HomePromoSection(),
-              ),
-            ),
+      body: Column(
+        children: [
+          // 1. FIXED Top Mint-Teal Header (Mine | Popular + Room & Search Icons)
+          MyVoiceNeonHeader(
+            tabs: _topTabKeys.map(strings.t).toList(),
+            selectedIndex: _selectedTopTab,
+            onTabSelected: (i) => setState(() => _selectedTopTab = i),
+            leadingIcon: Icons.add_home_work_rounded,
+            leadingTooltip: strings.t('create_game_room'),
+            onLeadingTap: _openCreateRoomSheet,
+            trailingIcon: Icons.search_rounded,
+            trailingTooltip: strings.t('discover'),
+            onTrailingTap: () => context.push(AppRoutes.rooms),
           ),
 
-          // Filter Pills
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 40,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                scrollDirection: Axis.horizontal,
-                itemCount: _filterIds.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final filterId = _filterIds[index];
-                  final label = (filterId == 'recommended' || filterId == 'new_tag')
-                      ? strings.t(filterId)
-                      : filterId;
-                  final selected = _selectedFilter == filterId;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedFilter = filterId),
-                    borderRadius: BorderRadius.circular(999),
+          // 2. Scrollable Body with Sticky Filter Bar (Recommended | New)
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                // Promo Carousel & 3 Cards on seamless fading mint-teal top backdrop
+                SliverToBoxAdapter(
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF56E6C6),
+                          Color(0xFFB5F5E7),
+                          Color(0xFFF4F5F9),
+                        ],
+                        stops: [0.0, 0.38, 1.0],
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                    child: const HomePromoSection(),
+                  ),
+                ),
+
+                // PINNED / FIXED Filter Pills Bar (Recommended | New)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _StickyHomeFilterBarDelegate(
+                    height: 52,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? const Color(0xFFFFE042)
-                            : const Color(0xFFE6E8EE),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: selected
-                              ? const Color(0xFF222222)
-                              : const Color(0xFF666B7A),
-                          fontSize: 13,
-                          fontWeight:
-                              selected ? FontWeight.w800 : FontWeight.w600,
-                        ),
+                      color: const Color(0xFFF4F5F9),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      alignment: Alignment.centerLeft,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _filterIds.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final filterId = _filterIds[index];
+                          final label =
+                              (filterId == 'recommended' ||
+                                  filterId == 'new_tag')
+                              ? strings.t(filterId)
+                              : filterId;
+                          final selected = _selectedFilter == filterId;
+                          return InkWell(
+                            onTap: () =>
+                                setState(() => _selectedFilter = filterId),
+                            borderRadius: BorderRadius.circular(999),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? const Color(0xFFFFE042)
+                                    : const Color(0xFFE6E8EE),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  color: selected
+                                      ? const Color(0xFF222222)
+                                      : const Color(0xFF666B7A),
+                                  fontSize: 13,
+                                  fontWeight: selected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
+                  ),
+                ),
 
-          // Live Rooms Grid or Clean Empty State
-          if (rooms.isEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 96),
-              sliver: SliverToBoxAdapter(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 34,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFF7C4DFF).withValues(alpha: 0.14),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF1F1644).withValues(alpha: 0.06),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 68,
-                        height: 68,
+                // Live Rooms Grid or Clean Empty State
+                if (rooms.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 32, 20, 96),
+                    sliver: SliverToBoxAdapter(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 34,
+                        ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF7C4DFF), Color(0xFF00D4FF)],
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: const Color(0xFF7C4DFF)
+                                .withValues(alpha: 0.14),
                           ),
-                          shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF7C4DFF)
-                                  .withValues(alpha: 0.35),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
+                              color: const Color(0xFF1F1644)
+                                  .withValues(alpha: 0.06),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.mic_rounded,
-                          color: Colors.white,
-                          size: 34,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 68,
+                              height: 68,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFF7C4DFF),
+                                    Color(0xFF00D4FF),
+                                  ],
+                                ),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF7C4DFF)
+                                        .withValues(alpha: 0.35),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.mic_rounded,
+                                color: Colors.white,
+                                size: 34,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'এখনো কোনো লাইভ ভয়েস রুম নেই',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFF1E2230),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'নিজের রুম তৈরি করুন এবং অন্য ইউজারদের সাথে রিয়েল-টাইম ভয়েস চ্যাট শুরু করুন।',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFF6B7280),
+                                fontSize: 13,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            GradientButton(
+                              label: 'নতুন রুম তৈরি করুন',
+                              icon: Icons.add_rounded,
+                              onPressed: _openCreateRoomSheet,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'এখনো কোনো লাইভ ভয়েস রুম নেই',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF1E2230),
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'নিজের রুম তৈরি করুন এবং অন্য ইউজারদের সাথে রিয়েল-টাইম ভয়েস চ্যাট শুরু করুন।',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF6B7280),
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      GradientButton(
-                        label: 'নতুন রুম তৈরি করুন',
-                        icon: Icons.add_rounded,
-                        onPressed: _openCreateRoomSheet,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.crossAxisExtent;
-                  final crossAxisCount = width >= 1000
-                      ? 4
-                      : width >= 640
-                          ? 3
-                          : 2;
-
-                  return SliverGrid.builder(
-                    itemCount: rooms.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      mainAxisSpacing: 14,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.84,
                     ),
-                    itemBuilder: (context, index) =>
-                        VoiceRoomCard(room: rooms[index]),
-                  );
-                },
-              ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 96),
+                    sliver: SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.crossAxisExtent;
+                        final crossAxisCount = width >= 1000
+                            ? 4
+                            : width >= 640
+                            ? 3
+                            : 2;
+
+                        return SliverGrid.builder(
+                          itemCount: rooms.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                mainAxisSpacing: 14,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.84,
+                              ),
+                          itemBuilder: (context, index) =>
+                              VoiceRoomCard(room: rooms[index]),
+                        );
+                      },
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
   }
+}
+
+class _StickyHomeFilterBarDelegate extends SliverPersistentHeaderDelegate {
+  _StickyHomeFilterBarDelegate({required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => SizedBox.expand(child: child);
+
+  @override
+  bool shouldRebuild(covariant _StickyHomeFilterBarDelegate oldDelegate) =>
+      true;
 }
