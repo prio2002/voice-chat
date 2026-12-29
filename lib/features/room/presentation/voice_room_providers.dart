@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/config/demo_showcase_config.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/data/test_users_registry.dart';
@@ -16,14 +17,14 @@ import '../domain/voice_audio_engine.dart';
 import '../domain/voice_room_models.dart';
 import '../domain/voice_room_repository.dart';
 
-/// Persists real user-created voice rooms locally (no demo/seed rooms).
+/// Persists real user-created voice rooms locally, with optional showcase demo rooms.
 class LiveRoomsController extends Notifier<List<VoiceRoomItem>> {
   static const String _storageKey = 'funmela_created_voice_rooms_v1';
 
   @override
   List<VoiceRoomItem> build() {
     Future.microtask(_loadSavedRooms);
-    return const [];
+    return kEnableShowcaseDemoData ? sampleVoiceRooms : const [];
   }
 
   Future<void> _loadSavedRooms() async {
@@ -37,7 +38,15 @@ class LiveRoomsController extends Notifier<List<VoiceRoomItem>> {
           .whereType<Map<String, dynamic>>()
           .map(VoiceRoomItem.fromJson)
           .toList();
-      state = loaded;
+      if (kEnableShowcaseDemoData) {
+        final existingIds = loaded.map((r) => r.id).toSet();
+        state = [
+          ...loaded,
+          ...sampleVoiceRooms.where((r) => !existingIds.contains(r.id)),
+        ];
+      } else {
+        state = loaded;
+      }
     } catch (_) {
       // Ignore storage errors in test environments.
     }

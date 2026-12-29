@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/config/demo_showcase_config.dart';
 import '../../../core/services/supabase_service.dart';
 
 /// Promotional banner model controlled from the Fun Star Admin Panel
@@ -187,7 +188,116 @@ class SocialRankingsState {
   }
 }
 
-/// Persists real user-created Families & CP/Friend pairs locally (starts empty, zero demo data).
+/// Showcase families for Family Honor when [kEnableShowcaseDemoData] is enabled.
+const List<FamilyClubItem> showcaseDemoFamilies = [
+  FamilyClubItem(
+    id: 'demo-fam-1',
+    name: 'ROYAL BENGAL',
+    ownerName: 'Rafi Hasan',
+    motto: 'Fun Star No.1 Royal Esports & Voice Squad',
+    score: 982400,
+    memberCount: 48,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-2',
+    name: 'FUN STAR LEGENDS',
+    ownerName: 'Nadia Islam',
+    motto: 'Music, Party & Non-Stop Crown Battles',
+    score: 745200,
+    memberCount: 44,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-3',
+    name: 'DHAKA WARRIORS',
+    ownerName: 'Tanvir Ahmed',
+    motto: 'United Voice • Unstoppable Honor',
+    score: 618900,
+    memberCount: 39,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-4',
+    name: 'GOLDEN EAGLES',
+    ownerName: 'Sadia Noor',
+    motto: 'Soaring High Every Weekly Reset',
+    score: 490500,
+    memberCount: 35,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-5',
+    name: 'NIGHT OWLS BD',
+    ownerName: 'Mehedi Hasan',
+    motto: 'Late Night Adda & Ludo Champions',
+    score: 384000,
+    memberCount: 31,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-6',
+    name: 'STARLIGHT SQUAD',
+    ownerName: 'Zara Khan',
+    motto: 'Shine Bright Together',
+    score: 295600,
+    memberCount: 28,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-7',
+    name: 'CROWN DYNASTY',
+    ownerName: 'Arif Chowdhury',
+    motto: 'Legacy of Kings & Queens',
+    score: 210400,
+    memberCount: 24,
+  ),
+  FamilyClubItem(
+    id: 'demo-fam-8',
+    name: 'PHOENIX CLUB',
+    ownerName: 'Siam Rahman',
+    motto: 'Rising Stronger Every Week',
+    score: 158900,
+    memberCount: 19,
+  ),
+];
+
+/// Showcase couples for Couple Stars when [kEnableShowcaseDemoData] is enabled.
+const List<CpPairItem> showcaseDemoCouples = [
+  CpPairItem(
+    id: 'demo-cp-1',
+    userA: '🇧🇩KING',
+    userB: 'QUEEN🇧🇩',
+    score: 81320,
+  ),
+  CpPairItem(
+    id: 'demo-cp-2',
+    userA: 'Rafi Hasan',
+    userB: 'Nadia Islam',
+    score: 34160,
+  ),
+  CpPairItem(
+    id: 'demo-cp-3',
+    userA: 'Tanvir',
+    userB: 'Sadia 🌸',
+    score: 11990,
+  ),
+  CpPairItem(
+    id: 'demo-cp-4',
+    userA: 'The Boss',
+    userB: 'Zara Queen',
+    score: 3160,
+  ),
+  CpPairItem(
+    id: 'demo-cp-5',
+    userA: 'Mehedi',
+    userB: 'Tisha',
+    score: 1256,
+  ),
+  CpPairItem(
+    id: 'demo-cp-6',
+    userA: 'Arif',
+    userB: 'Meher',
+    score: 840,
+  ),
+];
+
+/// Persists real user-created Families & Couple Stars pairs locally,
+/// optionally seeded with showcase demo data when [kEnableShowcaseDemoData] is true.
 class SocialRankingsController extends Notifier<SocialRankingsState> {
   static const String _familiesKey = 'funmela_families_v1';
   static const String _cpPairsKey = 'funmela_cp_pairs_v1';
@@ -195,6 +305,12 @@ class SocialRankingsController extends Notifier<SocialRankingsState> {
   @override
   SocialRankingsState build() {
     Future.microtask(_load);
+    if (kEnableShowcaseDemoData) {
+      return const SocialRankingsState(
+        families: showcaseDemoFamilies,
+        cpPairs: showcaseDemoCouples,
+      );
+    }
     return const SocialRankingsState();
   }
 
@@ -204,21 +320,36 @@ class SocialRankingsController extends Notifier<SocialRankingsState> {
       final famRaw = prefs.getString(_familiesKey);
       final cpRaw = prefs.getString(_cpPairsKey);
 
-      final families = famRaw != null && famRaw.isNotEmpty
+      final savedFamilies = famRaw != null && famRaw.isNotEmpty
           ? (jsonDecode(famRaw) as List)
               .whereType<Map<String, dynamic>>()
               .map(FamilyClubItem.fromJson)
               .toList()
           : const <FamilyClubItem>[];
 
-      final cpPairs = cpRaw != null && cpRaw.isNotEmpty
+      final savedPairs = cpRaw != null && cpRaw.isNotEmpty
           ? (jsonDecode(cpRaw) as List)
               .whereType<Map<String, dynamic>>()
               .map(CpPairItem.fromJson)
               .toList()
           : const <CpPairItem>[];
 
-      state = SocialRankingsState(families: families, cpPairs: cpPairs);
+      if (kEnableShowcaseDemoData) {
+        final famIds = savedFamilies.map((f) => f.id).toSet();
+        final cpIds = savedPairs.map((c) => c.id).toSet();
+        state = SocialRankingsState(
+          families: [
+            ...savedFamilies,
+            ...showcaseDemoFamilies.where((f) => !famIds.contains(f.id)),
+          ],
+          cpPairs: [
+            ...savedPairs,
+            ...showcaseDemoCouples.where((c) => !cpIds.contains(c.id)),
+          ],
+        );
+      } else {
+        state = SocialRankingsState(families: savedFamilies, cpPairs: savedPairs);
+      }
     } catch (_) {}
   }
 

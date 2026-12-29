@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/demo_showcase_config.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
@@ -174,6 +175,53 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                           ],
                         ),
                       ),
+                      if (kEnableShowcaseDemoData) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Column(
+                            children: [
+                              _InboxRow(
+                                icon: Icons.music_note_rounded,
+                                color: const Color(0xFFEC4899),
+                                title: 'Nadia Islam',
+                                subtitle:
+                                    'আজ রাত ৯টায় মিউজিক রুমে চলে এসো! 🎵',
+                                onTap: () => context.push(AppRoutes.rooms),
+                              ),
+                              const Divider(height: 1, indent: 72),
+                              _InboxRow(
+                                icon: Icons.workspace_premium_rounded,
+                                color: const Color(0xFF7C3AED),
+                                title: 'Rafi Hasan (ROYAL BENGAL)',
+                                subtitle:
+                                    'ফ্যামিলি অনার টপ ১ বোনাস ডায়মন্ড পাঠানো হয়েছে 👑',
+                                onTap: () => context.push(AppRoutes.rooms),
+                              ),
+                              const Divider(height: 1, indent: 72),
+                              _InboxRow(
+                                icon: Icons.casino_rounded,
+                                color: const Color(0xFFF59E0B),
+                                title: 'Sadia Noor',
+                                subtitle: 'লুডু ম্যাচ খেলবে? টেবিল রেডি! 🎲',
+                                onTap: () => context.push(AppRoutes.games),
+                              ),
+                              const Divider(height: 1, indent: 72),
+                              _InboxRow(
+                                icon: Icons.favorite_rounded,
+                                color: const Color(0xFFF43F5E),
+                                title: 'Tanvir Ahmed',
+                                subtitle:
+                                    'ধন্যবাদ VIP গিফটের জন্য! দেখা হবে লাইভ রুমে ✨',
+                                onTap: () => context.push(AppRoutes.rooms),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

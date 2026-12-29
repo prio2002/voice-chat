@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_voice/app.dart';
+import 'package:my_voice/core/config/demo_showcase_config.dart';
 import 'package:my_voice/core/router/app_router.dart';
 import 'package:my_voice/features/room/domain/voice_room_models.dart';
 import 'package:my_voice/features/room/presentation/voice_room_providers.dart';
@@ -37,11 +38,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('লাইভ ভয়েস রুম, আসল বন্ধুত্ব'), findsOneWidget);
 
-    // 3. Navigate to Home screen (clean zero-demo state)
+    // 3. Navigate to Home screen
     container.read(appRouterProvider).go(AppRoutes.home);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('এখনো কোনো লাইভ ভয়েস রুম নেই'), findsOneWidget);
+    if (kEnableShowcaseDemoData) {
+      expect(find.text(sampleVoiceRooms.first.title), findsOneWidget);
+    } else {
+      expect(find.text('এখনো কোনো লাইভ ভয়েস রুম নেই'), findsOneWidget);
+    }
 
     // 4. Create a real room and open VoiceRoomScreen with 8 clean seats
     const room = VoiceRoomItem(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/demo_showcase_config.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/myvoice_neon_header.dart';
@@ -33,6 +34,7 @@ class _MomentPost {
     required this.comments,
     this.avatarBytes,
     this.photoBytes,
+    this.photoAsset,
     this.isFollowing = false,
   });
 
@@ -42,14 +44,15 @@ class _MomentPost {
   final String caption;
   final Uint8List? avatarBytes;
   final Uint8List? photoBytes;
+  final String? photoAsset;
   int likes;
   final List<_MomentComment> comments;
   bool isFollowing;
   bool isLiked = false;
 }
 
-/// Fun Star Moments Social Photo Feed (মুহূর্ত) — starts clean with zero demo posts.
-/// Real users upload photos, captions, and comments directly.
+/// Fun Star Moments Social Photo Feed (মুহূর্ত).
+/// Displays showcase moments when [kEnableShowcaseDemoData] is enabled.
 class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key});
 
@@ -60,7 +63,88 @@ class MomentsScreen extends ConsumerStatefulWidget {
 class _MomentsScreenState extends ConsumerState<MomentsScreen> {
   int _selectedTab = 1; // 0 = Following, 1 = Featured
 
-  final List<_MomentPost> _posts = [];
+  late final List<_MomentPost> _posts = kEnableShowcaseDemoData
+      ? [
+          _MomentPost(
+            id: 'demo-moment-1',
+            authorName: 'Nadia Islam',
+            timeAgo: '12m ago',
+            caption:
+                'আজকের Fun Star লাইভ মিউজিক রুমে দারুণ সময় কাটলো! সবাই চলে আসো গানের আড্ডায় 🎵✨',
+            photoAsset: 'assets/images/moments/moment_nadia.jpg',
+            likes: 342,
+            isFollowing: true,
+            comments: [
+              const _MomentComment(
+                author: 'Rafi Hasan',
+                text: 'অসাধারণ গান ছিল আজকে! 🔥',
+                timeAgo: '8m ago',
+              ),
+              const _MomentComment(
+                author: 'Sadia Noor',
+                text: 'রুমের ভাইব জাস্ট ওয়াও 💖',
+                timeAgo: '4m ago',
+              ),
+            ],
+          ),
+          _MomentPost(
+            id: 'demo-moment-2',
+            authorName: 'Rafi Hasan',
+            timeAgo: '38m ago',
+            caption:
+                'ROYAL BENGAL ফ্যামিলি এই সপ্তাহে TOP 1! সবাইকে অনেক ধন্যবাদ আমাদের সাপোর্ট করার জন্য 👑🇧🇩',
+            photoAsset: 'assets/images/moments/moment_rafi.jpg',
+            likes: 518,
+            isFollowing: true,
+            comments: [
+              const _MomentComment(
+                author: 'Tanvir Ahmed',
+                text: 'Congrats bro! Top 1 forever 🏆',
+                timeAgo: '25m ago',
+              ),
+            ],
+          ),
+          _MomentPost(
+            id: 'demo-moment-3',
+            authorName: 'Tanvir Ahmed',
+            timeAgo: '2h ago',
+            caption:
+                'নতুন গোল্ডেন লায়ন ভিআইপি এন্ট্রি ফ্রেম আনলক করলাম! কেমন লাগছে সবাই বলো 🦁💎',
+            photoAsset: 'assets/images/moments/moment_tanvir.jpg',
+            likes: 276,
+            isFollowing: false,
+            comments: [
+              const _MomentComment(
+                author: 'Mehedi Hasan',
+                text: 'রয়্যাল লুক ভাই! 🔥',
+                timeAgo: '1h ago',
+              ),
+            ],
+          ),
+          _MomentPost(
+            id: 'demo-moment-4',
+            authorName: 'Sadia Noor',
+            timeAgo: '4h ago',
+            caption:
+                'লুডু চ্যাম্পিয়নশিপ জিতলাম! পরের ম্যাচে কে চ্যালেঞ্জ করবে? 🎲🏆',
+            photoAsset: 'assets/images/moments/moment_sadia.jpg',
+            likes: 189,
+            isFollowing: true,
+            comments: [],
+          ),
+          _MomentPost(
+            id: 'demo-moment-5',
+            authorName: 'Mehedi Hasan',
+            timeAgo: '6h ago',
+            caption:
+                'সন্ধ্যার কফি আর Fun Star-এ বন্ধুদের সাথে আড্ডা ☕🌙',
+            photoAsset: 'assets/images/moments/moment_mehedi.jpg',
+            likes: 164,
+            isFollowing: false,
+            comments: [],
+          ),
+        ]
+      : [];
 
   List<_MomentPost> get _visiblePosts {
     if (_selectedTab == 0) {
@@ -70,7 +154,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
   }
 
   void _openFullScreenPhoto(_MomentPost post) {
-    if (post.photoBytes == null) return;
+    if (post.photoBytes == null && post.photoAsset == null) return;
     showDialog<void>(
       context: context,
       barrierColor: Colors.black87,
@@ -83,7 +167,9 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.memory(post.photoBytes!, fit: BoxFit.contain),
+                child: post.photoBytes != null
+                    ? Image.memory(post.photoBytes!, fit: BoxFit.contain)
+                    : Image.asset(post.photoAsset!, fit: BoxFit.contain),
               ),
               Positioned(
                 top: 8,
@@ -659,7 +745,8 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                               const SizedBox(height: 10),
 
                               // Vertical 3:4 Portrait Photo Card (tappable fullscreen)
-                              if (post.photoBytes != null)
+                              if (post.photoBytes != null ||
+                                  post.photoAsset != null)
                                 GestureDetector(
                                   onTap: () => _openFullScreenPhoto(post),
                                   child: Container(
@@ -678,10 +765,15 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                                     ),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(14),
-                                      child: Image.memory(
-                                        post.photoBytes!,
-                                        fit: BoxFit.cover,
-                                      ),
+                                      child: post.photoBytes != null
+                                          ? Image.memory(
+                                              post.photoBytes!,
+                                              fit: BoxFit.cover,
+                                            )
+                                          : Image.asset(
+                                              post.photoAsset!,
+                                              fit: BoxFit.cover,
+                                            ),
                                     ),
                                   ),
                                 ),

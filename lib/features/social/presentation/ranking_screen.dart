@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/demo_showcase_config.dart';
 import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
@@ -151,21 +152,142 @@ class _RankingScreenState extends ConsumerState<RankingScreen>
     );
   }
 
+  List<RankingEntry> _buildLeaderboardEntries() {
+    if (!kEnableShowcaseDemoData) {
+      return TestUsersRegistry.accounts
+          .map(
+            (acc) => RankingEntry(
+              userId: acc.user.id,
+              displayName: acc.user.displayName,
+              score: 0,
+            ),
+          )
+          .toList();
+    }
+
+    final int periodFactor = switch (_subTab) {
+      _SubTab.today => 1,
+      _SubTab.thisWeek => 4,
+      _SubTab.lastWeek => 3,
+      _SubTab.reward => 1,
+    };
+
+    if (_isWealth) {
+      return [
+        RankingEntry(
+          userId: 'user-1',
+          displayName: '👑 KING RAFI 🇧🇩',
+          score: 48560000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'user-3',
+          displayName: 'Tanvir Royal',
+          score: 13035000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-3',
+          displayName: 'Prince Zayan',
+          score: 11330000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'user-5',
+          displayName: 'Mehedi Boss',
+          score: 5725000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-5',
+          displayName: 'Arif Sultan',
+          score: 4650000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-6',
+          displayName: 'Siam VIP',
+          score: 3550000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-7',
+          displayName: 'Farhan Star',
+          score: 2460000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-8',
+          displayName: 'Nabil Khan',
+          score: 1600000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-9',
+          displayName: 'Rakib Legend',
+          score: 1030000 * periodFactor,
+        ),
+        RankingEntry(
+          userId: 'demo-w-10',
+          displayName: 'Mahin BD',
+          score: 712000 * periodFactor,
+        ),
+      ];
+    }
+
+    // Stars of Charm
+    return [
+      RankingEntry(
+        userId: 'user-2',
+        displayName: '🌸 Queen Nadia 🇧🇩',
+        score: 42800000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'user-4',
+        displayName: 'Sadia Angel ✨',
+        score: 14920000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-3',
+        displayName: 'Princess Zara',
+        score: 10450000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-4',
+        displayName: 'Meher Rose 🌹',
+        score: 6180000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-5',
+        displayName: 'Tisha Melody',
+        score: 4820000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-6',
+        displayName: 'Anika Star',
+        score: 3290000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-7',
+        displayName: 'Lamia Doll',
+        score: 2150000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-8',
+        displayName: 'Nusrat Queen',
+        score: 1490000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-9',
+        displayName: 'Farzana VIP',
+        score: 980000 * periodFactor,
+      ),
+      RankingEntry(
+        userId: 'demo-c-10',
+        displayName: 'Mahiya BD',
+        score: 640000 * periodFactor,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final authUser = ref.watch(authControllerProvider).user;
     final custom = ref.watch(profileCustomizationProvider);
 
-    // Real registered accounts (zero fake demo users)
-    final entries = TestUsersRegistry.accounts
-        .map(
-          (acc) => RankingEntry(
-            userId: acc.user.id,
-            displayName: acc.user.displayName,
-            score: 0,
-          ),
-        )
-        .toList();
+    final entries = _buildLeaderboardEntries();
 
     final top1 = entries.isNotEmpty ? entries[0] : null;
     final top2 = entries.length > 1 ? entries[1] : null;
