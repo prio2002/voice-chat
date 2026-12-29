@@ -515,7 +515,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () => _openTextPage(
                     'Contact Us',
                     'Need help with your Fun Star account?\n\n'
-                        '• Support Email: support@funmela.app\n'
+                        '• Support Email: support@funstar.app\n'
                         '• Response Time: Within 24 hours\n'
                         '• Available for account recovery, payments, and safety reports.',
                   ),

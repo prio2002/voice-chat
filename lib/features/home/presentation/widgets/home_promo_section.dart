@@ -276,7 +276,7 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
             const SizedBox(width: 9),
             Expanded(
               child: _FeatureShowcaseCard(
-                title: 'Family',
+                title: 'Family Honor',
                 colors: const [Color(0xFFFFC145), Color(0xFFF59E0B)],
                 visual: const _FamilyCrestVisual(),
                 onTap: () => Navigator.of(context).push(
@@ -289,7 +289,7 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
             const SizedBox(width: 9),
             Expanded(
               child: _FeatureShowcaseCard(
-                title: 'CP / Friend',
+                title: 'Couple Stars',
                 colors: const [Color(0xFFFF52B8), Color(0xFFD946EF)],
                 visual: const _CpRingsVisual(),
                 onTap: () => Navigator.of(context).push(

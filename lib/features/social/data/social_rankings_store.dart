@@ -73,7 +73,7 @@ const List<List<Color>> _defaultGradients = [
 const List<PromoBannerItem> defaultFunStarBanners = [
   PromoBannerItem(
     id: 'fm-banner-1',
-    title: 'FUNMELA GRAND LAUNCH',
+    title: 'FUN STAR GRAND LAUNCH',
     subtitle: 'রুম তৈরি করুন • বন্ধুদের সাথে লাইভ ভয়েস আড্ডা দিন',
     tag: 'ADMIN BANNER',
     gradientColors: [Color(0xFF3B0764), Color(0xFF7C3AED), Color(0xFFF59E0B)],
@@ -83,15 +83,15 @@ const List<PromoBannerItem> defaultFunStarBanners = [
     id: 'fm-banner-2',
     title: 'WEEKLY FAMILY HONOR',
     subtitle: 'আপনার ফ্যামিলি তৈরি করুন এবং টপ ১ রিওয়ার্ড জিতুন',
-    tag: 'FAMILY EVENT',
+    tag: 'FAMILY HONOR',
     gradientColors: [Color(0xFF0F172A), Color(0xFF2563EB), Color(0xFF06B6D4)],
     icon: Icons.groups_rounded,
   ),
   PromoBannerItem(
     id: 'fm-banner-3',
-    title: 'FRIEND & CP STAR EVENT',
-    subtitle: 'বেস্ট ফ্রেন্ড বা সিপি ইনভাইট করে স্পেশাল ব্যাজ অর্জন করুন',
-    tag: 'CP STAR',
+    title: 'COUPLE STARS EVENT',
+    subtitle: 'পার্টনার ইনভাইট করে Couple Stars টপ র‍্যাঙ্কিং জিতুন',
+    tag: 'COUPLE STARS',
     gradientColors: [Color(0xFF701A75), Color(0xFFDB2777), Color(0xFFF59E0B)],
     icon: Icons.favorite_rounded,
   ),

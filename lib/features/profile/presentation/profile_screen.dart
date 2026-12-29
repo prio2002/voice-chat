@@ -716,7 +716,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               color: Color(0xFFF43F5E),
                               size: 24,
                             ),
-                            title: 'CP/Friend',
+                            title: 'Couple Stars',
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => const CpFriendStarScreen(),
@@ -729,7 +729,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               color: Color(0xFFF59E0B),
                               size: 24,
                             ),
-                            title: 'Family',
+                            title: 'Family Honor',
                             trailingText: custom.familyName ?? 'Join Now',
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
