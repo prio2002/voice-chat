@@ -9,9 +9,12 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../store/presentation/animated_store_previews.dart';
+import '../../store/presentation/badge_detail_screen.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 import 'profile_modify_screen.dart';
+import 'widgets/profile_background_media.dart';
 
 /// Original Fun Star Full Profile Showcase Screen (`/profile/detail`).
 /// Designed in Fun Star's Midnight-Aurora Indigo-Cyan aesthetic with:
@@ -75,10 +78,165 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
       ref.read(profileCustomizationProvider.notifier).setCoverBytes(bytes);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cover photo updated!')),
+          const SnackBar(content: Text('ব্যাকগ্রাউন্ড ছবি / GIF আপডেট হয়েছে!')),
         );
       }
     } catch (_) {}
+  }
+
+  Future<void> _pickCoverVideo() async {
+    try {
+      final picked = await ImagePicker().pickVideo(
+        source: ImageSource.gallery,
+        maxDuration: const Duration(seconds: 30),
+      );
+      if (picked == null) return;
+      ref.read(profileCustomizationProvider.notifier).setCoverVideoPath(
+            picked.path,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ব্যাকগ্রাউন্ড ভিডিও যুক্ত হয়েছে — অটোমেটিক প্লে হচ্ছে!'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ভিডিও নির্বাচন করা যায়নি')),
+        );
+      }
+    }
+  }
+
+  void _openBackgroundMediaPicker() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD8DEE8),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Profile & Background Media',
+                  style: TextStyle(
+                    color: _inkDark,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFEDE9FE),
+                    child: Icon(Icons.videocam_rounded, color: Color(0xFF7C3AED)),
+                  ),
+                  title: const Text(
+                    'Upload Background Video (Auto-Play)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('গ্যালারি থেকে ভিডিও দিন — অটো প্লে হবে'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _pickCoverVideo();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFDCFCE7),
+                    child: Icon(Icons.gif_box_rounded, color: Color(0xFF16A34A)),
+                  ),
+                  title: const Text(
+                    'Upload Background Photo / Animated GIF',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('ছবি বা অ্যানিমেটেড GIF ব্যাকগ্রাউন্ড দিন'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _pickCoverPhoto();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE0F2FE),
+                    child: Icon(Icons.person_pin_rounded, color: Color(0xFF0284C7)),
+                  ),
+                  title: const Text(
+                    'Change Profile Picture',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('আপনার প্রোফাইল ছবি পরিবর্তন করুন'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _pickAvatarPhoto();
+                  },
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Live Animated Themes',
+                  style: TextStyle(
+                    color: _inkMuted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ('aurora', 'Aurora', const Color(0xFF7C3AED)),
+                    ('galaxy', 'Galaxy', const Color(0xFF302B63)),
+                    ('golden_rain', 'Royal Gold', const Color(0xFFD97706)),
+                    ('neon_wave', 'Mint Neon', const Color(0xFF18D29B)),
+                  ].map((item) {
+                    return ActionChip(
+                      backgroundColor: item.$3.withValues(alpha: 0.14),
+                      label: Text(
+                        item.$2,
+                        style: TextStyle(
+                          color: item.$3,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(profileCustomizationProvider.notifier)
+                            .setAnimatedCoverTheme(item.$1);
+                        Navigator.of(sheetCtx).pop();
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _pickAvatarPhoto() async {
@@ -405,43 +563,27 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
               SliverToBoxAdapter(
                 child: Stack(
                   children: [
-                    // Cover Backdrop
-                    Container(
-                      width: double.infinity,
+                    // Full-bleed Auto-Playing Video / GIF / Photo / Animated Theme Background
+                    Positioned.fill(
+                      child: ProfileBackgroundMedia(
+                        coverBytes: custom.coverBytes,
+                        coverVideoPath: custom.coverVideoPath,
+                        animatedTheme: custom.animatedCoverTheme,
+                      ),
+                    ),
+
+                    // Hero Content Overlay
+                    Padding(
                       padding: EdgeInsets.only(
                         top: MediaQuery.paddingOf(context).top + 10,
                         left: 18,
                         right: 18,
                         bottom: 34,
                       ),
-                      decoration: BoxDecoration(
-                        gradient: custom.coverBytes == null
-                            ? const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFF140D33),
-                                  Color(0xFF3A1C8C),
-                                  Color(0xFF0B6E8C),
-                                ],
-                              )
-                            : null,
-                        image: custom.coverBytes != null
-                            ? DecorationImage(
-                                image: MemoryImage(custom.coverBytes!),
-                                fit: BoxFit.cover,
-                                colorFilter: ColorFilter.mode(
-                                  const Color(0xFF140D33)
-                                      .withValues(alpha: 0.58),
-                                  BlendMode.darken,
-                                ),
-                              )
-                            : null,
-                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Top Navigation Row: Back + Picture + Edit
+                          // Top Navigation Row: Back + Picture (Video/GIF/Photo) + Edit
                           Row(
                             children: [
                               InkWell(
@@ -450,7 +592,7 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.25),
+                                    color: Colors.black.withValues(alpha: 0.35),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
@@ -462,9 +604,9 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                               ),
                               const Spacer(),
                               _HeroActionChip(
-                                icon: Icons.photo_outlined,
+                                icon: Icons.photo_library_outlined,
                                 label: 'Picture',
-                                onTap: _pickCoverPhoto,
+                                onTap: _openBackgroundMediaPicker,
                               ),
                               const SizedBox(width: 8),
                               _HeroActionChip(
@@ -474,50 +616,91 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
 
-                          // Avatar with Equipped Frame
-                          InkWell(
-                            onTap: _pickAvatarPhoto,
-                            borderRadius: BorderRadius.circular(48),
-                            child: Container(
-                              width: 82,
-                              height: 82,
-                              padding: const EdgeInsets.all(3.5),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: custom.equippedFrame.colors,
+                          // Avatar Row (Animated 3D Frame + Optional CP Heart Crest & Partner)
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: _pickAvatarPhoto,
+                                child: AnimatedAvatarFrameRing(
+                                  frame: custom.equippedFrame,
+                                  size: 86,
+                                  avatarBytes: custom.avatarBytes,
+                                  initials: _initials(profile.displayName),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: custom.equippedFrame.colors.first
-                                        .withValues(alpha: 0.45),
-                                    blurRadius: 16,
+                              ),
+                              if (custom.cpPartnerName != null &&
+                                  custom.cpPartnerName!.isNotEmpty) ...[
+                                const SizedBox(width: 12),
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF22C55E),
+                                        Color(0xFFF59E0B),
+                                      ],
+                                    ),
+                                    border: Border.all(
+                                      color: const Color(0xFFFDE047),
+                                      width: 2,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF22C55E)
+                                            .withValues(alpha: 0.45),
+                                        blurRadius: 12,
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: CircleAvatar(
-                                backgroundColor: const Color(0xFF281B5B),
-                                backgroundImage: custom.avatarBytes != null
-                                    ? MemoryImage(custom.avatarBytes!)
-                                    : null,
-                                child: custom.avatarBytes == null
-                                    ? Text(
-                                        _initials(profile.displayName),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ),
+                                  child: const Center(
+                                    child: Text(
+                                      '💚1',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Container(
+                                  width: 68,
+                                  height: 68,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white70,
+                                      width: 2,
+                                    ),
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFFEC4899),
+                                        Color(0xFF7C3AED),
+                                      ],
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _initials(custom.cpPartnerName!),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                           const SizedBox(height: 12),
 
-                          // Name + Gender Badge
+                          // Name + Gender/Age Pill
                           Row(
                             children: [
                               Flexible(
@@ -529,25 +712,108 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                                     color: Colors.white,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w900,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black54,
+                                        blurRadius: 6,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF00D4FF),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.verified_rounded,
-                                  color: Color(0xFF140D33),
-                                  size: 13,
-                                ),
+                              Builder(
+                                builder: (_) {
+                                  final isGirl = custom.gender == 'Girl' ||
+                                      custom.gender == 'Female';
+                                  final age = custom.birthDate != null
+                                      ? (DateTime.now().year -
+                                              custom.birthDate!.year)
+                                          .clamp(13, 99)
+                                      : 24;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isGirl
+                                          ? const Color(0xFFEC4899)
+                                          : const Color(0xFF38BDF8),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '${isGirl ? '♀' : '♂'} $age',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+
+                          const SizedBox(height: 3),
+
+                          // Username
+                          Text(
+                            '@${profile.username}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.78),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+
+                          const SizedBox(height: 6),
+
+                          // Family Name Badge directly ABOVE the ID
+                          if (custom.familyName != null &&
+                              custom.familyName!.trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 5),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFFF59E0B),
+                                      Color(0xFFD97706),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: const Color(0xFFFDE047),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.groups_rounded,
+                                      color: Colors.white,
+                                      size: 13,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Family: ${custom.familyName}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
 
                           // ID + Copy Icon
                           InkWell(
@@ -567,9 +833,9 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                                 Text(
                                   'ID: ${profile.numericId}',
                                   style: const TextStyle(
-                                    color: Color(0xDDFFFFFF),
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xEEFFFFFF),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -583,38 +849,117 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                           ),
                           const SizedBox(height: 10),
 
-                          // Badges Row: Level + Equipped Year Badge + Country Pill
+                          // Badges Row: SVIP (if active) + Level Crest + Active Badge + BD Flag
                           Wrap(
                             spacing: 8,
                             runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
+                              if (custom.svipLevel > 0)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF1F2937),
+                                        Color(0xFF0F172A),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: const Color(0xFFF59E0B),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '👑 SVIP ${custom.svipLevel}',
+                                    style: const TextStyle(
+                                      color: Color(0xFFFDE047),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
                               _SmallGlassBadge(
                                 icon: Icons.shield_rounded,
                                 label: 'Lv.${profile.wealthLevel}',
-                                color: const Color(0xFF7C4DFF),
+                                color: const Color(0xFF0284C7),
                               ),
                               _SmallGlassBadge(
                                 icon: custom.equippedBadge.icon,
                                 label: custom.equippedBadge.yearLabel,
-                                color: const Color(0xFF00B8D9),
+                                color: const Color(0xFF92400E),
                               ),
-                              _SmallGlassBadge(
-                                icon: Icons.public_rounded,
-                                label: profile.countryCode,
-                                color: const Color(0xFF10B981),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: Colors.white24),
+                                ),
+                                child: Text(
+                                  '${(custom.countryCode ?? profile.countryCode) == 'IN' ? '🇮🇳' : (custom.countryCode ?? profile.countryCode) == 'PK' ? '🇵🇰' : '🇧🇩'} ${custom.countryCode ?? profile.countryCode}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 18),
 
-                          // 3-Column Frosted Glass Stats Bar
+                          const SizedBox(height: 14),
+
+                          // Active 3D Medal / Badge Showcase Row (Matching Reference)
+                          SizedBox(
+                            height: 54,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              children: [
+                                custom.equippedBadge,
+                                ...BadgesAndVehiclesCatalog.badges
+                                    .where((b) =>
+                                        b.isUnlockedByDefault &&
+                                        b.id != custom.equippedBadge.id)
+                                    .take(5),
+                              ].map((badge) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 10),
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            BadgeDetailScreen(badge: badge),
+                                      ),
+                                    ),
+                                    child: Metallic3dBadgeCrest(
+                                      badge: badge,
+                                      size: 50,
+                                      isColored: true,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          // 4-Column Frosted Glass Stats Bar: Followers | Following | Visitors | Likes
                           Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
+                              color: Colors.black.withValues(alpha: 0.28),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.18),
+                                color: Colors.white.withValues(alpha: 0.16),
                               ),
                             ),
                             child: Row(
@@ -622,29 +967,40 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                                 Expanded(
                                   child: _HeroStatColumn(
                                     value: '${profile.followersCount}',
-                                    label: strings.t('followers_stat'),
+                                    label: 'Followers',
                                   ),
                                 ),
                                 Container(
                                   width: 1,
-                                  height: 24,
+                                  height: 22,
                                   color: Colors.white24,
                                 ),
                                 Expanded(
                                   child: _HeroStatColumn(
                                     value: '${profile.followingCount}',
-                                    label: strings.t('following_stat'),
+                                    label: 'Following',
                                   ),
                                 ),
                                 Container(
                                   width: 1,
-                                  height: 24,
+                                  height: 22,
                                   color: Colors.white24,
                                 ),
                                 Expanded(
                                   child: _HeroStatColumn(
                                     value: '${profile.visitorsCount}',
-                                    label: strings.t('visitors_stat'),
+                                    label: 'Visitors',
+                                  ),
+                                ),
+                                Container(
+                                  width: 1,
+                                  height: 22,
+                                  color: Colors.white24,
+                                ),
+                                Expanded(
+                                  child: _HeroStatColumn(
+                                    value: '${profile.likesCount}',
+                                    label: 'Likes',
                                   ),
                                 ),
                               ],

@@ -517,6 +517,9 @@ class ProfileCustomizationState {
   const ProfileCustomizationState({
     this.avatarBytes,
     this.coverBytes,
+    this.coverVideoPath,
+    this.animatedCoverTheme,
+    this.svipLevel = 0,
     this.customDisplayName,
     this.customBio,
     this.equippedBadgeId = 'badge-active-funmela',
@@ -536,6 +539,9 @@ class ProfileCustomizationState {
 
   final Uint8List? avatarBytes;
   final Uint8List? coverBytes;
+  final String? coverVideoPath;
+  final String? animatedCoverTheme;
+  final int svipLevel;
   final String? customDisplayName;
   final String? customBio;
   final String equippedBadgeId;
@@ -571,6 +577,12 @@ class ProfileCustomizationState {
   ProfileCustomizationState copyWith({
     Uint8List? avatarBytes,
     Uint8List? coverBytes,
+    bool clearCoverBytes = false,
+    String? coverVideoPath,
+    bool clearCoverVideo = false,
+    String? animatedCoverTheme,
+    bool clearAnimatedCover = false,
+    int? svipLevel,
     String? customDisplayName,
     String? customBio,
     String? equippedBadgeId,
@@ -589,7 +601,13 @@ class ProfileCustomizationState {
   }) {
     return ProfileCustomizationState(
       avatarBytes: avatarBytes ?? this.avatarBytes,
-      coverBytes: coverBytes ?? this.coverBytes,
+      coverBytes: clearCoverBytes ? null : (coverBytes ?? this.coverBytes),
+      coverVideoPath:
+          clearCoverVideo ? null : (coverVideoPath ?? this.coverVideoPath),
+      animatedCoverTheme: clearAnimatedCover
+          ? null
+          : (animatedCoverTheme ?? this.animatedCoverTheme),
+      svipLevel: svipLevel ?? this.svipLevel,
       customDisplayName: customDisplayName ?? this.customDisplayName,
       customBio: customBio ?? this.customBio,
       equippedBadgeId: equippedBadgeId ?? this.equippedBadgeId,
@@ -652,6 +670,9 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
         birthDate: map['birthDate'] != null
             ? DateTime.tryParse(map['birthDate'] as String)
             : null,
+        coverVideoPath: map['coverVideoPath'] as String?,
+        animatedCoverTheme: map['animatedCoverTheme'] as String?,
+        svipLevel: (map['svipLevel'] as int?) ?? state.svipLevel,
         closeFriends: ((map['closeFriends'] as List?) ?? const [])
             .whereType<String>()
             .toList(),
@@ -677,6 +698,9 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
         'gender': next.gender,
         'countryCode': next.countryCode,
         'birthDate': next.birthDate?.toIso8601String(),
+        'coverVideoPath': next.coverVideoPath,
+        'animatedCoverTheme': next.animatedCoverTheme,
+        'svipLevel': next.svipLevel,
         'closeFriends': next.closeFriends,
         if (next.avatarBytes != null && next.avatarBytes!.length < 350000)
           'avatarB64': base64Encode(next.avatarBytes!),
@@ -691,7 +715,30 @@ class ProfileCustomizationNotifier extends Notifier<ProfileCustomizationState> {
   }
 
   void setCoverBytes(Uint8List bytes) {
-    state = state.copyWith(coverBytes: bytes);
+    state = state.copyWith(
+      coverBytes: bytes,
+      clearCoverVideo: true,
+      clearAnimatedCover: true,
+    );
+    _save(state);
+  }
+
+  void setCoverVideoPath(String path) {
+    state = state.copyWith(
+      coverVideoPath: path,
+      clearCoverBytes: true,
+      clearAnimatedCover: true,
+    );
+    _save(state);
+  }
+
+  void setAnimatedCoverTheme(String theme) {
+    state = state.copyWith(
+      animatedCoverTheme: theme,
+      clearCoverBytes: true,
+      clearCoverVideo: true,
+    );
+    _save(state);
   }
 
   void addAlbumPhoto(Uint8List bytes) {
