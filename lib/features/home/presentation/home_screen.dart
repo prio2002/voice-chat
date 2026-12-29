@@ -240,7 +240,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: const Color(0xFFF4F5F9),
       body: CustomScrollView(
         slivers: [
-          // Custom Neon Concert Wave Header
+          // Fresh Mint-Teal Header seamlessly flowing behind Promo Carousel & Cards
           SliverToBoxAdapter(
             child: MyVoiceNeonHeader(
               tabs: _topTabKeys.map(strings.t).toList(),
@@ -252,14 +252,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               trailingIcon: Icons.search_rounded,
               trailingTooltip: strings.t('discover'),
               onTrailingTap: () => context.push(AppRoutes.rooms),
-            ),
-          ),
-
-          // Admin-Controlled Banner Carousel + Ranking, Family, CP / Friend Cards
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(14, 12, 14, 12),
-            sliver: SliverToBoxAdapter(
-              child: HomePromoSection(),
+              bottomChild: const Padding(
+                padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: HomePromoSection(),
+              ),
             ),
           ),
 

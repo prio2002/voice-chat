@@ -18,6 +18,8 @@ class PromoBannerItem {
     required this.gradientColors,
     required this.icon,
     this.imageUrl,
+    this.assetImage,
+    this.scheduleText,
   });
 
   final String id;
@@ -27,11 +29,13 @@ class PromoBannerItem {
   final List<Color> gradientColors;
   final IconData icon;
   final String? imageUrl;
+  final String? assetImage;
+  final String? scheduleText;
 }
 
 /// Fetches active promotional banners from Supabase `promotional_banners`
-/// (controlled by the Super Admin Panel), falling back to clean Fun Star
-/// system announcement slides when offline.
+/// (controlled by the Super Admin Panel), falling back to 6 illustrated
+/// Fun Star promotional event banners.
 final homePromoBannersProvider =
     FutureProvider<List<PromoBannerItem>>((ref) async {
   final client = ref.watch(supabaseClientProvider);
@@ -67,34 +71,73 @@ final homePromoBannersProvider =
 
 const List<List<Color>> _defaultGradients = [
   [Color(0xFF4C1D95), Color(0xFF7C3AED), Color(0xFFF59E0B)],
-  [Color(0xFF0F766E), Color(0xFF0EA5E9), Color(0xFF6366F1)],
-  [Color(0xFF9D174D), Color(0xFFEC4899), Color(0xFFF97316)],
+  [Color(0xFF064E3B), Color(0xFF059669), Color(0xFFF59E0B)],
+  [Color(0xFF701A75), Color(0xFFDB2777), Color(0xFFF472B6)],
+  [Color(0xFF0F172A), Color(0xFF2563EB), Color(0xFF06B6D4)],
+  [Color(0xFF1E1B4B), Color(0xFF4F46E5), Color(0xFF06B6D4)],
+  [Color(0xFF3B0764), Color(0xFF6D28D9), Color(0xFF0EA5E9)],
 ];
 
 const List<PromoBannerItem> defaultFunStarBanners = [
   PromoBannerItem(
-    id: 'fm-banner-1',
-    title: 'FUN STAR GRAND LAUNCH',
-    subtitle: 'রুম তৈরি করুন • বন্ধুদের সাথে লাইভ ভয়েস আড্ডা দিন',
-    tag: 'ADMIN BANNER',
-    gradientColors: [Color(0xFF3B0764), Color(0xFF7C3AED), Color(0xFFF59E0B)],
+    id: 'fs-banner-1',
+    title: 'HUGE CASH\nREWARDS!',
+    subtitle: 'টপ র‍্যাঙ্ক ও গিফট ইভেন্টে জিতুন মেগা রিওয়ার্ড',
+    tag: 'GRAND EVENT',
+    scheduleText: '28/12 20:00 - 31/12 19:59',
+    assetImage: 'assets/images/ui/banner_cash_rewards.jpg',
+    gradientColors: [Color(0xFF4C1D95), Color(0xFF7C3AED), Color(0xFFD946EF)],
     icon: Icons.auto_awesome_rounded,
   ),
   PromoBannerItem(
-    id: 'fm-banner-2',
-    title: 'WEEKLY FAMILY HONOR',
-    subtitle: 'আপনার ফ্যামিলি তৈরি করুন এবং টপ ১ রিওয়ার্ড জিতুন',
+    id: 'fs-banner-2',
+    title: 'ROYAL VIP\nCROWN CLUB',
+    subtitle: 'এক্সক্লুসিভ গোল্ডেন লায়ন ফ্রেম ও ডায়মন্ড বোনাস',
+    tag: 'VIP EVENT',
+    scheduleText: 'LIVE NOW • FUN STAR VIP',
+    assetImage: 'assets/images/ui/banner_vip_royal.jpg',
+    gradientColors: [Color(0xFF064E3B), Color(0xFF0F766E), Color(0xFFF59E0B)],
+    icon: Icons.workspace_premium_rounded,
+  ),
+  PromoBannerItem(
+    id: 'fs-banner-3',
+    title: 'COUPLE STARS\nCARNIVAL',
+    subtitle: 'জিতুন পিঙ্ক অ্যাঞ্জেল উইংস ও গোল্ডেন সিপি রিং',
+    tag: 'COUPLE STARS',
+    scheduleText: 'WEEKLY TOP 1-3 REWARDS',
+    assetImage: 'assets/images/ui/banner_couple_stars.jpg',
+    gradientColors: [Color(0xFF701A75), Color(0xFFDB2777), Color(0xFFF472B6)],
+    icon: Icons.favorite_rounded,
+  ),
+  PromoBannerItem(
+    id: 'fs-banner-4',
+    title: 'WEEKLY\nFAMILY HONOR',
+    subtitle: 'আপনার ফ্যামিলি তৈরি করুন এবং টপ ১ শিল্ড জিতুন',
     tag: 'FAMILY HONOR',
+    scheduleText: 'EVERY MONDAY RESET',
+    assetImage: 'assets/images/ui/banner_family_honor.jpg',
     gradientColors: [Color(0xFF0F172A), Color(0xFF2563EB), Color(0xFF06B6D4)],
     icon: Icons.groups_rounded,
   ),
   PromoBannerItem(
-    id: 'fm-banner-3',
-    title: 'COUPLE STARS EVENT',
-    subtitle: 'পার্টনার ইনভাইট করে Couple Stars টপ র‍্যাঙ্কিং জিতুন',
-    tag: 'COUPLE STARS',
-    gradientColors: [Color(0xFF701A75), Color(0xFFDB2777), Color(0xFFF59E0B)],
-    icon: Icons.favorite_rounded,
+    id: 'fs-banner-5',
+    title: 'LUDO MEGA\nTOURNAMENT',
+    subtitle: '৪ প্লেয়ার লুডু খেলুন ও ডায়মন্ড ট্রফি জিতুন',
+    tag: 'LUDO CUP',
+    scheduleText: 'DAILY PRIZE POOL 500K',
+    assetImage: 'assets/images/ui/banner_ludo_tournament.jpg',
+    gradientColors: [Color(0xFF1E1B4B), Color(0xFF4F46E5), Color(0xFF06B6D4)],
+    icon: Icons.casino_rounded,
+  ),
+  PromoBannerItem(
+    id: 'fs-banner-6',
+    title: 'LIVE MUSIC\n& PARTY NIGHT',
+    subtitle: 'নন-স্টপ ভয়েস আড্ডা, গান ও ডিজে লাইভ রুম',
+    tag: 'LIVE PARTY',
+    scheduleText: 'TONIGHT 21:00 BD TIME',
+    assetImage: 'assets/images/ui/banner_music_party.jpg',
+    gradientColors: [Color(0xFF3B0764), Color(0xFF6D28D9), Color(0xFF0EA5E9)],
+    icon: Icons.headphones_rounded,
   ),
 ];
 

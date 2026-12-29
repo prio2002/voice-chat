@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Custom Neon Concert Wave Header matching the user's signature Fun Star design:
-/// Crowned-headphone concert backdrop, glowing magenta→cyan wave rim,
-/// ringed circular action buttons, and glowing pill active tab indicator.
+/// Fresh Mint-Teal Gradient Header matching the exact Fun Star reference design:
+/// - Smooth emerald-mint to soft white-mint gradient backdrop
+/// - Clean white outlined leading room icon & trailing search icon
+/// - Bold white active tab with signature curved white smile-arc underline
+/// - Optional [bottomChild] so HomeScreen's promo banner sits seamlessly on the
+///   fading mint-teal gradient.
 class MyVoiceNeonHeader extends StatelessWidget {
   const MyVoiceNeonHeader({
     super.key,
@@ -15,6 +18,7 @@ class MyVoiceNeonHeader extends StatelessWidget {
     this.trailingIcon,
     this.trailingTooltip,
     this.onTrailingTap,
+    this.bottomChild,
   });
 
   final List<String> tabs;
@@ -26,201 +30,146 @@ class MyVoiceNeonHeader extends StatelessWidget {
   final IconData? trailingIcon;
   final String? trailingTooltip;
   final VoidCallback? onTrailingTap;
+  final Widget? bottomChild;
 
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final hasBottom = bottomChild != null;
 
-    return CustomPaint(
-      foregroundPainter: _NeonWaveBorderPainter(),
-      child: ClipPath(
-        clipper: _NeonWaveClipper(),
-        child: Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-            color: Color(0xFF0E0829),
-          ),
-          child: Stack(
-            children: [
-              // Crowned-Headphone Concert Backdrop
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/ui/header_backdrop.jpg',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                ),
-              ),
-              // Smooth lower cosmic dark fade so tabs pop with high contrast
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0xFF0E0829).withValues(alpha: 0.12),
-                        const Color(0xFF0E0829).withValues(alpha: 0.58),
-                        const Color(0xFF100A2E).withValues(alpha: 0.94),
-                      ],
-                      stops: const [0.0, 0.52, 1.0],
-                    ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomCenter,
+          colors: hasBottom
+              ? const [
+                  Color(0xFF14C9A5),
+                  Color(0xFF28DFB7),
+                  Color(0xFF8EF0DA),
+                  Color(0xFFF4F6FA),
+                ]
+              : const [
+                  Color(0xFF14C9A5),
+                  Color(0xFF25DBB4),
+                  Color(0xFF56E6C6),
+                ],
+          stops: hasBottom
+              ? const [0.0, 0.34, 0.66, 1.0]
+              : const [0.0, 0.62, 1.0],
+        ),
+      ),
+      child: Stack(
+        children: [
+          // Subtle diagonal glossy mint sheen matching the reference top-right highlight
+          Positioned(
+            right: -40,
+            top: -20,
+            child: IgnorePointer(
+              child: Container(
+                width: 220,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.20),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
+            ),
+          ),
 
-              // Interactive Header Bar
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top Navigation Bar
               Padding(
                 padding: EdgeInsets.only(
-                  top: topPadding + 42,
+                  top: topPadding + 10,
                   left: 14,
                   right: 14,
-                  bottom: 24,
+                  bottom: hasBottom ? 12 : 14,
                 ),
                 child: Row(
                   children: [
+                    // Leading icon (House with audio bars / action)
                     if (leadingIcon != null)
                       Tooltip(
                         message: leadingTooltip ?? '',
                         child: InkWell(
                           onTap: onLeadingTap,
-                          borderRadius: BorderRadius.circular(999),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            padding: const EdgeInsets.all(2.2),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFFFF2DF7),
-                                  Color(0xFF3B82F6),
-                                  Color(0xFF00F0FF),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFF2DF7)
-                                      .withValues(alpha: 0.45),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF181042),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                leadingIcon,
-                                color: Colors.white,
-                                size: 22,
-                              ),
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: Center(
+                              child: leadingIcon == Icons.add_home_work_rounded
+                                  ? const _OutlinedRoomHouseIcon()
+                                  : Icon(
+                                      leadingIcon,
+                                      color: Colors.white,
+                                      size: 26,
+                                    ),
                             ),
                           ),
                         ),
                       )
                     else
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 40),
 
-                    // Centered Tab Strip with Dividers + Glowing Active Pill
+                    // Centered Tab Strip (Mine | Popular) with curved white smile arc
                     Expanded(
                       child: Center(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: List.generate(tabs.length, (i) {
                               final active = selectedIndex == i;
-                              return Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (i > 0 && !active && selectedIndex != i - 1)
-                                    Container(
-                                      width: 1,
-                                      height: 18,
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                      ),
-                                      color: Colors.white24,
-                                    ),
-                                  InkWell(
-                                    onTap: () => onTabSelected(i),
-                                    borderRadius: BorderRadius.circular(999),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        AnimatedContainer(
-                                          duration:
-                                              const Duration(milliseconds: 220),
-                                          curve: Curves.easeOutCubic,
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: active ? 16 : 10,
-                                            vertical: active ? 8 : 6,
-                                          ),
-                                          decoration: active
-                                              ? BoxDecoration(
-                                                  gradient:
-                                                      const LinearGradient(
-                                                    begin: Alignment.centerLeft,
-                                                    end: Alignment.centerRight,
-                                                    colors: [
-                                                      Color(0xFFCC2BFF),
-                                                      Color(0xFF2563EB),
-                                                      Color(0xFF00D4FF),
-                                                    ],
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                    999,
-                                                  ),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(
-                                                        0xFF00D4FF,
-                                                      ).withValues(alpha: 0.45),
-                                                      blurRadius: 12,
-                                                    ),
-                                                  ],
-                                                )
-                                              : null,
-                                          child: Text(
-                                            tabs[i],
-                                            style: TextStyle(
-                                              color: active
-                                                  ? Colors.white
-                                                  : Colors.white
-                                                      .withValues(alpha: 0.85),
-                                              fontSize: active ? 16 : 15,
-                                              fontWeight: active
-                                                  ? FontWeight.w800
-                                                  : FontWeight.w600,
-                                            ),
-                                          ),
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => onTabSelected(i),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      AnimatedDefaultTextStyle(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        style: TextStyle(
+                                          color: active
+                                              ? Colors.white
+                                              : Colors.white
+                                                  .withValues(alpha: 0.78),
+                                          fontSize: active ? 22 : 18,
+                                          fontWeight: active
+                                              ? FontWeight.w900
+                                              : FontWeight.w600,
+                                          letterSpacing: 0.2,
                                         ),
-                                        if (active)
-                                          Container(
-                                            margin:
-                                                const EdgeInsets.only(top: 3),
-                                            width: 24,
-                                            height: 3.5,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(99),
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                  color: Color(0xFF00F0FF),
-                                                  blurRadius: 6,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                      ],
-                                    ),
+                                        child: Text(tabs[i]),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      SizedBox(
+                                        height: 7,
+                                        width: 22,
+                                        child: active
+                                            ? CustomPaint(
+                                                painter: _SmileArcPainter(),
+                                              )
+                                            : null,
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               );
                             }),
                           ),
@@ -228,104 +177,119 @@ class MyVoiceNeonHeader extends StatelessWidget {
                       ),
                     ),
 
+                    // Trailing Search Icon (clean pure white outline)
                     if (trailingIcon != null)
                       Tooltip(
                         message: trailingTooltip ?? '',
                         child: InkWell(
                           onTap: onTrailingTap,
-                          borderRadius: BorderRadius.circular(999),
-                          child: Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.22),
-                              ),
-                            ),
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
                             child: Icon(
                               trailingIcon,
                               color: Colors.white,
-                              size: 22,
+                              size: 28,
                             ),
                           ),
                         ),
                       )
                     else
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 40),
                   ],
                 ),
               ),
+
+              // Optional seamless promo section sitting over the fading mint gradient
+              ?bottomChild,
             ],
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _NeonWaveClipper extends CustomClipper<Path> {
+/// Clean white outlined house icon with 3 vertical audio bars inside (matching reference).
+class _OutlinedRoomHouseIcon extends StatelessWidget {
+  const _OutlinedRoomHouseIcon();
+
   @override
-  Path getClip(Size size) {
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(
+        painter: _RoomHousePainter(),
+      ),
+    );
+  }
+}
+
+class _RoomHousePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final w = size.width;
+    final h = size.height;
+
+    // Rounded house outline
     final path = Path()
-      ..lineTo(0, size.height - 14)
-      ..quadraticBezierTo(
-        size.width * 0.24,
-        size.height - 2,
-        size.width * 0.52,
-        size.height - 10,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.80,
-        size.height - 18,
-        size.width,
-        size.height - 6,
-      )
-      ..lineTo(size.width, 0)
+      ..moveTo(w * 0.14, h * 0.46)
+      ..lineTo(w * 0.50, h * 0.14)
+      ..lineTo(w * 0.86, h * 0.46)
+      ..lineTo(w * 0.86, h * 0.78)
+      ..quadraticBezierTo(w * 0.86, h * 0.88, w * 0.75, h * 0.88)
+      ..lineTo(w * 0.25, h * 0.88)
+      ..quadraticBezierTo(w * 0.14, h * 0.88, w * 0.14, h * 0.78)
       ..close();
-    return path;
+
+    canvas.drawPath(path, stroke);
+
+    // 3 mini audio equalizer bars inside the house
+    canvas.drawLine(
+      Offset(w * 0.36, h * 0.68),
+      Offset(w * 0.36, h * 0.58),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(w * 0.50, h * 0.68),
+      Offset(w * 0.50, h * 0.46),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(w * 0.64, h * 0.68),
+      Offset(w * 0.64, h * 0.56),
+      stroke,
+    );
   }
 
   @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _NeonWaveBorderPainter extends CustomPainter {
+/// Cute curved white smile arc below the active header tab.
+class _SmileArcPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round;
+
     final path = Path()
-      ..moveTo(0, size.height - 14)
-      ..quadraticBezierTo(
-        size.width * 0.24,
-        size.height - 2,
-        size.width * 0.52,
-        size.height - 10,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.80,
-        size.height - 18,
-        size.width,
-        size.height - 6,
-      );
+      ..moveTo(2, 1.5)
+      ..quadraticBezierTo(size.width / 2, size.height + 1.5, size.width - 2, 1.5);
 
-    final glowPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFF2DF7), Color(0xFF7C4DFF), Color(0xFF00F0FF)],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-
-    final linePaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFF2DF7), Color(0xFF7C4DFF), Color(0xFF00F0FF)],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6;
-
-    canvas.drawPath(path, glowPaint);
-    canvas.drawPath(path, linePaint);
+    canvas.drawPath(path, paint);
   }
 
   @override
