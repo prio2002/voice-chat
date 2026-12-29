@@ -38,6 +38,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    AppLanguageNotifier.resetPreloadedForTest();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -95,5 +96,26 @@ void main() {
       Directionality.of(tester.element(find.text('الرئيسية'))),
       TextDirection.rtl,
     );
+  });
+
+  test('Selected language persists permanently across app restarts', () async {
+    SharedPreferences.setMockInitialValues({});
+    AppLanguageNotifier.resetPreloadedForTest();
+
+    // First session: user switches language to English
+    final firstContainer = ProviderContainer();
+    await firstContainer
+        .read(appLanguageProvider.notifier)
+        .setLanguage(SupportedLanguages.byCode('en'));
+    expect(firstContainer.read(appLanguageProvider).code, 'en');
+    firstContainer.dispose();
+
+    // Simulate cold app restart: clear in-memory cache, preload from storage
+    AppLanguageNotifier.resetPreloadedForTest();
+    await AppLanguageNotifier.preloadSavedLanguage();
+    final restartedContainer = ProviderContainer();
+    addTearDown(restartedContainer.dispose);
+
+    expect(restartedContainer.read(appLanguageProvider).code, 'en');
   });
 }

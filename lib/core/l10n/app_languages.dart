@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_strings.dart';
 
@@ -717,20 +718,111 @@ class AppStrings {
 }
 
 class AppLanguageNotifier extends Notifier<AppLanguage> {
-  @override
-  AppLanguage build() => SupportedLanguages.all.first; // Default Bengali (bn)
+  static const String _storageKey = 'funstar_selected_language_code';
+  static AppLanguage? _preloadedLanguage;
 
-  void setLanguage(AppLanguage lang) {
+  /// Preloads the user's saved language before `runApp()` so the app starts
+  /// directly in their chosen language with zero flicker or reset.
+  static Future<void> preloadSavedLanguage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedCode = prefs.getString(_storageKey);
+      if (savedCode != null && savedCode.isNotEmpty) {
+        _preloadedLanguage = SupportedLanguages.byCode(savedCode);
+      }
+    } catch (_) {}
+  }
+
+  /// Clears the in-memory preloaded cache (used in unit tests).
+  static void resetPreloadedForTest() {
+    _preloadedLanguage = null;
+  }
+
+  bool _userChangedDuringSession = false;
+
+  @override
+  AppLanguage build() {
+    if (_preloadedLanguage == null) {
+      Future<void>.microtask(_loadSaved);
+    }
+    return _preloadedLanguage ?? SupportedLanguages.all.first;
+  }
+
+  Future<void> _loadSaved() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedCode = prefs.getString(_storageKey);
+      if (savedCode != null &&
+          savedCode.isNotEmpty &&
+          !_userChangedDuringSession) {
+        final saved = SupportedLanguages.byCode(savedCode);
+        _preloadedLanguage = saved;
+        if (state.code != saved.code) {
+          state = saved;
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setLanguage(AppLanguage lang) async {
+    _userChangedDuringSession = true;
+    _preloadedLanguage = lang;
     state = lang;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_storageKey, lang.code);
+    } catch (_) {}
   }
 }
 
 class AppCurrencyNotifier extends Notifier<CountryCurrency> {
-  @override
-  CountryCurrency build() => SupportedCurrencies.all.first; // Default BD (BDT)
+  static const String _storageKey = 'funstar_selected_country_code';
+  static CountryCurrency? _preloadedCurrency;
 
-  void setCurrency(CountryCurrency currency) {
+  static Future<void> preloadSavedCurrency() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedCode = prefs.getString(_storageKey);
+      if (savedCode != null && savedCode.isNotEmpty) {
+        _preloadedCurrency = SupportedCurrencies.byCountry(savedCode);
+      }
+    } catch (_) {}
+  }
+
+  bool _userChangedDuringSession = false;
+
+  @override
+  CountryCurrency build() {
+    if (_preloadedCurrency == null) {
+      Future<void>.microtask(_loadSaved);
+    }
+    return _preloadedCurrency ?? SupportedCurrencies.all.first;
+  }
+
+  Future<void> _loadSaved() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedCode = prefs.getString(_storageKey);
+      if (savedCode != null &&
+          savedCode.isNotEmpty &&
+          !_userChangedDuringSession) {
+        final saved = SupportedCurrencies.byCountry(savedCode);
+        _preloadedCurrency = saved;
+        if (state.countryCode != saved.countryCode) {
+          state = saved;
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setCurrency(CountryCurrency currency) async {
+    _userChangedDuringSession = true;
+    _preloadedCurrency = currency;
     state = currency;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_storageKey, currency.countryCode);
+    } catch (_) {}
   }
 }
 
