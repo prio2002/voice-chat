@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/daily_reward_service.dart';
 
-/// Shows the FunMela 7-Day Daily Reward popup dialog.
+/// Shows the Fun Star 7-Day Daily Reward popup dialog.
 Future<void> showDailyRewardDialog(
   BuildContext context, {
   required String userId,

@@ -8,7 +8,7 @@
 
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="FunMela"
+        android:label="Fun Star"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

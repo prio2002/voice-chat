@@ -528,7 +528,7 @@ export function CosmeticsUploadStudio() {
             No {currentTabConfig.label} Found
           </h3>
           <p className="text-sm text-slate-500 mt-1 mb-5">
-            Upload your first {currentTabConfig.label.toLowerCase()} image or animation to publish it to the FunMela app.
+            Upload your first {currentTabConfig.label.toLowerCase()} image or animation to publish it to the Fun Star app.
           </p>
           <button
             type="button"

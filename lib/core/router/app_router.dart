@@ -25,7 +25,7 @@ import '../../features/wallet/presentation/diamond_store_screen.dart';
 import '../../features/wallet/presentation/wallet_screen.dart';
 import '../widgets/main_shell.dart';
 
-/// Centralized route paths for FunMela.
+/// Centralized route paths for Fun Star.
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';

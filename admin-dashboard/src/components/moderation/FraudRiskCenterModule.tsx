@@ -131,7 +131,7 @@ export function FraudRiskCenterModule() {
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              Detect fraud, prevent abuse and keep FunMela platform safe.
+              Detect fraud, prevent abuse and keep Fun Star platform safe.
             </p>
           </div>
         </div>

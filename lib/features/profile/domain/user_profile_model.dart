@@ -1,4 +1,4 @@
-/// Full social profile data for each FunMela user.
+/// Full social profile data for each Fun Star user.
 class UserProfileModel {
   const UserProfileModel({
     required this.userId,

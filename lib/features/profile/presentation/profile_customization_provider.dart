@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Categories inside the FunMela Badges Hall (অর্জন, ইভেন্ট, গিফট, একটিভ).
+/// Categories inside the Fun Star Badges Hall (অর্জন, ইভেন্ট, গিফট, একটিভ).
 enum BadgeCategory {
   achievement,
   event,
@@ -375,12 +375,12 @@ abstract final class BadgesAndVehiclesCatalog {
     // 4. একটিভ (Active)
     HonorBadge(
       id: 'badge-active-funmela',
-      title: 'আই লাভ FunMela',
+      title: 'আই লাভ Fun Star',
       yearLabel: 'ACTIVE',
       icon: Icons.event_available_rounded,
       colors: [Color(0xFF7C4DFF), Color(0xFF00D4FF)],
       category: BadgeCategory.active,
-      requirementText: 'প্রতিদিন FunMela-তে অ্যাক্টিভ থাকুন এবং চেক-ইন করুন।',
+      requirementText: 'প্রতিদিন Fun Star-তে অ্যাক্টিভ থাকুন এবং চেক-ইন করুন।',
       targetCount: 7,
       tierCount: 1,
       isUnlockedByDefault: true,

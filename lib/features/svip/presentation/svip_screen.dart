@@ -58,7 +58,7 @@ class _DressUpItem {
   final int minIndex;
 }
 
-/// Original FunMela Royal Obsidian-Gold SVIP Center.
+/// Original Fun Star Royal Obsidian-Gold SVIP Center.
 class SvipScreen extends ConsumerStatefulWidget {
   const SvipScreen({super.key});
 
@@ -334,7 +334,7 @@ class _SvipScreenState extends ConsumerState<SvipScreen> {
     final strings = ref.watch(appStringsProvider);
     final authUser = ref.watch(authControllerProvider).user;
     final tier = _tiers[_selectedTierIdx];
-    final displayName = authUser?.displayName ?? 'FunMela User';
+    final displayName = authUser?.displayName ?? 'Fun Star User';
     final filteredPerks =
         _perks.where((p) => p.category == _perkCategory).toList();
 

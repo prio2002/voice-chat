@@ -8,7 +8,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import 'auth_providers.dart';
 
-/// 3D Dynamic Royal Amethyst & Gold User Login Screen for FunMela.
+/// 3D Dynamic Royal Amethyst & Gold User Login Screen for Fun Star.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -154,7 +154,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                       const SizedBox(height: 12),
 
-                      // Floating 3D Metallic Gold FunMela Emblem
+                      // Floating 3D Metallic Gold Fun Star Emblem
                       AnimatedBuilder(
                         animation: _ambientController,
                         builder: (context, child) {
@@ -224,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Sign in to join live voice rooms & games on FunMela',
+                        'Sign in to join live voice rooms & games on Fun Star',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.72),

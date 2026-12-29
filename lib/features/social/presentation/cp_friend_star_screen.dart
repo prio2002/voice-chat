@@ -8,7 +8,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
 import '../data/social_rankings_store.dart';
 
-/// Original FunMela CP & Friend Star Screen — Starlight Indigo-Magenta hero,
+/// Original Fun Star CP & Friend Star Screen — Starlight Indigo-Magenta hero,
 /// Ranking / Ranking Rewards / Weekly Rewards tabs, live countdown,
 /// and real Invite CP/Friend action using the 5 registered accounts.
 class CpFriendStarScreen extends ConsumerStatefulWidget {

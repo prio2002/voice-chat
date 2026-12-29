@@ -25,7 +25,7 @@ class _FriendItem {
   final bool isOnline;
 }
 
-/// Friends screen showing the real registered FunMela accounts (no demo bots).
+/// Friends screen showing the real registered Fun Star accounts (no demo bots).
 class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
 

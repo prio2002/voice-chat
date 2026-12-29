@@ -30,7 +30,7 @@ void main() {
     // Open Email Login Screen
     container.read(appRouterProvider).go(AppRoutes.emailLogin);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('FunMela'), findsOneWidget);
+    expect(find.text('Fun Star'), findsOneWidget);
 
     // Invalid login fails cleanly
     final badOk = await container.read(authControllerProvider.notifier).signIn(

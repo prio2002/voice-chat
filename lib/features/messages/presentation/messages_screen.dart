@@ -30,7 +30,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
             slivers: [
               // Neon Concert Wave Header
               SliverToBoxAdapter(
-                child: FunMelaNeonHeader(
+                child: MyVoiceNeonHeader(
                   tabs: [strings.t('notifications')],
                   selectedIndex: 0,
                   onTabSelected: (_) {},
@@ -140,7 +140,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Inbox List: System, Activity, FunMela Team
+                      // Inbox List: System, Activity, Fun Star Team
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -152,7 +152,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                               icon: Icons.notifications_rounded,
                               color: const Color(0xFFFF9800),
                               title: strings.t('system'),
-                              subtitle: 'Welcome to FunMela!',
+                              subtitle: 'Welcome to Fun Star!',
                               onTap: () {},
                             ),
                             const Divider(height: 1, indent: 72),
@@ -167,7 +167,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                             _InboxRow(
                               icon: Icons.headset_mic_rounded,
                               color: const Color(0xFF22C55E),
-                              title: 'FunMela Team',
+                              title: 'Fun Star Team',
                               subtitle: strings.t('help_feedback'),
                               onTap: () => context.push(AppRoutes.friends),
                             ),

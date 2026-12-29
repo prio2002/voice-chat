@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/services/supabase_service.dart';
 
-/// Promotional banner model controlled from the FunMela Admin Panel
+/// Promotional banner model controlled from the Fun Star Admin Panel
 /// (`promotional_banners` table in Supabase when connected).
 class PromoBannerItem {
   const PromoBannerItem({
@@ -29,7 +29,7 @@ class PromoBannerItem {
 }
 
 /// Fetches active promotional banners from Supabase `promotional_banners`
-/// (controlled by the Super Admin Panel), falling back to clean FunMela
+/// (controlled by the Super Admin Panel), falling back to clean Fun Star
 /// system announcement slides when offline.
 final homePromoBannersProvider =
     FutureProvider<List<PromoBannerItem>>((ref) async {
@@ -48,7 +48,7 @@ final homePromoBannersProvider =
           for (var i = 0; i < list.length; i++)
             PromoBannerItem(
               id: list[i]['id']?.toString() ?? 'banner-$i',
-              title: (list[i]['title'] as String?) ?? 'FunMela Event',
+              title: (list[i]['title'] as String?) ?? 'Fun Star Event',
               subtitle: (list[i]['subtitle'] as String?) ?? '',
               tag: (list[i]['tag'] as String?) ?? 'EVENT',
               imageUrl: list[i]['image_url'] as String?,
@@ -58,10 +58,10 @@ final homePromoBannersProvider =
         ];
       }
     } catch (_) {
-      // Fallback to default FunMela system banners when table not configured yet.
+      // Fallback to default Fun Star system banners when table not configured yet.
     }
   }
-  return defaultFunMelaBanners;
+  return defaultFunStarBanners;
 });
 
 const List<List<Color>> _defaultGradients = [
@@ -70,7 +70,7 @@ const List<List<Color>> _defaultGradients = [
   [Color(0xFF9D174D), Color(0xFFEC4899), Color(0xFFF97316)],
 ];
 
-const List<PromoBannerItem> defaultFunMelaBanners = [
+const List<PromoBannerItem> defaultFunStarBanners = [
   PromoBannerItem(
     id: 'fm-banner-1',
     title: 'FUNMELA GRAND LAUNCH',

@@ -28,7 +28,7 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
     _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted || !_pageController.hasClients) return;
       final banners =
-          ref.read(homePromoBannersProvider).value ?? defaultFunMelaBanners;
+          ref.read(homePromoBannersProvider).value ?? defaultFunStarBanners;
       if (banners.length <= 1) return;
       final next = (_currentPage + 1) % banners.length;
       _pageController.animateToPage(
@@ -49,7 +49,7 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
   @override
   Widget build(BuildContext context) {
     final bannersAsync = ref.watch(homePromoBannersProvider);
-    final banners = bannersAsync.value ?? defaultFunMelaBanners;
+    final banners = bannersAsync.value ?? defaultFunStarBanners;
 
     return Column(
       children: [

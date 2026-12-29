@@ -1,4 +1,4 @@
-name: Build FunMela Android APK
+name: Build Fun Star Android APK
 
 on:
   push:
@@ -48,15 +48,15 @@ jobs:
           APP_VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
           echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
           mkdir -p release-apks
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-apks/FunMela-v${APP_VER}-arm64-release.apk"
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release-apks/FunMela-v${APP_VER}-armv7a-release.apk"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "release-apks/FunMela-v${APP_VER}-x86_64-release.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-apks/Fun Star-v${APP_VER}-arm64-release.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release-apks/Fun Star-v${APP_VER}-armv7a-release.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "release-apks/Fun Star-v${APP_VER}-x86_64-release.apk"
           ls -lh release-apks/
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: FunMela-v${{ steps.version.outputs.app_version }}-APKs
+          name: Fun Star-v${{ steps.version.outputs.app_version }}-APKs
           path: release-apks/*.apk
           retention-days: 30
 
@@ -64,9 +64,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.app_version }}
-          name: FunMela v${{ steps.version.outputs.app_version }}
+          name: Fun Star v${{ steps.version.outputs.app_version }}
           body: |
-            Automated Android Release APK build for **FunMela v${{ steps.version.outputs.app_version }}**.
-            - Recommended for most modern Android phones: `FunMela-v${{ steps.version.outputs.app_version }}-arm64-release.apk`
+            Automated Android Release APK build for **Fun Star v${{ steps.version.outputs.app_version }}**.
+            - Recommended for most modern Android phones: `Fun Star-v${{ steps.version.outputs.app_version }}-arm64-release.apk`
           files: release-apks/*.apk
           make_latest: true

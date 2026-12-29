@@ -12,8 +12,8 @@ import '../../auth/presentation/auth_providers.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
-/// Original FunMela Full Profile Showcase Screen (`/profile/detail`).
-/// Designed in FunMela's Midnight-Aurora Indigo-Cyan aesthetic with:
+/// Original Fun Star Full Profile Showcase Screen (`/profile/detail`).
+/// Designed in Fun Star's Midnight-Aurora Indigo-Cyan aesthetic with:
 /// Cover Photo picker, About Me, Family Club, CP Partner card, Close Friends (0/9),
 /// Photo Album upload, Entrance Vehicle, Avatar Frames, Honor Medals, and Gift Wall.
 class ProfileDetailScreen extends ConsumerStatefulWidget {

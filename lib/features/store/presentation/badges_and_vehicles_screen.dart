@@ -9,7 +9,7 @@ import '../../profile/presentation/profile_customization_provider.dart';
 import 'animated_store_previews.dart';
 import 'badge_detail_screen.dart';
 
-/// FunMela Store: Luxury Badges Hall, Animated Profile Frames & Animated Entrance Vehicles.
+/// Fun Star Store: Luxury Badges Hall, Animated Profile Frames & Animated Entrance Vehicles.
 class BadgesAndVehiclesScreen extends ConsumerStatefulWidget {
   const BadgesAndVehiclesScreen({super.key});
 
@@ -201,7 +201,7 @@ class _BadgesAndVehiclesScreenState
     final authUser = ref.watch(authControllerProvider).user;
     final displayName = custom.customDisplayName?.trim().isNotEmpty == true
         ? custom.customDisplayName!
-        : (authUser?.displayName ?? 'FunMela User');
+        : (authUser?.displayName ?? 'Fun Star User');
     final visibleBadges =
         BadgesAndVehiclesCatalog.byCategory(_selectedBadgeCategory);
 
@@ -216,7 +216,7 @@ class _BadgesAndVehiclesScreenState
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
         title: const Text(
-          'FunMela স্টোর',
+          'Fun Star স্টোর',
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
         ),
         actions: [

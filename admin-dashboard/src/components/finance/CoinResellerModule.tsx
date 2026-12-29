@@ -256,7 +256,7 @@ export function CoinResellerModule() {
             Coin Reseller & Official Seller Management
           </h1>
           <p className="text-sm text-purple-100/85 mt-1">
-            Add official coin resellers, sell wholesale coins to them with tier discounts, and let them transfer coins to FunMela users.
+            Add official coin resellers, sell wholesale coins to them with tier discounts, and let them transfer coins to Fun Star users.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">

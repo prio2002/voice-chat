@@ -8,7 +8,7 @@ import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/user_settings_service.dart';
 
-/// Main FunMela Settings Screen matching the clean modern mobile settings layout:
+/// Main Fun Star Settings Screen matching the clean modern mobile settings layout:
 /// Account, SVIP Settings, Privacy Settings, Clean Cache, Legal/About/Contact, Logout.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -451,7 +451,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'Term of Service',
                   onTap: () => _openTextPage(
                     'Term of Service',
-                    'FunMela Terms of Service\n\n'
+                    'Fun Star Terms of Service\n\n'
                         '1. Respect all voice room hosts, speakers, and listeners.\n'
                         '2. Diamonds are virtual in-app currency and non-transferable.\n'
                         '3. Harassment, hate speech, or fraud results in account suspension.\n'
@@ -463,7 +463,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'Privacy Policy',
                   onTap: () => _openTextPage(
                     'Privacy Policy',
-                    'FunMela Privacy Policy\n\n'
+                    'Fun Star Privacy Policy\n\n'
                         '• We collect only the profile details you provide (name, email, phone, photo).\n'
                         '• Voice audio is streamed in real time and never sold to third parties.\n'
                         '• You can update your email, phone, password, or request deletion anytime.',
@@ -474,7 +474,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'Community Policy',
                   onTap: () => _openTextPage(
                     'Community Policy',
-                    'FunMela Community Guidelines\n\n'
+                    'Fun Star Community Guidelines\n\n'
                         '• Keep voice rooms welcoming, fun, and safe for everyone.\n'
                         '• Zero tolerance for spam, scams, or abusive behavior.\n'
                         '• Report violating users or rooms directly to our moderation team.',
@@ -485,8 +485,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'About Us',
                   onTap: () => _openTextPage(
                     'About Us',
-                    'FunMela — Social Voice Chat & Gaming Platform\n\n'
-                        'Version: 1.0.13 (Build 113)\n'
+                    'Fun Star — Social Voice Chat & Gaming Platform\n\n'
+                        'Version: 1.0.14 (Build 114)\n'
                         'Connect with friends through live voice rooms, Ludo games, Moments, animated 3D frames & vehicles, and virtual gifts.',
                   ),
                 ),
@@ -494,7 +494,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _SettingsRow(
                   title: 'App Version',
                   trailing: const Text(
-                    'v1.0.13 (Latest)',
+                    'v1.0.14 (Latest)',
                     style: TextStyle(
                       color: Color(0xFF10B981),
                       fontSize: 13.5,
@@ -504,7 +504,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('আপনি FunMela-এর সর্বশেষ ভার্সন v1.0.13 ব্যবহার করছেন!'),
+                        content: Text('আপনি Fun Star-এর সর্বশেষ ভার্সন v1.0.14 ব্যবহার করছেন!'),
                       ),
                     );
                   },
@@ -514,7 +514,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'Contact Us',
                   onTap: () => _openTextPage(
                     'Contact Us',
-                    'Need help with your FunMela account?\n\n'
+                    'Need help with your Fun Star account?\n\n'
                         '• Support Email: support@funmela.app\n'
                         '• Response Time: Within 24 hours\n'
                         '• Available for account recovery, payments, and safety reports.',
@@ -866,7 +866,7 @@ class AccountSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(userSettingsProvider);
     final user = ref.watch(authControllerProvider).user;
-    final displayName = user?.displayName ?? 'FunMela User';
+    final displayName = user?.displayName ?? 'Fun Star User';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F5F7),

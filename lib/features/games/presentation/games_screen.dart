@@ -10,7 +10,7 @@ import '../../../core/widgets/myvoice_neon_header.dart';
 import 'ludo_mode_lobby_screen.dart';
 import 'playable_ludo_sheet.dart';
 
-/// Original FunMela 3D-Illustrated Games & Ludo Lobby (লুডু / খেলা).
+/// Original Fun Star 3D-Illustrated Games & Ludo Lobby (লুডু / খেলা).
 /// Features custom 3D artwork, interactive entry fee selector, playable Ludo
 /// (1 vs 1 & 4-Player), playable Lucky Spin & Tic-Tac-Toe, and live 17-language support.
 class GamesScreen extends ConsumerStatefulWidget {
@@ -184,7 +184,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
                 slivers: [
                   // 1. Custom Neon Concert Wave Header with Ludo / Games Tabs
                   SliverToBoxAdapter(
-                    child: FunMelaNeonHeader(
+                    child: MyVoiceNeonHeader(
                       tabs: [strings.t('ludo'), strings.t('games')],
                       selectedIndex: _selectedSubTab,
                       onTabSelected: (i) => setState(() => _selectedSubTab = i),
@@ -574,7 +574,7 @@ class _GamesScreenState extends ConsumerState<GamesScreen> {
         const SizedBox(height: 14),
         _ArcadeGameBanner(
           title: 'Tic-Tac-Toe Arena',
-          subtitle: 'Play quick X vs O match against FunMela AI (+150 Coins)',
+          subtitle: 'Play quick X vs O match against Fun Star AI (+150 Coins)',
           icon: Icons.grid_3x3_rounded,
           colors: const [Color(0xFFEC4899), Color(0xFF8B5CF6)],
           ctaLabel: 'Play',

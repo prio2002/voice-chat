@@ -15,7 +15,7 @@ import '../../tasks/presentation/daily_tasks_screen.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
-/// FunMela Profile Screen matching the exact Mint-Teal & Crisp White layout:
+/// Fun Star Profile Screen matching the exact Mint-Teal & Crisp White layout:
 /// Soft mint gradient header, avatar + name + copyable ID pill + chevron,
 /// 3-column stats row (Followers / Following / Visitors),
 /// 11-item primary white card, and 3-item utility card (Language / Feedback / Settings).
@@ -47,7 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       numericId: numericId,
       displayName: custom.customDisplayName ??
           authUser?.displayName ??
-          'FunMela User',
+          'Fun Star User',
       username: authUser?.username ?? 'funmela_user',
       bio: custom.customBio ?? '',
       countryCode: currency.countryCode,

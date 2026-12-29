@@ -9,7 +9,7 @@ import '../../profile/presentation/profile_customization_provider.dart';
 import 'animated_store_previews.dart';
 import 'badge_detail_screen.dart';
 
-/// FunMela "My Items" (আমার আইটেম / Backpack) screen where users view,
+/// Fun Star "My Items" (আমার আইটেম / Backpack) screen where users view,
 /// preview, and equip all their owned Profile Frames, Vehicles, Badges & Themes.
 class MyItemsScreen extends ConsumerStatefulWidget {
   const MyItemsScreen({super.key});
@@ -40,7 +40,7 @@ class _MyItemsScreenState extends ConsumerState<MyItemsScreen>
     final authUser = ref.watch(authControllerProvider).user;
     final displayName = custom.customDisplayName?.trim().isNotEmpty == true
         ? custom.customDisplayName!
-        : (authUser?.displayName ?? 'FunMela User');
+        : (authUser?.displayName ?? 'Fun Star User');
     final initials = displayName.trim().isNotEmpty
         ? displayName.trim()[0].toUpperCase()
         : 'F';

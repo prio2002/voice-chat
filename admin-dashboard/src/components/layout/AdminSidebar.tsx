@@ -62,12 +62,12 @@ export function AdminSidebar({
         <div className="flex items-center gap-3">
           <img
             src="./logo.png"
-            alt="FunMela Logo"
+            alt="Fun Star Logo"
             className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-[#7138F5]/40"
           />
           <div>
             <div className="font-extrabold text-lg leading-tight tracking-tight">
-              FunMela
+              Fun Star
             </div>
             <div className="text-[11px] text-purple-200/75 font-medium">
               Admin Panel

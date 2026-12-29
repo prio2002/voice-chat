@@ -8,7 +8,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../profile/presentation/profile_customization_provider.dart';
 import '../data/social_rankings_store.dart';
 
-/// Original FunMela Family Honor Screen — Cyber-Amethyst & Gold stage,
+/// Original Fun Star Family Honor Screen — Cyber-Amethyst & Gold stage,
 /// animated hexagonal crest, This Week / Last Week / Reward tabs,
 /// live countdown, and real Create My Family action.
 class FamilyHonorScreen extends ConsumerStatefulWidget {
@@ -91,7 +91,7 @@ class _FamilyHonorScreenState extends ConsumerState<FamilyHonorScreen>
                 decoration: InputDecoration(
                   labelText: 'Family Name',
                   labelStyle: const TextStyle(color: Colors.white70),
-                  hintText: 'e.g. Royal FunMela Club',
+                  hintText: 'e.g. Royal Fun Star Club',
                   hintStyle: const TextStyle(color: Colors.white38),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.08),

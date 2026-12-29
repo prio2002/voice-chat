@@ -7,7 +7,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../profile/domain/user_profile_model.dart';
 import '../data/invite_friends_service.dart';
 
-/// Royal 3D Dynamic "Invite Friends & Earn Diamonds" screen for FunMela.
+/// Royal 3D Dynamic "Invite Friends & Earn Diamonds" screen for Fun Star.
 class InviteFriendsScreen extends ConsumerStatefulWidget {
   const InviteFriendsScreen({super.key});
 
@@ -50,7 +50,7 @@ class _InviteFriendsScreenState extends ConsumerState<InviteFriendsScreen>
 
   void _openShareSheet(InviteFriendsState inviteState) {
     final shareText =
-        '🎉 FunMela ভয়েস চ্যাট ও লুডু অ্যাপে আমার সাথে জয়েন করো!\n'
+        '🎉 Fun Star ভয়েস চ্যাট ও লুডু অ্যাপে আমার সাথে জয়েন করো!\n'
         'আমার ইনভাইট কোড: ${inviteState.inviteCode}\n'
         'জয়েন করলেই পাবে +200 💎 ফ্রি ডায়মন্ড বোনাস!\n'
         'লিংক: ${inviteState.inviteLink}';

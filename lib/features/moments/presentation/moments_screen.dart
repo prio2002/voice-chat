@@ -48,7 +48,7 @@ class _MomentPost {
   bool isLiked = false;
 }
 
-/// FunMela Moments Social Photo Feed (মুহূর্ত) — starts clean with zero demo posts.
+/// Fun Star Moments Social Photo Feed (মুহূর্ত) — starts clean with zero demo posts.
 /// Real users upload photos, captions, and comments directly.
 class MomentsScreen extends ConsumerStatefulWidget {
   const MomentsScreen({super.key});
@@ -360,7 +360,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                         final custom = ref.read(profileCustomizationProvider);
                         final authorName = custom.customDisplayName ??
                             authUser?.displayName ??
-                            'FunMela User';
+                            'Fun Star User';
                         setState(() {
                           _posts.insert(
                             0,
@@ -435,7 +435,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                   Navigator.of(sheetContext).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Post reported to FunMela moderators.'),
+                      content: Text('Post reported to Fun Star moderators.'),
                     ),
                   );
                 },
@@ -463,7 +463,7 @@ class _MomentsScreenState extends ConsumerState<MomentsScreen> {
                 slivers: [
                   // 1. Custom Neon Concert Wave Header with Following / Featured
                   SliverToBoxAdapter(
-                    child: FunMelaNeonHeader(
+                    child: MyVoiceNeonHeader(
                       tabs: [strings.t('following'), strings.t('featured')],
                       selectedIndex: _selectedTab,
                       onTabSelected: (i) => setState(() => _selectedTab = i),

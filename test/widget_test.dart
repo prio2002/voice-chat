@@ -29,7 +29,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // 1. Splash screen renders cleanly
-    expect(find.text('FunMela'), findsOneWidget);
+    expect(find.text('Fun Star'), findsOneWidget);
     expect(find.text('শুরু করুন'), findsOneWidget);
 
     // 2. Navigate to Welcome screen

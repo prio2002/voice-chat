@@ -11,7 +11,7 @@ import '../domain/voice_room_models.dart';
 import 'voice_room_providers.dart';
 import 'widgets/room_customization_sheets.dart';
 
-/// Original FunMela Midnight-Aurora Live Voice Room Screen.
+/// Original Fun Star Midnight-Aurora Live Voice Room Screen.
 ///
 /// Features full-bleed selectable room themes, 8 glowing speaker seats,
 /// Room Bonus & Club pills, PK Battle modal, editable Room Announcement,
@@ -228,7 +228,7 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> {
       speakerCount: 0,
       roomLevel: 1,
       badgeTag: 'LIVE',
-      description: 'Live voice room on FunMela.',
+      description: 'Live voice room on Fun Star.',
     );
   }
 

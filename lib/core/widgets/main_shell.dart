@@ -7,7 +7,7 @@ import '../../features/room/presentation/voice_room_providers.dart';
 import '../l10n/app_languages.dart';
 import '../theme/app_colors.dart';
 
-/// Original FunMela Royal Amethyst & Gold Velvet 3D Medallion Footer.
+/// Original Fun Star Royal Amethyst & Gold Velvet 3D Medallion Footer.
 ///
 /// Full-width luxury silk-wave bottom bar with a shimmering golden top rim,
 /// custom 3D-styled gemstone medallion icons, elevated active golden crest,

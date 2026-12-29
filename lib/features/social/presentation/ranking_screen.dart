@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../auth/data/test_users_registry.dart';
 import '../../room/presentation/voice_room_providers.dart';
 
-/// Original FunMela Royal Amethyst & Gold Ranking Screen (Wealth, Charm, Rooms).
+/// Original Fun Star Royal Amethyst & Gold Ranking Screen (Wealth, Charm, Rooms).
 class RankingScreen extends ConsumerStatefulWidget {
   const RankingScreen({super.key});
 

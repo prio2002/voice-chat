@@ -63,7 +63,7 @@ const INITIAL_CATALOG: CosmeticAssetItem[] = [
   {
     id: 'asset-badge-2',
     assetType: 'badge',
-    title: 'আই লাভ FunMela',
+    title: 'আই লাভ Fun Star',
     subCategory: 'একটিভ (Active)',
     description: 'Daily active check-in badge',
     imageUrl: './logo.png',
@@ -175,7 +175,7 @@ const INITIAL_CATALOG: CosmeticAssetItem[] = [
   {
     id: 'asset-banner-1',
     assetType: 'banner',
-    title: 'FunMela Grand Festival Promo',
+    title: 'Fun Star Grand Festival Promo',
     subCategory: 'Home Top Banner',
     description: 'Home screen top promotional carousel banner controlled by Admin',
     imageUrl: './logo.png',

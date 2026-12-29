@@ -53,7 +53,7 @@ export function SystemControlModule() {
 
   // General Settings
   const [general, setGeneral] = useState({
-    appName: 'FunMela',
+    appName: 'Fun Star',
     tagline: 'Grow Bigger Together',
     language: 'English (EN)',
     timezone: 'Asia/Dhaka (GMT+6)',
@@ -288,7 +288,7 @@ export function SystemControlModule() {
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-2 text-2xl">
                 🎙️
               </div>
-              <div className="text-sm font-black">FunMela</div>
+              <div className="text-sm font-black">Fun Star</div>
               <div className="text-[10px] text-purple-200 mt-0.5">Connect. Chat. Play.</div>
             </div>
 
@@ -322,7 +322,7 @@ export function SystemControlModule() {
                 </div>
               </div>
               <a
-                href="https://github.com/prio2002/voice-chat/raw/gh-pages/FunMela-v0.9.1-arm64.apk"
+                href="https://github.com/prio2002/voice-chat/raw/gh-pages/Fun Star-v0.9.1-arm64.apk"
                 target="_blank"
                 rel="noreferrer"
                 className="w-full py-2 rounded-xl bg-[#7138F5] text-white text-xs font-bold hover:bg-[#5E28DC] flex items-center justify-center gap-1.5"
@@ -547,7 +547,7 @@ export function SystemControlModule() {
               <ShieldCheck className="w-8 h-8 text-emerald-300" />
             </div>
             <div>
-              <div className="text-lg font-black">FunMela Security First</div>
+              <div className="text-lg font-black">Fun Star Security First</div>
               <p className="text-xs text-purple-100 mt-0.5">Your data is always safe with us.</p>
               <div className="flex items-center gap-3 flex-wrap mt-2 text-[11px] font-bold text-emerald-300">
                 <span>✓ Advanced Security</span>

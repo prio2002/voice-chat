@@ -52,7 +52,7 @@ class AuthUser {
     return AuthUser(
       id: (json['id'] as String?) ?? '',
       email: (json['email'] as String?) ?? '',
-      displayName: (json['displayName'] as String?) ?? 'FunMela User',
+      displayName: (json['displayName'] as String?) ?? 'Fun Star User',
       username: (json['username'] as String?) ?? 'funmela_user',
       avatarUrl: json['avatarUrl'] as String?,
       bio: (json['bio'] as String?) ?? '',

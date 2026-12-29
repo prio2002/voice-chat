@@ -1,10 +1,10 @@
-/// Centralized, compile-time environment configuration for FunMela.
+/// Centralized, compile-time environment configuration for Fun Star.
 ///
 /// Values are passed via `--dart-define` or `--dart-define-from-file=.env`.
 /// Never store backend secrets (such as Supabase service role keys or Agora
 /// app certificates) in client code.
 abstract final class AppConfig {
-  static const String appName = 'FunMela';
+  static const String appName = 'Fun Star';
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
