@@ -15,10 +15,11 @@ import '../../tasks/presentation/daily_tasks_screen.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 
-/// Fun Star Profile Screen matching the exact Mint-Teal & Crisp White layout:
-/// Soft mint gradient header, avatar + name + copyable ID pill + chevron,
-/// 3-column stats row (Followers / Following / Visitors),
-/// 11-item primary white card, and 3-item utility card (Language / Feedback / Settings).
+/// Fun Star Profile Screen matching the dark emerald-aurora & glowing gold luxury design:
+/// Emerald aurora background with gold sparkles & gold/blue bottom wave,
+/// gold-glow avatar + white name + cyan-bordered ID pill + chevron,
+/// 3-column stats row with vertical hairlines (Followers | Following | Visitors),
+/// 9-item gold-bordered dark navy card, and 3-item gold-bordered utility card.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -27,11 +28,13 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  static const Color _pageBg = Color(0xFFF4F6F8);
-  static const Color _cardBg = Colors.white;
-  static const Color _inkDark = Color(0xFF1A1F2C);
-  static const Color _inkMuted = Color(0xFF8C93A3);
-  static const Color _mintAccent = Color(0xFF18D29B);
+  static const Color _bgDeep = Color(0xFF03111A);
+  static const Color _cardSurface = Color(0xEB0B172B);
+  static const Color _goldBright = Color(0xFFFFD863);
+  static const Color _goldGlow = Color(0xFFF5B82E);
+  static const Color _cyanAccent = Color(0xFF28E7D8);
+  static const Color _textWhite = Color(0xFFF8FAFC);
+  static const Color _textMuted = Color(0xFFCBD5E1);
 
   UserProfileModel _buildProfile() {
     final authUser = ref.watch(authControllerProvider).user;
@@ -45,9 +48,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return UserProfileModel(
       userId: userId,
       numericId: numericId,
-      displayName: custom.customDisplayName ??
-          authUser?.displayName ??
-          'Fun Star User',
+      displayName:
+          custom.customDisplayName ?? authUser?.displayName ?? 'Fun Star User',
       username: authUser?.username ?? 'funmela_user',
       bio: custom.customBio ?? '',
       countryCode: currency.countryCode,
@@ -83,9 +85,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ছবি নির্বাচন করা যায়নি')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ছবি নির্বাচন করা যায়নি')));
     }
   }
 
@@ -103,7 +105,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final current = ref.read(appLanguageProvider);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: _cardBg,
+      backgroundColor: const Color(0xFF0C182D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -116,7 +118,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Text(
                 'Language (ভাষা নির্বাচন করুন)',
                 style: TextStyle(
-                  color: _inkDark,
+                  color: _textWhite,
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                 ),
@@ -133,18 +135,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Text(
                       lang.nativeName,
                       style: const TextStyle(
-                        color: _inkDark,
+                        color: _textWhite,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       lang.region,
-                      style: const TextStyle(color: _inkMuted, fontSize: 12),
+                      style: const TextStyle(color: _textMuted, fontSize: 12),
                     ),
                     trailing: selected
                         ? const Icon(
                             Icons.check_circle_rounded,
-                            color: _mintAccent,
+                            color: _goldBright,
                           )
                         : null,
                     onTap: () {
@@ -166,7 +168,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _cardBg,
+      backgroundColor: const Color(0xFF0C182D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -185,7 +187,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Text(
                 'Feedback',
                 style: TextStyle(
-                  color: _inkDark,
+                  color: _textWhite,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -194,13 +196,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               TextField(
                 controller: ctrl,
                 maxLines: 3,
+                style: const TextStyle(color: _textWhite),
                 decoration: InputDecoration(
                   hintText: 'আপনার মতামত বা সমস্যার কথা লিখুন...',
+                  hintStyle: TextStyle(
+                    color: _textMuted.withValues(alpha: 0.7),
+                  ),
                   filled: true,
-                  fillColor: _pageBg,
+                  fillColor: const Color(0xFF13233F),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(
+                      color: _goldBright.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.14),
+                    ),
                   ),
                 ),
               ),
@@ -215,8 +229,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   );
                 },
                 style: FilledButton.styleFrom(
-                  backgroundColor: _mintAccent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: _goldBright,
+                  foregroundColor: const Color(0xFF14110A),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -237,7 +251,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _openLevelSheet(UserProfileModel profile) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: _cardBg,
+      backgroundColor: const Color(0xFF0C182D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -251,7 +265,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDDE2EA),
+                  color: Colors.white.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -259,7 +273,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Text(
                 'My Level (লেভেল প্রোগ্রেস)',
                 style: TextStyle(
-                  color: _inkDark,
+                  color: _textWhite,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -271,15 +285,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
+                        color: const Color(0xFF102A49),
                         borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF38BDF8)
+                              .withValues(alpha: 0.45),
+                        ),
                       ),
                       child: Column(
                         children: [
                           const Text(
                             'Wealth Level',
                             style: TextStyle(
-                              color: Color(0xFF0369A1),
+                              color: Color(0xFF7DD3FC),
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -288,7 +306,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Text(
                             'Lv.${profile.wealthLevel}',
                             style: const TextStyle(
-                              color: Color(0xFF0C4A6E),
+                              color: _textWhite,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                             ),
@@ -302,15 +320,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFCE7F3),
+                        color: const Color(0xFF2D1635),
                         borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFFF472B6)
+                              .withValues(alpha: 0.45),
+                        ),
                       ),
                       child: Column(
                         children: [
                           const Text(
                             'Charm Level',
                             style: TextStyle(
-                              color: Color(0xFFBE185D),
+                              color: Color(0xFFF9A8D4),
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -319,7 +341,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Text(
                             'Lv.${profile.charmLevel}',
                             style: const TextStyle(
-                              color: Color(0xFF831843),
+                              color: _textWhite,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                             ),
@@ -347,222 +369,284 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ? profile.displayName.trim()[0].toUpperCase()
         : 'F';
 
-    return Scaffold(
-      backgroundColor: _pageBg,
-      body: Stack(
-        children: [
-          // Top Mint-Teal Gradient Backdrop (matching reference screenshot)
-          Container(
-            height: 290,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                stops: [0.0, 0.45, 1.0],
-                colors: [
-                  Color(0xFF2CE2AC),
-                  Color(0xFFC5F7E6),
-                  _pageBg,
-                ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _bgDeep,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Full-bleed dark emerald aurora + golden sparkles + gold/blue bottom wave
+            Image.asset(
+              'assets/images/ui/profile_luxury_bg.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (_, _, _) => Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      Color(0xFF063D38),
+                      Color(0xFF041A23),
+                      Color(0xFF030E18),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
 
-          SafeArea(
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 108),
-                  children: [
-                    // 1. User Header Row (Avatar + Name + Copyable ID Pill + Chevron)
-                    InkWell(
-                      onTap: () => context.push(AppRoutes.profileDetail),
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            // Circular Avatar (tap to pick photo)
-                            GestureDetector(
-                              onTap: _pickAvatarPhoto,
-                              child: Container(
-                                width: 68,
-                                height: 68,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    width: 2.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.08),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
+            // Subtle dark vignette for crisp readability of header & cards
+            IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.28, 0.82, 1.0],
+                    colors: [
+                      Colors.black.withValues(alpha: 0.14),
+                      const Color(0xFF03111A).withValues(alpha: 0.35),
+                      const Color(0xFF03111A).withValues(alpha: 0.28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+                    children: [
+                      // 1. User Header Row (Gold-Glow Avatar + White Name + Cyan ID Pill + Chevron)
+                      InkWell(
+                        onTap: () => context.push(AppRoutes.profileDetail),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              // Circular Avatar with Golden Glow Ring (tap to pick photo)
+                              GestureDetector(
+                                onTap: _pickAvatarPhoto,
+                                child: Container(
+                                  width: 70,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFF0E2133),
+                                    border: Border.all(
+                                      color: _goldBright,
+                                      width: 2.6,
                                     ),
-                                  ],
-                                ),
-                                child: ClipOval(
-                                  child: custom.avatarBytes != null
-                                      ? Image.memory(
-                                          custom.avatarBytes!,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Container(
-                                          color: const Color(0xFFE6FBF4),
-                                          child: Center(
-                                            child: Text(
-                                              initials,
-                                              style: const TextStyle(
-                                                color: Color(0xFF0E9F6E),
-                                                fontSize: 26,
-                                                fontWeight: FontWeight.w900,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: _goldGlow.withValues(
+                                          alpha: 0.62,
+                                        ),
+                                        blurRadius: 16,
+                                        spreadRadius: 1.5,
+                                      ),
+                                      BoxShadow(
+                                        color: _goldBright.withValues(
+                                          alpha: 0.32,
+                                        ),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: custom.avatarBytes != null
+                                        ? Image.memory(
+                                            custom.avatarBytes!,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Container(
+                                            decoration: const BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                                colors: [
+                                                  Color(0xFF134E4A),
+                                                  Color(0xFF0B253A),
+                                                ],
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                initials,
+                                                style: const TextStyle(
+                                                  color: _goldBright,
+                                                  fontSize: 27,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
                                               ),
                                             ),
                                           ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+
+                              // Display Name + Cyan-Bordered Glass ID Pill
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      profile.displayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: _textWhite,
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 7),
+                                    GestureDetector(
+                                      onTap: () => _copyId(profile.numericId),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 11,
+                                          vertical: 4.5,
                                         ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF06252E)
+                                              .withValues(alpha: 0.78),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          border: Border.all(
+                                            color: _cyanAccent.withValues(
+                                              alpha: 0.65,
+                                            ),
+                                            width: 1.1,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: _cyanAccent.withValues(
+                                                alpha: 0.18,
+                                              ),
+                                              blurRadius: 8,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Text(
+                                              'ID ',
+                                              style: TextStyle(
+                                                color: _cyanAccent,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text(
+                                              profile.numericId,
+                                              style: const TextStyle(
+                                                color: _textWhite,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: 0.2,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 7),
+                                            Icon(
+                                              Icons.copy_rounded,
+                                              size: 13.5,
+                                              color: _textMuted.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                color: _textWhite,
+                                size: 26,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // 2. 3-Column Stats Row with Vertical Dividers: Followers | Following | Visitors
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: _LuxuryStatColumn(
+                                value: '${profile.followersCount}',
+                                label: 'Followers',
+                              ),
+                            ),
+                            _buildStatDivider(),
+                            Expanded(
+                              flex: 3,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 14),
+                                child: _LuxuryStatColumn(
+                                  value: '${profile.followingCount}',
+                                  label: 'Following',
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 14),
-
-                            // Display Name + ID Pill
+                            _buildStatDivider(),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    profile.displayName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: _inkDark,
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  GestureDetector(
-                                    onTap: () => _copyId(profile.numericId),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.82),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Text(
-                                            'ID ',
-                                            style: TextStyle(
-                                              color: Color(0xFF14B8A6),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          Text(
-                                            profile.numericId,
-                                            style: const TextStyle(
-                                              color: Color(0xFF475569),
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          const Icon(
-                                            Icons.copy_rounded,
-                                            size: 13,
-                                            color: Color(0xFF94A3B8),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              flex: 3,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 14),
+                                child: _LuxuryStatColumn(
+                                  value: '${profile.visitorsCount}',
+                                  label: 'Visitors',
+                                ),
                               ),
                             ),
-
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              color: _inkDark,
-                              size: 26,
-                            ),
+                            const Spacer(flex: 2),
                           ],
                         ),
                       ),
-                    ),
 
-                    const SizedBox(height: 22),
+                      const SizedBox(height: 20),
 
-                    // 2. 3-Column Stats Row: Followers | Following | Visitors
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Row(
+                      // 3. Main Gold-Bordered Dark Navy Feature Card (9 Rows)
+                      _LuxuryGoldCard(
+                        surfaceColor: _cardSurface,
+                        borderColor: _goldBright,
+                        glowColor: _goldGlow,
                         children: [
-                          Expanded(
-                            child: _CleanStatColumn(
-                              value: '${profile.followersCount}',
-                              label: 'Followers',
-                            ),
-                          ),
-                          Expanded(
-                            child: _CleanStatColumn(
-                              value: '${profile.followingCount}',
-                              label: 'Following',
-                            ),
-                          ),
-                          Expanded(
-                            child: _CleanStatColumn(
-                              value: '${profile.visitorsCount}',
-                              label: 'Visitors',
-                            ),
-                          ),
-                          const Spacer(),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // 3. Main White Feature Card (11 Rows — Exact Order & Icons)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: _cardBg,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Column(
-                        children: [
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.account_balance_wallet_rounded,
-                              color: Color(0xFF14C9A4),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.account_balance_wallet_rounded,
+                              colors: [Color(0xFF3BF0FF), Color(0xFF0EA5E9)],
+                              glowColor: Color(0xFF22D3EE),
                             ),
                             title: strings.t('wallet'),
                             onTap: () => context.push(AppRoutes.wallet),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.monetization_on_rounded,
-                              color: Color(0xFF22C55E),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.monetization_on_rounded,
+                              colors: [Color(0xFF34F585), Color(0xFF16A34A)],
+                              glowColor: Color(0xFF22C55E),
                             ),
                             title: 'Earn Cash',
                             onTap: () => Navigator.of(context).push(
@@ -571,45 +655,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          _MintMenuRow(
-                            leading: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF59E0B),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'F',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.group_rounded,
+                              colors: [Color(0xFFFFD84D), Color(0xFFF59E0B)],
+                              glowColor: Color(0xFFFBBF24),
                             ),
                             title: 'Invite Friends',
                             trailingWidget: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                                horizontal: 11,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFEF3C7),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFFE559),
+                                    Color(0xFFF5B718),
+                                  ],
+                                ),
                                 borderRadius: BorderRadius.circular(999),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFF5B82E)
+                                        .withValues(alpha: 0.38),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text('🎁', style: TextStyle(fontSize: 12)),
-                                  SizedBox(width: 4),
+                                  Text('🎁', style: TextStyle(fontSize: 12.5)),
+                                  SizedBox(width: 5),
                                   Text(
                                     'Earn Coins',
                                     style: TextStyle(
-                                      color: Color(0xFFB45309),
-                                      fontSize: 12,
+                                      color: Color(0xFF1F1605),
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -618,30 +701,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                             onTap: () => context.push(AppRoutes.inviteFriends),
                           ),
-                          _MintMenuRow(
+                          _LuxuryMenuRow(
                             leading: Container(
-                              width: 24,
-                              height: 24,
+                              width: 26,
+                              height: 26,
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF1F2937),
-                                    Color(0xFF111827),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(7),
+                                color: const Color(0xFF0A1220),
+                                borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: const Color(0xFFF59E0B),
-                                  width: 1.2,
+                                  color: _goldBright,
+                                  width: 1.5,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _goldGlow.withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
                               child: const Center(
                                 child: Text(
                                   'S',
                                   style: TextStyle(
-                                    color: Color(0xFFFDE047),
+                                    color: _goldBright,
                                     fontWeight: FontWeight.w900,
-                                    fontSize: 13,
+                                    fontSize: 14,
                                   ),
                                 ),
                               ),
@@ -654,54 +738,62 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.military_tech_rounded,
-                              color: Color(0xFF3B82F6),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.military_tech_rounded,
+                              colors: [Color(0xFF56CCFF), Color(0xFF2563EB)],
+                              glowColor: Color(0xFF38BDF8),
                             ),
                             title: 'Medal',
                             onTap: () => context.push(AppRoutes.store),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.workspace_premium_rounded,
-                              color: Color(0xFFF97316),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.verified_user_rounded,
+                              colors: [Color(0xFFFFC13B), Color(0xFFF97316)],
+                              glowColor: Color(0xFFFB923C),
+                              overlayStar: true,
                             ),
                             title: 'Level',
                             trailingWidget: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 3.5,
+                                horizontal: 11,
+                                vertical: 4.5,
                               ),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                   colors: [
-                                    Color(0xFF0EA5E9),
-                                    Color(0xFF0284C7),
+                                    Color(0xFF258BFF),
+                                    Color(0xFF1D64E8),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: const Color(0xFFFDE047),
-                                  width: 1,
+                                  color: const Color(0xFF67D7FF),
+                                  width: 1.1,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF258BFF)
+                                        .withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.shield_rounded,
-                                    color: Color(0xFFFDE047),
+                                    Icons.favorite_rounded,
+                                    color: _goldBright,
                                     size: 13,
                                   ),
-                                  const SizedBox(width: 4),
+                                  const SizedBox(width: 5),
                                   Text(
                                     'Lv.${profile.wealthLevel}',
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -710,11 +802,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                             onTap: () => _openLevelSheet(profile),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.favorite_rounded,
-                              color: Color(0xFFF43F5E),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.favorite_rounded,
+                              colors: [Color(0xFFFF6296), Color(0xFFE11D48)],
+                              glowColor: Color(0xFFF43F5E),
                             ),
                             title: 'Couple Stars',
                             onTap: () => Navigator.of(context).push(
@@ -723,11 +815,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.groups_rounded,
-                              color: Color(0xFFF59E0B),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.groups_rounded,
+                              colors: [Color(0xFFFFDF5D), Color(0xFFF59E0B)],
+                              glowColor: Color(0xFFFBBF24),
                             ),
                             title: 'Family Honor',
                             trailingText: custom.familyName ?? 'Join Now',
@@ -737,63 +829,55 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          _MintMenuRow(
-                            leading: const Icon(
-                              Icons.shopping_bag_rounded,
-                              color: Color(0xFF8B5CF6),
-                              size: 24,
+                          _LuxuryMenuRow(
+                            leading: const _GlowingIcon(
+                              icon: Icons.shopping_bag_rounded,
+                              colors: [Color(0xFFB37BFF), Color(0xFF7C3AED)],
+                              glowColor: Color(0xFF8B5CF6),
                             ),
                             title: strings.t('store'),
+                            showDivider: false,
                             onTap: () => context.push(AppRoutes.store),
                           ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 16),
 
-                    // 4. Bottom White Utility Card (Language / Feedback / Settings)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: _cardBg,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Column(
+                      // 4. Bottom Gold-Bordered Utility Card (Language / Feedback / Settings)
+                      _LuxuryGoldCard(
+                        surfaceColor: _cardSurface,
+                        borderColor: _goldBright,
+                        glowColor: _goldGlow,
                         children: [
-                          _MintMenuRow(
+                          _LuxuryMenuRow(
                             leading: const Icon(
                               Icons.language_rounded,
-                              color: _inkDark,
-                              size: 23,
+                              color: _textWhite,
+                              size: 24,
                             ),
                             title: strings.t('language'),
                             trailingText: currentLang.nativeName,
+                            trailingTextColor: _textWhite,
                             onTap: _openLanguagePicker,
                           ),
-                          _MintMenuRow(
+                          _LuxuryMenuRow(
                             leading: const Icon(
                               Icons.mail_outline_rounded,
-                              color: _inkDark,
-                              size: 23,
+                              color: _textWhite,
+                              size: 24,
                             ),
                             title: 'Feedback',
                             onTap: _openFeedbackSheet,
                           ),
-                          _MintMenuRow(
+                          _LuxuryMenuRow(
                             leading: const Icon(
-                              Icons.settings_outlined,
-                              color: _inkDark,
-                              size: 23,
+                              Icons.settings_rounded,
+                              color: _textWhite,
+                              size: 24,
                             ),
                             title: strings.t('settings'),
+                            showDivider: false,
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => const SettingsScreen(),
@@ -802,20 +886,72 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatDivider() {
+    return Container(
+      width: 1,
+      height: 36,
+      color: Colors.white.withValues(alpha: 0.25),
+    );
+  }
+}
+
+class _LuxuryGoldCard extends StatelessWidget {
+  const _LuxuryGoldCard({
+    required this.surfaceColor,
+    required this.borderColor,
+    required this.glowColor,
+    required this.children,
+  });
+
+  final Color surfaceColor;
+  final Color borderColor;
+  final Color glowColor;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: borderColor, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: glowColor.withValues(alpha: 0.36),
+            blurRadius: 16,
+            spreadRadius: 0.5,
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.5),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(children: children),
+        ),
       ),
     );
   }
 }
 
-class _CleanStatColumn extends StatelessWidget {
-  const _CleanStatColumn({required this.value, required this.label});
+class _LuxuryStatColumn extends StatelessWidget {
+  const _LuxuryStatColumn({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -828,8 +964,8 @@ class _CleanStatColumn extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xFF1A1F2C),
-            fontSize: 18,
+            color: Colors.white,
+            fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -838,9 +974,9 @@ class _CleanStatColumn extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Color(0xFF8C93A3),
-            fontSize: 12.5,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.78),
+            fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -849,65 +985,134 @@ class _CleanStatColumn extends StatelessWidget {
   }
 }
 
-class _MintMenuRow extends StatelessWidget {
-  const _MintMenuRow({
+class _GlowingIcon extends StatelessWidget {
+  const _GlowingIcon({
+    required this.icon,
+    required this.colors,
+    required this.glowColor,
+    this.overlayStar = false,
+  });
+
+  final IconData icon;
+  final List<Color> colors;
+  final Color glowColor;
+  final bool overlayStar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: glowColor.withValues(alpha: 0.35),
+            blurRadius: 10,
+            spreadRadius: -1,
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors,
+            ).createShader(bounds),
+            child: Icon(icon, color: Colors.white, size: 26),
+          ),
+          if (overlayStar)
+            const Icon(Icons.star_rounded, color: Colors.white, size: 13),
+        ],
+      ),
+    );
+  }
+}
+
+class _LuxuryMenuRow extends StatelessWidget {
+  const _LuxuryMenuRow({
     required this.leading,
     required this.title,
     required this.onTap,
     this.trailingText,
+    this.trailingTextColor,
     this.trailingWidget,
+    this.showDivider = true,
   });
 
   final Widget leading;
   final String title;
   final VoidCallback onTap;
   final String? trailingText;
+  final Color? trailingTextColor;
   final Widget? trailingWidget;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            SizedBox(width: 28, child: Center(child: leading)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF1A1F2C),
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: onTap,
+          splashColor: const Color(0xFFFFD863).withValues(alpha: 0.10),
+          highlightColor: Colors.white.withValues(alpha: 0.05),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(
+              children: [
+                SizedBox(width: 30, child: Center(child: leading)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFF8FAFC),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            if (trailingWidget != null) ...[
-              trailingWidget!,
-              const SizedBox(width: 6),
-            ] else if (trailingText != null) ...[
-              Text(
-                trailingText!,
-                style: const TextStyle(
-                  color: Color(0xFF94A3B8),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
+                if (trailingWidget != null) ...[
+                  trailingWidget!,
+                  const SizedBox(width: 8),
+                ] else if (trailingText != null) ...[
+                  Text(
+                    trailingText!,
+                    style: TextStyle(
+                      color:
+                          trailingTextColor ??
+                          Colors.white.withValues(alpha: 0.85),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.9),
+                  size: 22,
                 ),
-              ),
-              const SizedBox(width: 4),
-            ],
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: Color(0xFFCBD5E1),
-              size: 20,
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        if (showDivider)
+          Divider(
+            height: 0.7,
+            thickness: 0.7,
+            indent: 18,
+            endIndent: 18,
+            color: Colors.white.withValues(alpha: 0.09),
+          ),
+      ],
     );
   }
 }
