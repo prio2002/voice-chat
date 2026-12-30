@@ -57,9 +57,8 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
         MaterialPageRoute<void>(builder: (_) => const FamilyHonorScreen()),
       );
     } else {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const RankingScreen()),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
     }
   }
 
@@ -70,195 +69,243 @@ class _HomePromoSectionState extends ConsumerState<HomePromoSection> {
 
     return Column(
       children: [
-        // 1. Full-Art 6-Banner Auto-Scrolling Promotional Carousel
-        SizedBox(
-          height: 126,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            children: [
-              PageView.builder(
-                controller: _pageController,
-                itemCount: banners.length,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (context, index) {
-                  final item = banners[index];
-                  return GestureDetector(
-                    onTap: () => _handleBannerTap(index),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: item.gradientColors,
+        // 1. Dark Emerald Aurora Top Band with Gold-Bordered 6-Banner Carousel
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF031520), Color(0xFF04242C), Color(0xFF04222B)],
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+          child: SizedBox(
+            height: 132,
+            child: Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                PageView.builder(
+                  controller: _pageController,
+                  itemCount: banners.length,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  itemBuilder: (context, index) {
+                    final item = banners[index];
+                    return GestureDetector(
+                      onTap: () => _handleBannerTap(index),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 3,
+                          vertical: 4,
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.16),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: item.gradientColors,
                           ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            // Full-bleed illustrated banner artwork
-                            if (item.imageUrl != null &&
-                                item.imageUrl!.isNotEmpty)
-                              Image.network(
-                                item.imageUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) =>
-                                    const SizedBox.shrink(),
-                              )
-                            else if (item.assetImage != null &&
-                                item.assetImage!.isNotEmpty)
-                              Image.asset(
-                                item.assetImage!,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.centerRight,
-                                errorBuilder: (_, _, _) =>
-                                    const SizedBox.shrink(),
-                              ),
-
-                            // Subtle left-side scrim so 3D gold headline text pops cleanly
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: [
-                                    item.gradientColors.first
-                                        .withValues(alpha: 0.88),
-                                    item.gradientColors.first
-                                        .withValues(alpha: 0.45),
-                                    Colors.transparent,
-                                  ],
-                                  stops: const [0.0, 0.52, 0.85],
-                                ),
-                              ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: const Color(0xFFFFE57F),
+                            width: 1.8,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFF5B82E)
+                                  .withValues(alpha: 0.45),
+                              blurRadius: 14,
+                              spreadRadius: 0.5,
                             ),
-
-                            // Bold 3D Gold Headline & Schedule Strip (left-aligned like reference)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 120, 20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _Gold3dBannerHeadline(text: item.title),
-                                  const SizedBox(height: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.32),
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: const Color(0xFFFDE68A)
-                                            .withValues(alpha: 0.38),
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      item.scheduleText ?? item.subtitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Color(0xFFFFF3C4),
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.3,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16.2),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (item.imageUrl != null &&
+                                  item.imageUrl!.isNotEmpty)
+                                Image.network(
+                                  item.imageUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                )
+                              else if (item.assetImage != null &&
+                                  item.assetImage!.isNotEmpty)
+                                Image.asset(
+                                  item.assetImage!,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.centerRight,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
 
-              // Crisp White Carousel Dot Indicators
-              Positioned(
-                bottom: 8,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(banners.length, (i) {
-                    final active = i == _currentPage;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: active ? 16 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: active
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(999),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      const Color(0xFF041C24)
+                                          .withValues(alpha: 0.88),
+                                      const Color(0xFF041C24)
+                                          .withValues(alpha: 0.45),
+                                      Colors.transparent,
+                                    ],
+                                    stops: const [0.0, 0.54, 0.86],
+                                  ),
+                                ),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  10,
+                                  118,
+                                  20,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _Gold3dBannerHeadline(text: item.title),
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF041720)
+                                            .withValues(alpha: 0.72),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFE57F)
+                                              .withValues(alpha: 0.65),
+                                          width: 0.9,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        item.scheduleText ?? item.subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Color(0xFFFFF8DC),
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     );
-                  }),
+                  },
+                ),
+
+                // Golden Active Dot Indicators
+                Positioned(
+                  bottom: 10,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(banners.length, (i) {
+                      final active = i == _currentPage;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: active ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? const Color(0xFFFFDE4A)
+                              : Colors.white.withValues(alpha: 0.50),
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: active
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFFF5B82E)
+                                        .withValues(alpha: 0.6),
+                                    blurRadius: 6,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // 2. Three Double-Bordered Glossy Cards on Crisp Light Surface
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: _PhotoShowcaseCard(
+                  title: 'Ranking',
+                  icon: Icons.emoji_events_rounded,
+                  iconColor: const Color(0xFFFFD84D),
+                  borderColor: const Color(0xFF60A5FA),
+                  colors: const [Color(0xFF1D7BFF), Color(0xFF0A43DE)],
+                  visual: const _RankingAvatarsVisual(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RankingScreen(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PhotoShowcaseCard(
+                  title: 'Family Honor',
+                  icon: Icons.groups_rounded,
+                  iconColor: const Color(0xFFFFD84D),
+                  borderColor: const Color(0xFFC084FC),
+                  colors: const [Color(0xFF8B2CF5), Color(0xFF4C1D95)],
+                  visual: const _FamilyAvatarsVisual(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FamilyHonorScreen(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PhotoShowcaseCard(
+                  title: 'Couple Stars',
+                  icon: Icons.favorite_rounded,
+                  iconColor: const Color(0xFFFFB3D9),
+                  borderColor: const Color(0xFFF472B6),
+                  colors: const [Color(0xFFFF2E88), Color(0xFFD61364)],
+                  visual: const _CoupleAvatarsVisual(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CpFriendStarScreen(),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // 2. Three Photo-Rich Interactive Cards: Ranking | Family Honor | Couple Stars
-        Row(
-          children: [
-            Expanded(
-              child: _PhotoShowcaseCard(
-                title: 'Ranking',
-                colors: const [Color(0xFF28E5B8), Color(0xFF14C2D8)],
-                visual: const _RankingAvatarsVisual(),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const RankingScreen(),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: _PhotoShowcaseCard(
-                title: 'Family Honor',
-                colors: const [Color(0xFFFFDA66), Color(0xFFFFB533)],
-                visual: const _FamilyAvatarsVisual(),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const FamilyHonorScreen(),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: _PhotoShowcaseCard(
-                title: 'Couple Stars',
-                colors: const [Color(0xFFF65FE7), Color(0xFFEC4899)],
-                visual: const _CoupleAvatarsVisual(),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CpFriendStarScreen(),
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ],
     );
@@ -296,11 +343,7 @@ class _Gold3dBannerHeadline extends StatelessWidget {
           shaderCallback: (bounds) => const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFFBEB),
-              Color(0xFFFDE047),
-              Color(0xFFF59E0B),
-            ],
+            colors: [Color(0xFFFFFBEB), Color(0xFFFDE047), Color(0xFFF59E0B)],
           ).createShader(bounds),
           child: Text(
             text,
@@ -324,12 +367,18 @@ class _Gold3dBannerHeadline extends StatelessWidget {
 class _PhotoShowcaseCard extends StatelessWidget {
   const _PhotoShowcaseCard({
     required this.title,
+    required this.icon,
+    required this.iconColor,
+    required this.borderColor,
     required this.colors,
     required this.visual,
     required this.onTap,
   });
 
   final String title;
+  final IconData icon;
+  final Color iconColor;
+  final Color borderColor;
   final List<Color> colors;
   final Widget visual;
   final VoidCallback onTap;
@@ -339,72 +388,89 @@ class _PhotoShowcaseCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 108,
+        height: 106,
+        padding: const EdgeInsets.all(2.2),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: colors,
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: borderColor.withValues(alpha: 0.78),
+            width: 1.4,
           ),
-          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: colors.last.withValues(alpha: 0.28),
+              color: colors.last.withValues(alpha: 0.25),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            children: [
-              // Subtle light-beam sheen matching the reference cards
-              Positioned(
-                top: -12,
-                left: 14,
-                right: 14,
-                height: 46,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.24),
-                        Colors.transparent,
-                      ],
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: colors,
+            ),
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -12,
+                  left: 12,
+                  right: 12,
+                  height: 44,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.24),
+                          Colors.transparent,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-              ),
 
-              // Title + Photo Visual
-              Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 7, left: 4, right: 4),
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.2,
-                        shadows: [
-                          Shadow(color: Colors.black26, blurRadius: 4),
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(icon, color: iconColor, size: 15),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.1,
+                                shadows: [
+                                  Shadow(color: Colors.black26, blurRadius: 4),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                  Expanded(child: visual),
-                ],
-              ),
-            ],
+                    Expanded(child: visual),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -412,202 +478,109 @@ class _PhotoShowcaseCard extends StatelessWidget {
   }
 }
 
-/// Card 1: Ranking — Real profile photos with TOP2 (blue), TOP1 (gold), TOP3 (pink) ribbons + peeking lower row.
+/// Card 1: Ranking — Real profile photos with TOP2 (blue), TOP1 (gold), TOP3 (purple) ribbons.
 class _RankingAvatarsVisual extends StatelessWidget {
   const _RankingAvatarsVisual();
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.hardEdge,
-      alignment: Alignment.topCenter,
-      children: [
-        // Main TOP 2 - TOP 1 - TOP 3 Row
-        Padding(
-          padding: const EdgeInsets.only(top: 4, left: 3, right: 3),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: const [
-              _MiniRibbonAvatar(
-                assetPath: 'assets/images/moments/moment_tanvir.jpg',
-                ribbonText: 'TOP2',
-                ribbonColor: Color(0xFF38BDF8),
-                ringColor: Color(0xFFBAE6FD),
-                radius: 13,
-              ),
-              _MiniRibbonAvatar(
-                assetPath: 'assets/images/moments/moment_rafi.jpg',
-                ribbonText: 'TOP1',
-                ribbonColor: Color(0xFFF59E0B),
-                ringColor: Color(0xFFFDE047),
-                radius: 16,
-              ),
-              _MiniRibbonAvatar(
-                assetPath: 'assets/images/moments/moment_nadia.jpg',
-                ribbonText: 'TOP3',
-                ribbonColor: Color(0xFFC084FC),
-                ringColor: Color(0xFFF5D0FE),
-                radius: 13,
-              ),
-            ],
-          ),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: const [
+            _MiniRibbonAvatar(
+              assetPath: 'assets/images/moments/moment_tanvir.jpg',
+              ribbonText: 'TOP2',
+              ribbonColor: Color(0xFF0EA5E9),
+              ringColor: Color(0xFFBAE6FD),
+              radius: 13.5,
+            ),
+            _MiniRibbonAvatar(
+              assetPath: 'assets/images/moments/moment_rafi.jpg',
+              ribbonText: 'TOP1',
+              ribbonColor: Color(0xFFF59E0B),
+              ringColor: Color(0xFFFDE047),
+              radius: 16,
+            ),
+            _MiniRibbonAvatar(
+              assetPath: 'assets/images/moments/moment_nadia.jpg',
+              ribbonText: 'TOP3',
+              ribbonColor: Color(0xFFA855F7),
+              ringColor: Color(0xFFF5D0FE),
+              radius: 13.5,
+            ),
+          ],
         ),
-
-        // Subtle second podium row peeking along the bottom edge (just like reference)
-        Positioned(
-          bottom: -14,
-          left: 6,
-          right: 6,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: const [
-              _SimpleMiniPhoto(
-                assetPath: 'assets/images/moments/moment_mehedi.jpg',
-                ringColor: Color(0xFF7DD3FC),
-                radius: 12,
-              ),
-              _SimpleMiniPhoto(
-                assetPath: 'assets/images/moments/moment_sadia.jpg',
-                ringColor: Color(0xFFFDE047),
-                radius: 14,
-              ),
-              _SimpleMiniPhoto(
-                assetPath: 'assets/images/moments/moment_tanvir.jpg',
-                ringColor: Color(0xFFE9D5FF),
-                radius: 12,
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// Card 2: Family Honor — Left emblem badge with TOP1 ribbon + right member profile circles + peeking row.
+/// Card 2: Family Honor — 3 family avatars with centered golden TOP1 pill matching reference.
 class _FamilyAvatarsVisual extends StatelessWidget {
   const _FamilyAvatarsVisual();
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 5, 6, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Family crest box with TOP1 blue ribbon
-              Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFF38BDF8),
-                        width: 1.5,
-                      ),
-                      image: const DecorationImage(
-                        image: AssetImage('assets/images/rooms/adda.jpg'),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF0EA5E9), Color(0xFF2563EB)],
-                        ),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'TOP1',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 7.5,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
+    return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, left: 3, right: 3),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: const [
+                _SimpleMiniPhoto(
+                  assetPath: 'assets/images/moments/moment_nadia.jpg',
+                  ringColor: Colors.white,
+                  radius: 14,
+                ),
+                _SimpleMiniPhoto(
+                  assetPath: 'assets/images/moments/moment_sadia.jpg',
+                  ringColor: Color(0xFFFDE047),
+                  radius: 15.5,
+                ),
+                _SimpleMiniPhoto(
+                  assetPath: 'assets/images/moments/moment_mehedi.jpg',
+                  ringColor: Colors.white,
+                  radius: 14,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            bottom: 2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFE559), Color(0xFFF5B718)],
+                ),
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 4,
                   ),
                 ],
               ),
-              const SizedBox(width: 6),
-              // Member profile circles
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: const [
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_nadia.jpg',
-                      ringColor: Colors.white,
-                      radius: 11.5,
-                    ),
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_mehedi.jpg',
-                      ringColor: Colors.white,
-                      radius: 11.5,
-                    ),
-                  ],
+              child: const Text(
+                'TOP1',
+                style: TextStyle(
+                  color: Color(0xFF1F1406),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-
-        // Second family row peeking along the bottom edge
-        Positioned(
-          bottom: -10,
-          left: 6,
-          right: 6,
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 24,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFF97316), width: 1.2),
-                  image: const DecorationImage(
-                    image: AssetImage('assets/images/rooms/party.jpg'),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 5),
-              const Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_sadia.jpg',
-                      ringColor: Colors.white,
-                      radius: 10,
-                    ),
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_rafi.jpg',
-                      ringColor: Colors.white,
-                      radius: 10,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -618,84 +591,55 @@ class _CoupleAvatarsVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.hardEdge,
-      alignment: Alignment.topCenter,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: SizedBox(
-            height: 44,
-            child: Stack(
-              alignment: Alignment.center,
+    return Center(
+      child: SizedBox(
+        height: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_rafi.jpg',
-                      ringColor: Color(0xFFFDE047),
-                      radius: 18,
-                      ringWidth: 2.3,
-                    ),
-                    SizedBox(width: 6),
-                    _SimpleMiniPhoto(
-                      assetPath: 'assets/images/moments/moment_nadia.jpg',
-                      ringColor: Color(0xFFFDE047),
-                      radius: 18,
-                      ringWidth: 2.3,
-                    ),
-                  ],
+                _SimpleMiniPhoto(
+                  assetPath: 'assets/images/moments/moment_rafi.jpg',
+                  ringColor: Color(0xFFFDE047),
+                  radius: 19,
+                  ringWidth: 2.3,
                 ),
-                // Center glowing heart crest bridging the couple
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFDE047), Color(0xFFEC4899)],
-                    ),
-                    border: Border.all(color: Colors.white, width: 1.4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFEC4899).withValues(alpha: 0.55),
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.favorite_rounded,
-                    color: Colors.white,
-                    size: 12,
-                  ),
+                SizedBox(width: 6),
+                _SimpleMiniPhoto(
+                  assetPath: 'assets/images/moments/moment_nadia.jpg',
+                  ringColor: Color(0xFFFDE047),
+                  radius: 19,
+                  ringWidth: 2.3,
                 ),
               ],
             ),
-          ),
-        ),
-
-        // Second couple peeking along the bottom edge
-        const Positioned(
-          bottom: -14,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _SimpleMiniPhoto(
-                assetPath: 'assets/images/moments/moment_tanvir.jpg',
-                ringColor: Color(0xFFFDE047),
-                radius: 13,
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFDE047), Color(0xFFEC4899)],
+                ),
+                border: Border.all(color: Colors.white, width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFEC4899).withValues(alpha: 0.55),
+                    blurRadius: 8,
+                  ),
+                ],
               ),
-              SizedBox(width: 8),
-              _SimpleMiniPhoto(
-                assetPath: 'assets/images/moments/moment_sadia.jpg',
-                ringColor: Color(0xFFFDE047),
-                radius: 13,
+              child: const Icon(
+                Icons.favorite_rounded,
+                color: Colors.white,
+                size: 13,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -770,10 +714,7 @@ class _SimpleMiniPhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(ringWidth),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: ringColor,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: ringColor),
       child: CircleAvatar(
         radius: radius,
         backgroundColor: const Color(0xFF3B1A7A),

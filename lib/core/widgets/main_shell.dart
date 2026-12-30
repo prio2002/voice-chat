@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,19 +12,12 @@ import '../theme/app_colors.dart';
 /// Active Indicator, minimalist line icons, unread pink badge on Inbox,
 /// and cyan notification dot on Me — supporting all 17 languages and RTL.
 class MainShell extends ConsumerWidget {
-  const MainShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const MainShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   static const _destinations = [
-    (
-      key: 'home',
-      icon: Icons.graphic_eq_rounded,
-      activeIcon: Icons.graphic_eq_rounded,
-    ),
+    (key: 'home', icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
     (
       key: 'games',
       icon: Icons.sports_esports_outlined,
@@ -39,13 +30,13 @@ class MainShell extends ConsumerWidget {
     ),
     (
       key: 'messages',
-      icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_outline_rounded,
+      icon: Icons.mail_outline_rounded,
+      activeIcon: Icons.mail_rounded,
     ),
     (
       key: 'me',
       icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
     ),
   ];
 
@@ -105,7 +96,6 @@ class MainShell extends ConsumerWidget {
       0,
       _destinations.length - 1,
     );
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final inboxBadgeCount = kEnableShowcaseDemoData ? 2 : 0;
 
     return Scaffold(
@@ -116,7 +106,7 @@ class MainShell extends ConsumerWidget {
           if (keptRoom != null)
             Positioned(
               right: 14,
-              bottom: 94 + bottomInset,
+              bottom: 102 + bottomInset,
               child: _MinimizedRoomFloatingPill(
                 room: keptRoom,
                 onReopen: () {
@@ -128,113 +118,133 @@ class MainShell extends ConsumerWidget {
             ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset + 10),
-        child: Container(
-          height: 70,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(35),
-            border: Border.all(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.55),
-              width: 1.3,
+      bottomNavigationBar: SizedBox(
+        height: 88 + bottomInset,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            // Flowing Golden + Royal Blue Luxury Wave Ribbon along the bottom edge
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 44 + bottomInset,
+              child: IgnorePointer(
+                child: CustomPaint(painter: _BottomGoldBlueWavePainter()),
+              ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 22,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: const Color(0xFF6D28D9).withValues(alpha: 0.22),
-                blurRadius: 16,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(34),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+
+            // Floating Crisp Pure White Pill Dock
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: bottomInset + 14,
               child: Container(
-                color: const Color(0xFF130E24).withValues(alpha: 0.94),
-                padding: const EdgeInsets.all(5),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final count = _destinations.length;
-                    final slotWidth = constraints.maxWidth / count;
-                    final visualIndex =
-                        isRtl ? (count - 1 - currentIndex) : currentIndex;
+                height: 68,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Row(
+                  children: List.generate(_destinations.length, (index) {
+                    final dest = _destinations[index];
+                    final selected = currentIndex == index;
+                    final badgeCount = index == 3 ? inboxBadgeCount : 0;
 
-                    return Stack(
-                      children: [
-                        // Smooth Sliding Glowing Violet-to-Cyan Active Pill
-                        AnimatedPositioned(
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutCubic,
-                          left: visualIndex * slotWidth,
-                          top: 0,
-                          bottom: 0,
-                          width: slotWidth,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFF7B5CFF),
-                                  Color(0xFF3B82F6),
-                                  Color(0xFF00D2FF),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(29),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF00D2FF)
-                                      .withValues(alpha: 0.42),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: const Color(0xFF7B5CFF)
-                                      .withValues(alpha: 0.36),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // 5 Interactive Footer Tabs
-                        Row(
-                          children: List.generate(count, (index) {
-                            final dest = _destinations[index];
-                            final selected = currentIndex == index;
-                            final badgeCount =
-                                index == 3 ? inboxBadgeCount : 0;
-                            final showCyanDot = index == 4;
-
-                            return Expanded(
-                              child: _FloatingPillTabItem(
-                                icon: selected ? dest.activeIcon : dest.icon,
-                                label: strings.t(dest.key),
-                                selected: selected,
-                                badgeCount: badgeCount,
-                                showCyanDot: showCyanDot,
-                                onTap: () => _onSelect(index),
-                              ),
-                            );
-                          }),
-                        ),
-                      ],
+                    return Expanded(
+                      child: _FloatingPillTabItem(
+                        icon: selected ? dest.activeIcon : dest.icon,
+                        label: strings.t(dest.key),
+                        selected: selected,
+                        badgeCount: badgeCount,
+                        onTap: () => _onSelect(index),
+                      ),
                     );
-                  },
+                  }),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _BottomGoldBlueWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final goldWave = Path()
+      ..moveTo(0, size.height * 0.22)
+      ..quadraticBezierTo(
+        size.width * 0.24,
+        size.height * 0.72,
+        size.width * 0.52,
+        size.height * 0.36,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.78,
+        size.height * 0.02,
+        size.width,
+        size.height * 0.32,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(
+      goldWave,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Color(0xFFFFD84D),
+            Color(0xFFF59E0B),
+            Color(0xFFFFE57F),
+            Color(0xFFFACC15),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
+    );
+
+    final blueWave = Path()
+      ..moveTo(size.width * 0.22, size.height)
+      ..quadraticBezierTo(
+        size.width * 0.50,
+        size.height * 0.14,
+        size.width * 0.84,
+        size.height * 0.62,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.94,
+        size.height * 0.78,
+        size.width,
+        size.height * 0.55,
+      )
+      ..lineTo(size.width, size.height)
+      ..close();
+
+    canvas.drawPath(
+      blueWave,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0EA5E9), Color(0xFF1D4ED8), Color(0xFF0369A1)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _FloatingPillTabItem extends StatelessWidget {
@@ -243,7 +253,6 @@ class _FloatingPillTabItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.badgeCount,
-    required this.showCyanDot,
     required this.onTap,
   });
 
@@ -251,12 +260,16 @@ class _FloatingPillTabItem extends StatelessWidget {
   final String label;
   final bool selected;
   final int badgeCount;
-  final bool showCyanDot;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fgColor = selected ? Colors.white : const Color(0xFFA8A3C4);
+    final iconColor = selected
+        ? const Color(0xFFFFC421)
+        : const Color(0xFF0F1D3A);
+    final textColor = selected
+        ? const Color(0xFFE5A100)
+        : const Color(0xFF0F1D3A);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -267,16 +280,25 @@ class _FloatingPillTabItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedScale(
-              scale: selected ? 1.08 : 1.0,
-              duration: const Duration(milliseconds: 220),
+              scale: selected ? 1.12 : 1.0,
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutBack,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Icon(
                     icon,
-                    size: 24,
-                    color: fgColor,
+                    size: 27,
+                    color: iconColor,
+                    shadows: selected
+                        ? [
+                            Shadow(
+                              color: const Color(0xFFFFC421)
+                                  .withValues(alpha: 0.55),
+                              blurRadius: 10,
+                            ),
+                          ]
+                        : null,
                   ),
                   if (badgeCount > 0)
                     Positioned(
@@ -292,15 +314,9 @@ class _FloatingPillTabItem extends StatelessWidget {
                           minHeight: 18,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF3B7F),
+                          color: const Color(0xFFEF233C),
                           borderRadius: BorderRadius.circular(999),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF3B7F)
-                                  .withValues(alpha: 0.55),
-                              blurRadius: 6,
-                            ),
-                          ],
+                          border: Border.all(color: Colors.white, width: 1.2),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -314,43 +330,18 @@ class _FloatingPillTabItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (showCyanDot)
-                    Positioned(
-                      top: -2,
-                      right: -4,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF00D2FF),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00D2FF)
-                                  .withValues(alpha: 0.65),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: fgColor,
+                color: textColor,
                 fontSize: 11,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                letterSpacing: 0.15,
-              ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
           ],
@@ -403,7 +394,11 @@ class _MinimizedRoomFloatingPill extends StatelessWidget {
                   colors: [Color(0xFF1CE2A8), Color(0xFF0FB88A)],
                 ),
               ),
-              child: const Icon(Icons.mic_rounded, color: Colors.white, size: 18),
+              child: const Icon(
+                Icons.mic_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
             ),
             const SizedBox(width: 8),
             ConstrainedBox(

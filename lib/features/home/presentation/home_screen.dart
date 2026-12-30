@@ -246,10 +246,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final rooms = _filterRooms(allRooms, myName);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F9),
+      backgroundColor: const Color(0xFFF5F7FB),
       body: Column(
         children: [
-          // 1. FIXED Top Mint-Teal Header (Mine | Popular + Room & Search Icons)
+          // 1. FIXED Top Dark Emerald Aurora Header (Mine | Popular + Gold Icons)
           MyVoiceNeonHeader(
             tabs: _topTabKeys.map(strings.t).toList(),
             selectedIndex: _selectedTopTab,
@@ -262,83 +262,107 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onTrailingTap: () => context.push(AppRoutes.rooms),
           ),
 
-          // 2. Scrollable Body with Sticky Filter Bar (Recommended | New)
+          // 2. Scrollable Body with Sticky Filter Bar (✨ Popular ✨ | New)
           Expanded(
             child: CustomScrollView(
               slivers: [
-                // Promo Carousel & 3 Cards on seamless fading mint-teal top backdrop
-                SliverToBoxAdapter(
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xFF56E6C6),
-                          Color(0xFFB5F5E7),
-                          Color(0xFFF4F5F9),
-                        ],
-                        stops: [0.0, 0.38, 1.0],
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-                    child: const HomePromoSection(),
-                  ),
-                ),
+                // Gold-bordered Promo Carousel on dark aurora band + 3 Double-Bordered Cards
+                const SliverToBoxAdapter(child: HomePromoSection()),
 
-                // PINNED / FIXED Filter Pills Bar (Recommended | New)
+                // PINNED / FIXED Filter Pills Bar (✨ Popular ✨ | New)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _StickyHomeFilterBarDelegate(
-                    height: 52,
+                    height: 58,
                     child: Container(
-                      color: const Color(0xFFF4F5F9),
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      alignment: Alignment.centerLeft,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _filterIds.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
+                      color: const Color(0xFFF5F7FB),
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                      child: Row(
+                        children: List.generate(_filterIds.length, (index) {
                           final filterId = _filterIds[index];
-                          final label =
-                              (filterId == 'recommended' ||
-                                  filterId == 'new_tag')
-                              ? strings.t(filterId)
+                          final label = filterId == 'recommended'
+                              ? 'Popular'
+                              : filterId == 'new_tag'
+                              ? strings.t('new_tag')
                               : filterId;
                           final selected = _selectedFilter == filterId;
-                          return InkWell(
-                            onTap: () =>
-                                setState(() => _selectedFilter = filterId),
-                            borderRadius: BorderRadius.circular(999),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: index == 0 ? 10 : 0,
                               ),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? const Color(0xFFFFE042)
-                                    : const Color(0xFFE6E8EE),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  color: selected
-                                      ? const Color(0xFF222222)
-                                      : const Color(0xFF666B7A),
-                                  fontSize: 13,
-                                  fontWeight: selected
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _selectedFilter = filterId),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    gradient: selected
+                                        ? const LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Color(0xFFFFF282),
+                                              Color(0xFFFFD43B),
+                                            ],
+                                          )
+                                        : null,
+                                    color: selected ? null : Colors.white,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: selected
+                                          ? const Color(0xFFF5B82E)
+                                          : const Color(0xFFE2E8F0),
+                                      width: selected ? 1.4 : 1.1,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: selected
+                                            ? const Color(0xFFF5B82E)
+                                                  .withValues(alpha: 0.35)
+                                            : Colors.black.withValues(
+                                                alpha: 0.05,
+                                              ),
+                                        blurRadius: selected ? 10 : 6,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (selected) ...[
+                                        const Text(
+                                          '✨',
+                                          style: TextStyle(fontSize: 14),
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      Text(
+                                        label,
+                                        style: TextStyle(
+                                          color: const Color(0xFF141B2D),
+                                          fontSize: 15.5,
+                                          fontWeight: selected
+                                              ? FontWeight.w900
+                                              : FontWeight.w800,
+                                        ),
+                                      ),
+                                      if (selected) ...[
+                                        const SizedBox(width: 6),
+                                        const Text(
+                                          '✨',
+                                          style: TextStyle(fontSize: 14),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           );
-                        },
+                        }),
                       ),
                     ),
                   ),

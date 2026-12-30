@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Fresh Mint-Teal Gradient Header matching the exact Fun Star reference design:
-/// - Smooth emerald-mint to soft white-mint gradient backdrop
-/// - Clean white outlined leading room icon & trailing search icon
-/// - Bold white active tab with signature curved white smile-arc underline
-/// - Optional [bottomChild] so HomeScreen's promo banner sits seamlessly on the
-///   fading mint-teal gradient.
+/// Dark Emerald-Teal Aurora Header with Luminous Gold Icons & Smile Arc
+/// matching the exact Fun Star luxury Home reference design.
 class MyVoiceNeonHeader extends StatelessWidget {
   const MyVoiceNeonHeader({
     super.key,
@@ -32,6 +28,9 @@ class MyVoiceNeonHeader extends StatelessWidget {
   final VoidCallback? onTrailingTap;
   final Widget? bottomChild;
 
+  static const Color _goldBright = Color(0xFFFFDE4A);
+  static const Color _goldGlow = Color(0xFFF5B82E);
+
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
@@ -39,47 +38,20 @@ class MyVoiceNeonHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
-          end: Alignment.bottomCenter,
-          colors: hasBottom
-              ? const [
-                  Color(0xFF14C9A5),
-                  Color(0xFF28DFB7),
-                  Color(0xFF8EF0DA),
-                  Color(0xFFF4F6FA),
-                ]
-              : const [
-                  Color(0xFF14C9A5),
-                  Color(0xFF25DBB4),
-                  Color(0xFF56E6C6),
-                ],
-          stops: hasBottom
-              ? const [0.0, 0.34, 0.66, 1.0]
-              : const [0.0, 0.62, 1.0],
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF063D3B), Color(0xFF04222B), Color(0xFF031520)],
+          stops: [0.0, 0.48, 1.0],
         ),
       ),
       child: Stack(
         children: [
-          // Subtle diagonal glossy mint sheen matching the reference top-right highlight
-          Positioned(
-            right: -40,
-            top: -20,
+          // Glowing diagonal emerald-cyan aurora silk ribbon across the top
+          Positioned.fill(
             child: IgnorePointer(
-              child: Container(
-                width: 220,
-                height: 150,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.20),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
+              child: CustomPaint(painter: _HeaderAuroraPainter()),
             ),
           ),
 
@@ -92,11 +64,11 @@ class MyVoiceNeonHeader extends StatelessWidget {
                   top: topPadding + 10,
                   left: 14,
                   right: 14,
-                  bottom: hasBottom ? 12 : 14,
+                  bottom: hasBottom ? 10 : 12,
                 ),
                 child: Row(
                   children: [
-                    // Leading icon (House with audio bars / action)
+                    // Leading icon (Glowing golden house outline)
                     if (leadingIcon != null)
                       Tooltip(
                         message: leadingTooltip ?? '',
@@ -111,8 +83,14 @@ class MyVoiceNeonHeader extends StatelessWidget {
                                   ? const _OutlinedRoomHouseIcon()
                                   : Icon(
                                       leadingIcon,
-                                      color: Colors.white,
+                                      color: _goldBright,
                                       size: 26,
+                                      shadows: const [
+                                        Shadow(
+                                          color: _goldGlow,
+                                          blurRadius: 12,
+                                        ),
+                                      ],
                                     ),
                             ),
                           ),
@@ -121,7 +99,7 @@ class MyVoiceNeonHeader extends StatelessWidget {
                     else
                       const SizedBox(width: 40),
 
-                    // Centered Tab Strip (Mine | Popular) with curved white smile arc
+                    // Centered Tab Strip (Mine | Popular) with curved golden smile arc
                     Expanded(
                       child: Center(
                         child: SingleChildScrollView(
@@ -142,17 +120,19 @@ class MyVoiceNeonHeader extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       AnimatedDefaultTextStyle(
-                                        duration:
-                                            const Duration(milliseconds: 200),
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
                                         style: TextStyle(
                                           color: active
                                               ? Colors.white
-                                              : Colors.white
-                                                  .withValues(alpha: 0.78),
+                                              : Colors.white.withValues(
+                                                  alpha: 0.82,
+                                                ),
                                           fontSize: active ? 22 : 18,
                                           fontWeight: active
                                               ? FontWeight.w900
-                                              : FontWeight.w600,
+                                              : FontWeight.w700,
                                           letterSpacing: 0.2,
                                         ),
                                         child: Text(tabs[i]),
@@ -160,7 +140,7 @@ class MyVoiceNeonHeader extends StatelessWidget {
                                       const SizedBox(height: 3),
                                       SizedBox(
                                         height: 7,
-                                        width: 22,
+                                        width: 28,
                                         child: active
                                             ? CustomPaint(
                                                 painter: _SmileArcPainter(),
@@ -177,7 +157,7 @@ class MyVoiceNeonHeader extends StatelessWidget {
                       ),
                     ),
 
-                    // Trailing Search Icon (clean pure white outline)
+                    // Trailing Search Icon (glowing golden outline)
                     if (trailingIcon != null)
                       Tooltip(
                         message: trailingTooltip ?? '',
@@ -189,8 +169,11 @@ class MyVoiceNeonHeader extends StatelessWidget {
                             height: 40,
                             child: Icon(
                               trailingIcon,
-                              color: Colors.white,
-                              size: 28,
+                              color: _goldBright,
+                              size: 29,
+                              shadows: const [
+                                Shadow(color: _goldGlow, blurRadius: 12),
+                              ],
                             ),
                           ),
                         ),
@@ -201,7 +184,6 @@ class MyVoiceNeonHeader extends StatelessWidget {
                 ),
               ),
 
-              // Optional seamless promo section sitting over the fading mint gradient
               ?bottomChild,
             ],
           ),
@@ -211,63 +193,38 @@ class MyVoiceNeonHeader extends StatelessWidget {
   }
 }
 
-/// Clean white outlined house icon with 3 vertical audio bars inside (matching reference).
-class _OutlinedRoomHouseIcon extends StatelessWidget {
-  const _OutlinedRoomHouseIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 28,
-      height: 28,
-      child: CustomPaint(
-        painter: _RoomHousePainter(),
-      ),
-    );
-  }
-}
-
-class _RoomHousePainter extends CustomPainter {
+class _HeaderAuroraPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.3
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final w = size.width;
-    final h = size.height;
-
-    // Rounded house outline
-    final path = Path()
-      ..moveTo(w * 0.14, h * 0.46)
-      ..lineTo(w * 0.50, h * 0.14)
-      ..lineTo(w * 0.86, h * 0.46)
-      ..lineTo(w * 0.86, h * 0.78)
-      ..quadraticBezierTo(w * 0.86, h * 0.88, w * 0.75, h * 0.88)
-      ..lineTo(w * 0.25, h * 0.88)
-      ..quadraticBezierTo(w * 0.14, h * 0.88, w * 0.14, h * 0.78)
+    final ribbon = Path()
+      ..moveTo(0, size.height * 0.85)
+      ..quadraticBezierTo(
+        size.width * 0.42,
+        size.height * 0.15,
+        size.width,
+        size.height * 0.05,
+      )
+      ..lineTo(size.width, size.height * 0.42)
+      ..quadraticBezierTo(
+        size.width * 0.55,
+        size.height * 0.55,
+        size.width * 0.12,
+        size.height,
+      )
       ..close();
 
-    canvas.drawPath(path, stroke);
-
-    // 3 mini audio equalizer bars inside the house
-    canvas.drawLine(
-      Offset(w * 0.36, h * 0.68),
-      Offset(w * 0.36, h * 0.58),
-      stroke,
-    );
-    canvas.drawLine(
-      Offset(w * 0.50, h * 0.68),
-      Offset(w * 0.50, h * 0.46),
-      stroke,
-    );
-    canvas.drawLine(
-      Offset(w * 0.64, h * 0.68),
-      Offset(w * 0.64, h * 0.56),
-      stroke,
+    canvas.drawPath(
+      ribbon,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            const Color(0xFF14F1C8).withValues(alpha: 0.34),
+            const Color(0xFF0EA5A8).withValues(alpha: 0.16),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
     );
   }
 
@@ -275,21 +232,96 @@ class _RoomHousePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Cute curved white smile arc below the active header tab.
+/// Glowing golden outlined house icon matching the luxury reference design.
+class _OutlinedRoomHouseIcon extends StatelessWidget {
+  const _OutlinedRoomHouseIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 30,
+      height: 30,
+      child: CustomPaint(painter: _RoomHousePainter()),
+    );
+  }
+}
+
+class _RoomHousePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final housePath = Path()
+      ..moveTo(w * 0.14, h * 0.46)
+      ..lineTo(w * 0.50, h * 0.13)
+      ..lineTo(w * 0.86, h * 0.46)
+      ..lineTo(w * 0.86, h * 0.78)
+      ..quadraticBezierTo(w * 0.86, h * 0.89, w * 0.75, h * 0.89)
+      ..lineTo(w * 0.25, h * 0.89)
+      ..quadraticBezierTo(w * 0.14, h * 0.89, w * 0.14, h * 0.78)
+      ..close();
+
+    // Soft golden outer glow
+    canvas.drawPath(
+      housePath,
+      Paint()
+        ..color = const Color(0xFFF5B82E).withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+
+    final stroke = Paint()
+      ..color = const Color(0xFFFFDE4A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawPath(housePath, stroke);
+
+    // Inner rounded door arch matching reference
+    final doorPath = Path()
+      ..moveTo(w * 0.38, h * 0.74)
+      ..lineTo(w * 0.38, h * 0.57)
+      ..quadraticBezierTo(w * 0.38, h * 0.48, w * 0.50, h * 0.48)
+      ..quadraticBezierTo(w * 0.62, h * 0.48, w * 0.62, h * 0.57)
+      ..lineTo(w * 0.62, h * 0.74);
+
+    canvas.drawPath(doorPath, stroke);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Luminous golden curved smile arc below the active header tab.
 class _SmileArcPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round;
-
     final path = Path()
       ..moveTo(2, 1.5)
-      ..quadraticBezierTo(size.width / 2, size.height + 1.5, size.width - 2, 1.5);
+      ..quadraticBezierTo(size.width / 2, size.height + 2, size.width - 2, 1.5);
 
-    canvas.drawPath(path, paint);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFF5B82E).withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5.0
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFFFDE4A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.1
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override

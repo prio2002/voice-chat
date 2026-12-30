@@ -6,48 +6,35 @@ import '../../domain/voice_room_models.dart';
 /// Original Fun Star 2-column visual voice room cover card with Aurora frame,
 /// room level badge, live equalizer listener counter, and Bangladesh flag title.
 class VoiceRoomCard extends StatelessWidget {
-  const VoiceRoomCard({
-    super.key,
-    required this.room,
-  });
+  const VoiceRoomCard({super.key, required this.room});
 
   final VoiceRoomItem room;
 
   @override
   Widget build(BuildContext context) {
-    final frameGradient = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        room.accentColor,
-        const Color(0xFF00D4FF),
-        room.accentColor.withValues(alpha: 0.7),
-      ],
-    );
-
     return InkWell(
       onTap: () => context.push('/room/${room.id}', extra: room),
       borderRadius: BorderRadius.circular(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Square Cover Art with Original Aurora Neon Frame
+          // Square Cover Art with Crisp White Frame & Soft Drop Shadow
           Expanded(
             child: Container(
-              padding: const EdgeInsets.all(2.5),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                gradient: frameGradient,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: room.accentColor.withValues(alpha: 0.24),
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.10),
                     blurRadius: 12,
                     offset: const Offset(0, 5),
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -69,39 +56,58 @@ class VoiceRoomCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           stops: [0.55, 1.0],
-                          colors: [
-                            Colors.transparent,
-                            Color(0xC80D0B1A),
-                          ],
+                          colors: [Colors.transparent, Color(0xC80D0B1A)],
                         ),
                       ),
                     ),
 
-                    // Top-left Tag Pill (HOT / Activity / Music / LIVE)
+                    // Top-left Tag Pill (LIVE / 🔥 HOT / 👑 VIP)
                     Positioned(
                       left: 8,
                       top: 8,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
-                          vertical: 3,
+                          vertical: 3.5,
                         ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              room.accentColor,
-                              room.accentColor.withValues(alpha: 0.8),
-                            ],
+                            colors: room.badgeTag.toUpperCase() == 'HOT'
+                                ? const [Color(0xFFFF2E88), Color(0xFFFF5E3A)]
+                                : room.badgeTag.toUpperCase() == 'VIP'
+                                ? const [Color(0xFFA855F7), Color(0xFFEC4899)]
+                                : const [Color(0xFF1D8BFF), Color(0xFF0EA5E9)],
                           ),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Text(
-                          room.badgeTag,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (room.badgeTag.toUpperCase() == 'HOT') ...[
+                              const Icon(
+                                Icons.local_fire_department_rounded,
+                                color: Colors.white,
+                                size: 11,
+                              ),
+                              const SizedBox(width: 2),
+                            ] else if (room.badgeTag.toUpperCase() ==
+                                'VIP') ...[
+                              const Icon(
+                                Icons.workspace_premium_rounded,
+                                color: Colors.white,
+                                size: 11,
+                              ),
+                              const SizedBox(width: 2),
+                            ],
+                            Text(
+                              room.badgeTag,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -119,9 +125,8 @@ class VoiceRoomCard extends StatelessWidget {
                           color: const Color(0xCC131126),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFF00D4FF).withValues(
-                              alpha: 0.75,
-                            ),
+                            color: const Color(0xFF00D4FF)
+                                .withValues(alpha: 0.75),
                             width: 1,
                           ),
                         ),
@@ -271,10 +276,7 @@ class VoiceRoomCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            room.accentColor,
-            const Color(0xFF1A1042),
-          ],
+          colors: [room.accentColor, const Color(0xFF1A1042)],
         ),
       ),
       child: Center(
