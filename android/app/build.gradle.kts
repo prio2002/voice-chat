@@ -37,6 +37,33 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Compress .so libraries inside the APK (~60% smaller download size)
+            useLegacyPackaging = true
+            // Exclude unused Agora video/face/segmentation/AI extensions (voice-only app)
+            excludes += listOf(
+                "**/libagora_lip_sync_extension.so",
+                "**/libagora_clear_vision_extension.so",
+                "**/libagora_face_capture_extension.so",
+                "**/libagora_segmentation_extension.so",
+                "**/libagora_content_inspect_extension.so",
+                "**/libagora_video_quality_analyzer_extension.so",
+                "**/libagora_video_av1_encoder_extension.so",
+                "**/libagora_face_detection_extension.so",
+                "**/libvideo_dec.so",
+                "**/libagora_video_encoder_extension.so",
+                "**/libagora_screen_capture_extension.so",
+                "**/libagora_spatial_audio_extension.so",
+                "**/libagora_audio_beauty_extension.so",
+                "**/libagora_ai_noise_suppression_extension.so",
+                "**/libagora_ai_echo_cancellation_extension.so",
+                "**/libagora_video_decoder_extension.so",
+                "**/libagora_drm_loader_extension.so",
+            )
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = false
