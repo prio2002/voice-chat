@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../settings/presentation/language_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../social/presentation/cp_friend_star_screen.dart';
 import '../../social/presentation/family_honor_screen.dart';
@@ -104,65 +105,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _openLanguagePicker() {
-    final current = ref.read(appLanguageProvider);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF0C182D),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                'Language (ভাষা নির্বাচন করুন)',
-                style: TextStyle(
-                  color: _textWhite,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: SupportedLanguages.all.length,
-                itemBuilder: (context, index) {
-                  final lang = SupportedLanguages.all[index];
-                  final selected = lang.code == current.code;
-                  return ListTile(
-                    title: Text(
-                      lang.nativeName,
-                      style: const TextStyle(
-                        color: _textWhite,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      lang.region,
-                      style: const TextStyle(color: _textMuted, fontSize: 12),
-                    ),
-                    trailing: selected
-                        ? const Icon(
-                            Icons.check_circle_rounded,
-                            color: _goldBright,
-                          )
-                        : null,
-                    onTap: () {
-                      ref.read(appLanguageProvider.notifier).setLanguage(lang);
-                      Navigator.of(sheetContext).pop();
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen()));
   }
 
   void _openFeedbackSheet() {
