@@ -1,947 +1,712 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  AlertCircle,
-  ArrowRightLeft,
-  CheckCircle2,
-  Coins,
-  Download,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
   History,
+  Pencil,
   Plus,
   Search,
-  Send,
-  ShieldCheck,
-  Store,
-  UserPlus,
+  SquarePen,
+  User,
   X,
 } from 'lucide-react';
-import {
-  createCoinReseller,
-  listCoinResellers,
-  listResellerTransactions,
-  sellCoinsFromResellerToUser,
-  toggleResellerStatus,
-  topupResellerCoins,
-  type CoinReseller,
-  type ResellerCoinTransaction,
-  type ResellerTier,
-} from '../../services/coinResellerService';
 
-const TIER_DISCOUNT_MAP: Record<ResellerTier, number> = {
-  Bronze: 5,
-  Silver: 8,
-  Gold: 10,
-  'Diamond Agency': 12,
-};
+interface CoinSellerHistoryItem {
+  id: string;
+  type: 'GIVE' | 'LESS';
+  amount: number;
+  note: string;
+  date: string;
+}
 
-const QUICK_COIN_PRESETS = [500, 1000, 5000, 10000, 50000, 100000];
+interface CoinSellerRow {
+  id: string;
+  name: string;
+  uniqueId: string;
+  avatarColor: string;
+  coin: number;
+  spendCoin: number;
+  mobile: string;
+  createdAt: string;
+  isActive: boolean;
+  history: CoinSellerHistoryItem[];
+}
+
+const INITIAL_SELLERS: CoinSellerRow[] = [
+  {
+    id: 'cs-1',
+    name: 'Jems bond',
+    uniqueId: '10534851',
+    avatarColor: 'from-slate-600 to-slate-800',
+    coin: 500,
+    spendCoin: 0,
+    mobile: '+880 1712000022',
+    createdAt: '31 Aug 2026',
+    isActive: false,
+    history: [
+      { id: 'h1', type: 'GIVE', amount: 500, note: 'Initial agency allocation', date: '31 Aug 2026' },
+    ],
+  },
+  {
+    id: 'cs-2',
+    name: 'Software Developer',
+    uniqueId: '10085698',
+    avatarColor: 'from-sky-400 to-amber-300',
+    coin: 10000,
+    spendCoin: 0,
+    mobile: '+880 1899515320',
+    createdAt: '03 May 2026',
+    isActive: false,
+    history: [
+      { id: 'h2', type: 'GIVE', amount: 10000, note: 'Top-up package #402', date: '03 May 2026' },
+    ],
+  },
+  {
+    id: 'cs-3',
+    name: 'Mia martin',
+    uniqueId: '10660098',
+    avatarColor: 'from-cyan-400 to-indigo-600',
+    coin: 100,
+    spendCoin: 20,
+    mobile: '+880 1990951532',
+    createdAt: '03 Mar 2026',
+    isActive: true,
+    history: [
+      { id: 'h3', type: 'GIVE', amount: 120, note: 'Starter balance', date: '03 Mar 2026' },
+      { id: 'h4', type: 'LESS', amount: 20, note: 'Transferred to user #97159760', date: '10 Mar 2026' },
+    ],
+  },
+  {
+    id: 'cs-4',
+    name: 'Olivia',
+    uniqueId: '10329247',
+    avatarColor: 'from-rose-400 to-fuchsia-700',
+    coin: 80,
+    spendCoin: 20,
+    mobile: '+880 1690951532',
+    createdAt: '03 Mar 2026',
+    isActive: true,
+    history: [
+      { id: 'h5', type: 'GIVE', amount: 100, note: 'Starter balance', date: '03 Mar 2026' },
+      { id: 'h6', type: 'LESS', amount: 20, note: 'User recharge transfer', date: '12 Mar 2026' },
+    ],
+  },
+];
+
+function formatCoinCount(value: number): string {
+  if (value >= 1000000) return `${(value / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return String(value);
+}
 
 export function CoinResellerModule() {
-  const [activeTab, setActiveTab] = useState<'resellers' | 'sell' | 'ledger'>('resellers');
-  const [resellers, setResellers] = useState<CoinReseller[]>([]);
-  const [txs, setTxs] = useState<ResellerCoinTransaction[]>([]);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [sellers, setSellers] = useState<CoinSellerRow[]>(INITIAL_SELLERS);
+  const [query, setQuery] = useState('');
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [page, setPage] = useState(1);
+  const [toast, setToast] = useState<string | null>(null);
 
-  // Add Reseller Modal
+  // Modals
   const [showAddModal, setShowAddModal] = useState(false);
+  const [coinModal, setCoinModal] = useState<{
+    seller: CoinSellerRow;
+    mode: 'GIVE' | 'LESS';
+  } | null>(null);
+  const [historyModal, setHistoryModal] = useState<CoinSellerRow | null>(null);
+  const [mobileModal, setMobileModal] = useState<CoinSellerRow | null>(null);
+
+  // Form states
   const [newName, setNewName] = useState('');
-  const [newPhone, setNewPhone] = useState('');
-  const [newEmail, setNewEmail] = useState('');
-  const [newCountry, setNewCountry] = useState('Bangladesh');
-  const [newTier, setNewTier] = useState<ResellerTier>('Silver');
-  const [newDiscount, setNewDiscount] = useState('8');
-  const [newKyc, setNewKyc] = useState(true);
+  const [newUniqueId, setNewUniqueId] = useState('');
+  const [newMobile, setNewMobile] = useState('');
+  const [newCoin, setNewCoin] = useState('1000');
+  const [coinAmount, setCoinAmount] = useState('');
+  const [coinNote, setCoinNote] = useState('');
+  const [editMobileValue, setEditMobileValue] = useState('');
 
-  // Admin Top-up Modal (Admin -> Reseller)
-  const [topupTarget, setTopupTarget] = useState<CoinReseller | null>(null);
-  const [topupCoins, setTopupCoins] = useState('100000');
-  const [topupCash, setTopupCash] = useState('9200');
-  const [topupCurrency, setTopupCurrency] = useState('BDT');
-  const [topupNote, setTopupNote] = useState('');
+  const notify = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 2600);
+  };
 
-  // Reseller Sell-to-User Form (Reseller -> App User)
-  const [sellResellerId, setSellResellerId] = useState('');
-  const [sellUserId, setSellUserId] = useState('');
-  const [sellUsername, setSellUsername] = useState('');
-  const [sellAmount, setSellAmount] = useState('5000');
-  const [sellNote, setSellNote] = useState('');
-
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    Promise.all([listCoinResellers(), listResellerTransactions()]).then(
-      ([resList, txList]) => {
-        setResellers(resList);
-        setTxs(txList);
-        if (resList.length > 0) setSellResellerId(resList[0].id);
-      }
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return sellers;
+    return sellers.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.uniqueId.toLowerCase().includes(q) ||
+        s.mobile.toLowerCase().includes(q)
     );
-  }, []);
+  }, [sellers, query]);
 
-  const notify = (text: string, type: 'success' | 'error' = 'success') => {
-    setToast({ type, text });
-    window.setTimeout(() => setToast(null), 4000);
-  };
+  const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * rowsPerPage;
+  const pageRows = filtered.slice(startIdx, startIdx + rowsPerPage);
 
-  // Auto-calculate discounted wholesale BDT price (base rate: 1000 coins = 100 BDT)
-  const recalculateWholesaleCash = (coinsVal: string, discountPct: number) => {
-    const coins = Math.max(0, Number(coinsVal) || 0);
-    const grossBdt = (coins / 1000) * 100;
-    const netBdt = Math.round(grossBdt * (1 - discountPct / 100));
-    setTopupCash(String(netBdt));
-  };
-
-  const openTopupModal = (r: CoinReseller) => {
-    setTopupTarget(r);
-    setTopupCoins('100000');
-    setTopupCurrency('BDT');
-    setTopupNote('');
-    recalculateWholesaleCash('100000', r.discountPercent);
-  };
-
-  const handleAddReseller = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim() || !newPhone.trim()) return;
-    setBusy(true);
-    try {
-      const created = await createCoinReseller({
-        name: newName.trim(),
-        phone: newPhone.trim(),
-        email: newEmail.trim(),
-        country: newCountry,
-        tier: newTier,
-        discountPercent: Math.min(50, Math.max(0, Number(newDiscount) || 0)),
-        kycVerified: newKyc,
-      });
-      setResellers((prev) => [created, ...prev]);
-      if (!sellResellerId) setSellResellerId(created.id);
-      setShowAddModal(false);
-      setNewName('');
-      setNewPhone('');
-      setNewEmail('');
-      notify(`New Coin Reseller "${created.name}" (${created.resellerCode}) added!`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleAdminTopup = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!topupTarget) return;
-    const amount = Math.max(0, Number(topupCoins) || 0);
-    if (amount <= 0) return;
-    setBusy(true);
-    try {
-      const { reseller, tx } = await topupResellerCoins({
-        resellerId: topupTarget.id,
-        coinAmount: amount,
-        cashAmount: Math.max(0, Number(topupCash) || 0),
-        currency: topupCurrency,
-        note: topupNote.trim(),
-      });
-      setResellers((prev) => prev.map((r) => (r.id === reseller.id ? reseller : r)));
-      setTxs((prev) => [tx, ...prev]);
-      setTopupTarget(null);
-      notify(
-        `Credited ${amount.toLocaleString()} coins to ${reseller.name} (New Stock: ${reseller.coinBalance.toLocaleString()})`
-      );
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Top-up failed', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSellToUser = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!sellResellerId || !sellUserId.trim()) return;
-    const amount = Math.max(0, Number(sellAmount) || 0);
-    if (amount <= 0) return;
-    setBusy(true);
-    try {
-      const { reseller, tx } = await sellCoinsFromResellerToUser({
-        resellerId: sellResellerId,
-        targetUserId: sellUserId.trim(),
-        targetUsername: sellUsername.trim() || sellUserId.trim(),
-        coinAmount: amount,
-        note: sellNote.trim(),
-      });
-      setResellers((prev) => prev.map((r) => (r.id === reseller.id ? reseller : r)));
-      setTxs((prev) => [tx, ...prev]);
-      setSellUserId('');
-      setSellUsername('');
-      setSellNote('');
-      notify(
-        `Sent ${amount.toLocaleString()} coins to ${tx.targetUsername} from ${reseller.name}!`
-      );
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Coin transfer failed', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleToggleStatus = async (r: CoinReseller) => {
-    const next = r.status === 'active' ? 'suspended' : 'active';
-    await toggleResellerStatus(r.id, next);
-    setResellers((prev) =>
-      prev.map((x) => (x.id === r.id ? { ...x, status: next } : x))
+  const handleToggleActive = (id: string) => {
+    setSellers((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s))
     );
-    notify(`${r.name} is now ${next.toUpperCase()}`);
   };
 
-  const exportLedgerCsv = () => {
-    const header =
-      'TX Ref,Date,Type,Reseller Code,Reseller Name,Coins,Cash,Currency,Target User,Balance Before,Balance After,Note\n';
-    const rows = txs
-      .map((t) =>
-        [
-          t.txRef,
-          t.createdAt,
-          t.txType,
-          t.resellerCode,
-          `"${t.resellerName}"`,
-          t.coinAmount,
-          t.cashAmount,
-          t.currency,
-          t.targetUsername ?? '-',
-          t.balanceBefore,
-          t.balanceAfter,
-          `"${t.note.replace(/"/g, '""')}"`,
-        ].join(',')
+  const handleCopyId = (uniqueId: string) => {
+    navigator.clipboard?.writeText(uniqueId).catch(() => {});
+    notify(`Copied Unique ID: ${uniqueId}`);
+  };
+
+  const handleAddSeller = () => {
+    if (!newName.trim() || !newUniqueId.trim()) return;
+    const initialCoins = Math.max(0, Number.parseInt(newCoin, 10) || 0);
+    const today = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+    const next: CoinSellerRow = {
+      id: `cs-${Date.now()}`,
+      name: newName.trim(),
+      uniqueId: newUniqueId.trim(),
+      avatarColor: 'from-violet-500 to-fuchsia-600',
+      coin: initialCoins,
+      spendCoin: 0,
+      mobile: newMobile.trim() || '+880 1700000000',
+      createdAt: today,
+      isActive: true,
+      history: initialCoins
+        ? [{ id: `h-${Date.now()}`, type: 'GIVE', amount: initialCoins, note: 'Initial allocation', date: today }]
+        : [],
+    };
+    setSellers((prev) => [next, ...prev]);
+    setNewName('');
+    setNewUniqueId('');
+    setNewMobile('');
+    setNewCoin('1000');
+    setShowAddModal(false);
+    notify(`Added Coin Seller "${next.name}"`);
+  };
+
+  const handleSubmitCoinAdjust = () => {
+    if (!coinModal) return;
+    const amt = Math.max(0, Number.parseInt(coinAmount, 10) || 0);
+    if (amt <= 0) return;
+    const today = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
+    setSellers((prev) =>
+      prev.map((s) => {
+        if (s.id !== coinModal.seller.id) return s;
+        const nextCoin =
+          coinModal.mode === 'GIVE' ? s.coin + amt : Math.max(0, s.coin - amt);
+        const nextSpend =
+          coinModal.mode === 'LESS' ? s.spendCoin + amt : s.spendCoin;
+        return {
+          ...s,
+          coin: nextCoin,
+          spendCoin: nextSpend,
+          history: [
+            {
+              id: `h-${Date.now()}`,
+              type: coinModal.mode,
+              amount: amt,
+              note:
+                coinNote.trim() ||
+                (coinModal.mode === 'GIVE' ? 'Admin coin credit' : 'Admin coin deduction'),
+              date: today,
+            },
+            ...s.history,
+          ],
+        };
+      })
+    );
+
+    notify(
+      `${coinModal.mode === 'GIVE' ? 'Gave' : 'Deducted'} ${amt.toLocaleString()} coins ${
+        coinModal.mode === 'GIVE' ? 'to' : 'from'
+      } ${coinModal.seller.name}`
+    );
+    setCoinAmount('');
+    setCoinNote('');
+    setCoinModal(null);
+  };
+
+  const handleSaveMobile = () => {
+    if (!mobileModal || !editMobileValue.trim()) return;
+    setSellers((prev) =>
+      prev.map((s) =>
+        s.id === mobileModal.id ? { ...s, mobile: editMobileValue.trim() } : s
       )
-      .join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `funmela-coin-reseller-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    );
+    notify(`Updated mobile number for ${mobileModal.name}`);
+    setMobileModal(null);
   };
-
-  const filteredResellers = resellers.filter((r) => {
-    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      return (
-        r.name.toLowerCase().includes(q) ||
-        r.resellerCode.toLowerCase().includes(q) ||
-        r.phone.toLowerCase().includes(q) ||
-        r.country.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
-
-  const totalStock = resellers.reduce((acc, r) => acc + r.coinBalance, 0);
-  const totalSold = resellers.reduce((acc, r) => acc + r.totalSold, 0);
-  const totalWholesaleCash = txs
-    .filter((t) => t.txType === 'admin_topup')
-    .reduce((acc, t) => acc + t.cashAmount, 0);
-
-  const selectedSellReseller = resellers.find((r) => r.id === sellResellerId);
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#17103D] via-[#4C1D95] to-[#0284C7] p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-2">
-            <Store className="w-3.5 h-3.5 text-amber-300" />
-            <span>Official Coin Reseller Network • Immutable Ledger</span>
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            Coin Reseller & Official Seller Management
-          </h1>
-          <p className="text-sm text-purple-100/85 mt-1">
-            Add official coin resellers, sell wholesale coins to them with tier discounts, and let them transfer coins to Fun Star users.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('sell')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition"
-          >
-            <Send className="w-4 h-4" />
-            Sell Coins to User
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#1F1206] font-extrabold text-xs shadow-lg hover:brightness-105 cursor-pointer transition"
-          >
-            <UserPlus className="w-4 h-4" />
-            Add Coin Reseller
-          </button>
+    <div className="space-y-4">
+      {/* Page Title & Breadcrumb (matching reference screenshot) */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-bold text-white tracking-tight">
+          Coin Seller
+        </h1>
+        <div className="text-xs font-medium text-slate-400">
+          <span className="text-slate-200">Dashboard</span> / Coin Seller
         </div>
       </div>
 
-      {toast && (
-        <div
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold flex items-center gap-2 border ${
-            toast.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-red-50 border-red-200 text-red-700'
-          }`}
+      {/* Top Toolbar Card: + New button & Search by name or uniqueId */}
+      <div className="bg-[#111827] border border-[#1E273B] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-md shadow-blue-600/25 transition cursor-pointer"
         >
-          {toast.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-          )}
-          <span>{toast.text}</span>
-        </div>
-      )}
+          <Plus className="w-3.5 h-3.5" />
+          <span>New</span>
+        </button>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 uppercase">Total Resellers</div>
-          <div className="text-2xl font-extrabold text-[#17103D] mt-1">{resellers.length}</div>
-          <div className="text-[11px] text-emerald-600 font-semibold mt-0.5">
-            {resellers.filter((r) => r.status === 'active').length} Active Sellers
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 uppercase">Reseller Coin Stock</div>
-          <div className="text-2xl font-extrabold text-[#7138F5] mt-1">
-            🪙 {totalStock.toLocaleString()}
-          </div>
-          <div className="text-[11px] text-slate-500 font-semibold mt-0.5">
-            Available to sell to users
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 uppercase">Total Sold to Users</div>
-          <div className="text-2xl font-extrabold text-emerald-600 mt-1">
-            💎 {totalSold.toLocaleString()}
-          </div>
-          <div className="text-[11px] text-slate-500 font-semibold mt-0.5">
-            Across all resellers
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 uppercase">Wholesale Revenue</div>
-          <div className="text-2xl font-extrabold text-[#0284C7] mt-1">
-            ৳ {totalWholesaleCash.toLocaleString()}
-          </div>
-          <div className="text-[11px] text-slate-500 font-semibold mt-0.5">
-            Verified admin top-ups
-          </div>
+        <div className="relative w-full sm:w-80">
+          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by name or uniqueId"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#0D111C] border border-[#1E273B] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-[#EC4899]/60"
+          />
         </div>
       </div>
 
-      {/* Sub-Tabs */}
-      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-100 shadow-xs">
-        {[
-          { id: 'resellers', label: 'All Coin Resellers (সব রিসেলার)', icon: Store },
-          { id: 'sell', label: 'Sell Coins to User (ইউজার সেল)', icon: ArrowRightLeft },
-          { id: 'ledger', label: 'Reseller Coin Ledger (হিসাব লগ)', icon: History },
-        ].map((t) => {
-          const Icon = t.icon;
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id as typeof activeTab)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition ${
-                active
-                  ? 'bg-[#7138F5] text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* TAB 1: All Coin Resellers */}
-      {activeTab === 'resellers' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by reseller name, ID (RSL-1001), phone..."
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              {(['all', 'active', 'suspended'] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold capitalize cursor-pointer transition ${
-                    statusFilter === st
-                      ? 'bg-[#7138F5] text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+      {/* Exact 12-Column Coin Seller Data Table */}
+      <div className="bg-[#111827] border border-[#1E273B] rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[1060px]">
+            <thead>
+              <tr className="bg-[#151E32] border-b border-[#1E273B] text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                <th className="py-3.5 px-4">NO.</th>
+                <th className="py-3.5 px-3">IMAGE</th>
+                <th className="py-3.5 px-3">NAME</th>
+                <th className="py-3.5 px-3">UNIQUE ID</th>
+                <th className="py-3.5 px-3">COIN</th>
+                <th className="py-3.5 px-3">SPEND COIN</th>
+                <th className="py-3.5 px-3">MOBILE NUMBER</th>
+                <th className="py-3.5 px-3">CREATED AT</th>
+                <th className="py-3.5 px-3 text-center">GIVE COIN</th>
+                <th className="py-3.5 px-3 text-center">LESS COIN</th>
+                <th className="py-3.5 px-3 text-center">IS ACTIVE</th>
+                <th className="py-3.5 px-4 text-center">HISTORY</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1E273B] text-xs text-slate-300">
+              {pageRows.map((row, idx) => (
+                <tr
+                  key={row.id}
+                  className="hover:bg-white/[0.025] transition"
                 >
-                  {st}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredResellers.map((r) => (
-              <div
-                key={r.id}
-                className="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-col justify-between gap-4 hover:shadow-md transition"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-lg bg-purple-100 text-[#7138F5] text-[11px] font-extrabold">
-                        {r.resellerCode}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">
-                        {r.tier} ({r.discountPercent}% OFF)
-                      </span>
+                  <td className="py-3.5 px-4 text-slate-400 font-medium">
+                    {startIdx + idx + 1}
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div
+                      className={`w-10 h-10 rounded-lg bg-gradient-to-br ${row.avatarColor} flex items-center justify-center border border-white/10 shadow-sm`}
+                    >
+                      <User className="w-5 h-5 text-white/90" />
                     </div>
-                    <h3 className="font-extrabold text-[#17103D] text-base mt-2 flex items-center gap-1.5">
-                      {r.name}
-                      {r.kycVerified && (
-                        <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                      )}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {r.phone} • {r.country}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${
-                      r.status === 'active'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-red-100 text-red-700'
-                    }`}
-                  >
-                    {r.status}
-                  </span>
-                </div>
-
-                {/* Stock & Stats */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#F4F6FC] to-purple-50/60 p-3.5 grid grid-cols-3 gap-2 text-center border border-purple-100/70">
-                  <div>
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Stock</div>
-                    <div className="text-sm font-extrabold text-[#7138F5] mt-0.5">
-                      {r.coinBalance.toLocaleString()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Bought</div>
-                    <div className="text-sm font-extrabold text-[#17103D] mt-0.5">
-                      {r.totalPurchased.toLocaleString()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Sold</div>
-                    <div className="text-sm font-extrabold text-emerald-600 mt-0.5">
-                      {r.totalSold.toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openTopupModal(r)}
-                    className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#2563EB] text-white text-xs font-extrabold cursor-pointer hover:brightness-105 transition inline-flex items-center justify-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Top-up Coins
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSellResellerId(r.id);
-                      setActiveTab('sell');
-                    }}
-                    className="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-extrabold cursor-pointer transition inline-flex items-center justify-center gap-1"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    Sell to User
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStatus(r)}
-                    className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold cursor-pointer"
-                  >
-                    {r.status === 'active' ? 'Suspend' : 'Activate'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: Reseller -> User Coin Sale / Transfer Desk */}
-      {activeTab === 'sell' && (
-        <div className="max-w-2xl bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-5">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#17103D] flex items-center gap-2">
-              <Coins className="w-5 h-5 text-[#7138F5]" />
-              Sell Coins from Reseller Stock to App User
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Coins are deducted atomically from the selected reseller&apos;s balance and logged in the immutable ledger.
-            </p>
-          </div>
-
-          <form onSubmit={handleSellToUser} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Select Coin Reseller *
-              </label>
-              <select
-                value={sellResellerId}
-                onChange={(e) => setSellResellerId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-              >
-                {resellers.map((r) => (
-                  <option key={r.id} value={r.id} disabled={r.status !== 'active'}>
-                    {r.resellerCode} — {r.name} (Stock: {r.coinBalance.toLocaleString()} coins)
-                    {r.status !== 'active' ? ' [SUSPENDED]' : ''}
-                  </option>
-                ))}
-              </select>
-              {selectedSellReseller && (
-                <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-purple-50 text-[#7138F5] text-xs font-extrabold">
-                  Available Stock: 🪙 {selectedSellReseller.coinBalance.toLocaleString()} Coins
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
-                  Target User ID / Email *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={sellUserId}
-                  onChange={(e) => setSellUserId(e.target.value)}
-                  placeholder="e.g. FM-1001 or user1@myvoice.app"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
-                  Recipient Display Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={sellUsername}
-                  onChange={(e) => setSellUsername(e.target.value)}
-                  placeholder="e.g. Riya_Queen"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Coins to Send *
-              </label>
-              <input
-                type="number"
-                min={1}
-                required
-                value={sellAmount}
-                onChange={(e) => setSellAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-              />
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {QUICK_COIN_PRESETS.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setSellAmount(String(amt))}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                      Number(sellAmount) === amt
-                        ? 'bg-[#7138F5] text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-[#7138F5]'
-                    }`}
-                  >
-                    🪙 {amt.toLocaleString()}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Sale Note / Payment Reference
-              </label>
-              <input
-                type="text"
-                value={sellNote}
-                onChange={(e) => setSellNote(e.target.value)}
-                placeholder="e.g. bKash TrxID 9XK82L — paid 500 BDT"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#7138F5]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-md hover:brightness-105 cursor-pointer disabled:opacity-60"
-            >
-              {busy
-                ? 'Processing Transfer...'
-                : `Send 🪙 ${(Number(sellAmount) || 0).toLocaleString()} Coins to User`}
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* TAB 3: Immutable Coin Ledger */}
-      {activeTab === 'ledger' && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-[#17103D]">
-                Reseller Coin Transactions (Immutable Audit Log)
-              </h2>
-              <p className="text-xs text-slate-500">
-                Every admin wholesale top-up and reseller-to-user coin sale is permanently logged.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={exportLedgerCsv}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export CSV
-            </button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px]">
-                <tr>
-                  <th className="px-4 py-3">TX Ref & Time</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Reseller</th>
-                  <th className="px-4 py-3">Target User</th>
-                  <th className="px-4 py-3 text-right">Coins</th>
-                  <th className="px-4 py-3 text-right">Cash</th>
-                  <th className="px-4 py-3 text-right">Balance (Before → After)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {txs.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3">
-                      <div className="font-extrabold text-[#17103D]">{t.txRef}</div>
-                      <div className="text-[11px] text-slate-400">{t.createdAt}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          t.txType === 'admin_topup'
-                            ? 'bg-purple-100 text-[#7138F5]'
-                            : 'bg-emerald-100 text-emerald-700'
-                        }`}
+                  </td>
+                  <td className="py-3.5 px-3 font-semibold text-slate-100">
+                    {row.name}
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div className="inline-flex items-center gap-1.5 font-mono text-slate-300">
+                      <span>{row.uniqueId}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyId(row.uniqueId)}
+                        className="text-slate-500 hover:text-slate-200 cursor-pointer"
+                        title="Copy Unique ID"
                       >
-                        {t.txType === 'admin_topup' ? 'ADMIN TOP-UP' : 'USER SALE'}
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div className="flex flex-col items-start gap-0.5">
+                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-violet-600 text-[9px] font-black text-white">
+                        R
                       </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-bold text-[#17103D]">{t.resellerName}</div>
-                      <div className="text-[11px] text-slate-400">{t.resellerCode}</div>
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-slate-700">
-                      {t.targetUsername || '—'}
-                    </td>
-                    <td
-                      className={`px-4 py-3 text-right font-extrabold ${
-                        t.txType === 'admin_topup' ? 'text-[#7138F5]' : 'text-emerald-600'
+                      <span className="font-bold text-slate-100">
+                        {formatCoinCount(row.coin)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div className="inline-flex items-center gap-1.5">
+                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-violet-600 text-[9px] font-black text-white">
+                        R
+                      </span>
+                      <span className="font-semibold text-slate-200">
+                        {formatCoinCount(row.spendCoin)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div className="inline-flex items-center gap-2 text-slate-300">
+                      <span>{row.mobile}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileModal(row);
+                          setEditMobileValue(row.mobile);
+                        }}
+                        className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                        title="Edit mobile"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-3 text-slate-400">
+                    {row.createdAt}
+                  </td>
+                  <td className="py-3.5 px-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoinModal({ seller: row, mode: 'GIVE' });
+                        setCoinAmount('');
+                        setCoinNote('');
+                      }}
+                      className="inline-flex items-center justify-center w-9 h-7 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition cursor-pointer"
+                      title="Give Coin"
+                    >
+                      <SquarePen className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                  <td className="py-3.5 px-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoinModal({ seller: row, mode: 'LESS' });
+                        setCoinAmount('');
+                        setCoinNote('');
+                      }}
+                      className="inline-flex items-center justify-center w-9 h-7 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white transition cursor-pointer"
+                      title="Less Coin"
+                    >
+                      <SquarePen className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                  <td className="py-3.5 px-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(row.id)}
+                      aria-label="Toggle active"
+                      className={`relative inline-flex h-5 w-10 items-center rounded-full transition cursor-pointer ${
+                        row.isActive ? 'bg-[#EC4899]' : 'bg-slate-700'
                       }`}
                     >
-                      {t.txType === 'admin_topup' ? '+' : '-'}
-                      {t.coinAmount.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-700">
-                      {t.cashAmount > 0 ? `${t.cashAmount.toLocaleString()} ${t.currency}` : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right text-slate-600 font-semibold">
-                      {t.balanceBefore.toLocaleString()} →{' '}
-                      <span className="text-[#17103D] font-extrabold">
-                        {t.balanceAfter.toLocaleString()}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <span
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition ${
+                          row.isActive ? 'translate-x-5' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
+                  </td>
+                  <td className="py-3.5 px-4 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryModal(row)}
+                      className="inline-flex items-center justify-center w-9 h-7 rounded-md bg-[#0D9488] hover:bg-[#0F766E] text-white transition cursor-pointer"
+                      title="View History"
+                    >
+                      <History className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {pageRows.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={12}
+                    className="py-10 text-center text-slate-500 text-xs"
+                  >
+                    No coin sellers match your search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Footer Pagination Bar matching reference */}
+        <div className="px-4 py-3.5 border-t border-[#1E273B] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="flex items-center gap-2">
+            <span>Rows per page :</span>
+            <select
+              value={rowsPerPage}
+              onChange={(e) => {
+                setRowsPerPage(Number(e.target.value));
+                setPage(1);
+              }}
+              className="px-2.5 py-1 rounded-md bg-[#0D111C] border border-[#24304A] text-slate-200 focus:outline-none"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span>
+              Showing {filtered.length === 0 ? 0 : startIdx + 1} -{' '}
+              {Math.min(startIdx + rowsPerPage, filtered.length)} of{' '}
+              {filtered.length} entries
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="w-7 h-7 rounded-md bg-[#0D111C] border border-[#1E273B] flex items-center justify-center text-slate-400 hover:text-white disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="w-7 h-7 rounded-md bg-[#6366F1] text-white font-bold flex items-center justify-center">
+                {safePage}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="w-7 h-7 rounded-md bg-[#0D111C] border border-[#1E273B] flex items-center justify-center text-slate-400 hover:text-white disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* MODAL 1: Add New Coin Reseller */}
+      {/* Add New Coin Seller Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#17103D]">
-                  Add New Coin Reseller (নতুন কয়েন রিসেলার)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Authorized resellers buy wholesale coins from Admin and sell to users.
-                </p>
-              </div>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-[#131B2E] border border-[#24304A] rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">Add Coin Seller</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1.5 rounded-xl bg-slate-100 text-slate-500 cursor-pointer"
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleAddReseller} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
-                  Reseller / Agency Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. Dhaka Official Coin House"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
-                    placeholder="+880 17XX-XXXXXX"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="seller@funmela.app"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Country</label>
-                  <select
-                    value={newCountry}
-                    onChange={(e) => setNewCountry(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-                  >
-                    <option value="Bangladesh">Bangladesh</option>
-                    <option value="India">India</option>
-                    <option value="Pakistan">Pakistan</option>
-                    <option value="UAE">UAE</option>
-                    <option value="Saudi Arabia">Saudi Arabia</option>
-                    <option value="Global">Global</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Tier</label>
-                  <select
-                    value={newTier}
-                    onChange={(e) => {
-                      const t = e.target.value as ResellerTier;
-                      setNewTier(t);
-                      setNewDiscount(String(TIER_DISCOUNT_MAP[t]));
-                    }}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-                  >
-                    {(['Bronze', 'Silver', 'Gold', 'Diamond Agency'] as ResellerTier[]).map(
-                      (t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Discount %
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={50}
-                    value={newDiscount}
-                    onChange={(e) => setNewDiscount(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={newKyc}
-                  onChange={(e) => setNewKyc(e.target.checked)}
-                />
-                KYC / NID Verified Official Reseller
-              </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#2563EB] text-white text-xs font-extrabold cursor-pointer"
-                >
-                  {busy ? 'Creating...' : 'Create Reseller'}
-                </button>
-              </div>
-            </form>
+            <div className="space-y-3 text-xs">
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Seller Name"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+              <input
+                value={newUniqueId}
+                onChange={(e) => setNewUniqueId(e.target.value)}
+                placeholder="Unique ID (e.g. 10884422)"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+              <input
+                value={newMobile}
+                onChange={(e) => setNewMobile(e.target.value)}
+                placeholder="Mobile Number (+880...)"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+              <input
+                type="number"
+                value={newCoin}
+                onChange={(e) => setNewCoin(e.target.value)}
+                placeholder="Initial Coins"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleAddSeller}
+                className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold cursor-pointer"
+              >
+                Create Seller
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* MODAL 2: Admin Wholesale Coin Top-up (Admin -> Reseller) */}
-      {topupTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#17103D]">
-                  Sell Wholesale Coins to Reseller
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {topupTarget.name} ({topupTarget.resellerCode}) • {topupTarget.discountPercent}%
-                  Wholesale Discount
-                </p>
-              </div>
+      {/* Give / Less Coin Modal */}
+      {coinModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-[#131B2E] border border-[#24304A] rounded-2xl w-full max-w-sm p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">
+                {coinModal.mode === 'GIVE' ? 'Give Coin' : 'Less Coin'} —{' '}
+                {coinModal.seller.name}
+              </h3>
               <button
                 type="button"
-                onClick={() => setTopupTarget(null)}
-                className="p-1.5 rounded-xl bg-slate-100 text-slate-500 cursor-pointer"
+                onClick={() => setCoinModal(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleAdminTopup} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
-                  Wholesale Coins to Credit *
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={topupCoins}
-                  onChange={(e) => {
-                    setTopupCoins(e.target.value);
-                    recalculateWholesaleCash(e.target.value, topupTarget.discountPercent);
-                  }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold"
-                />
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {[50000, 100000, 250000, 500000, 1000000].map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => {
-                        setTopupCoins(String(amt));
-                        recalculateWholesaleCash(String(amt), topupTarget.discountPercent);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-purple-50 hover:text-[#7138F5] text-[11px] font-bold cursor-pointer"
-                    >
-                      {(amt / 1000).toLocaleString()}K
-                    </button>
-                  ))}
-                </div>
+            <div className="space-y-3 text-xs">
+              <div className="text-slate-400">
+                Current Balance:{' '}
+                <span className="text-white font-bold">
+                  {coinModal.seller.coin.toLocaleString()} coins
+                </span>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Cash Received (After {topupTarget.discountPercent}% Discount)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={topupCash}
-                    onChange={(e) => setTopupCash(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Currency</label>
-                  <select
-                    value={topupCurrency}
-                    onChange={(e) => setTopupCurrency(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-                  >
-                    <option value="BDT">BDT (৳)</option>
-                    <option value="USD">USD ($)</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
-                  Payment Reference / Note
-                </label>
-                <input
-                  type="text"
-                  value={topupNote}
-                  onChange={(e) => setTopupNote(e.target.value)}
-                  placeholder="e.g. Bank / bKash Merchant TrxID verified"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setTopupTarget(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#7138F5] to-[#2563EB] text-white text-xs font-extrabold cursor-pointer"
-                >
-                  {busy ? 'Crediting...' : 'Confirm & Credit Coins'}
-                </button>
-              </div>
-            </form>
+              <input
+                type="number"
+                value={coinAmount}
+                onChange={(e) => setCoinAmount(e.target.value)}
+                placeholder="Enter coin amount"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+              <input
+                value={coinNote}
+                onChange={(e) => setCoinNote(e.target.value)}
+                placeholder="Optional note / reference"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-white"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCoinModal(null)}
+                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmitCoinAdjust}
+                className={`px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer ${
+                  coinModal.mode === 'GIVE'
+                    ? 'bg-[#2563EB] hover:bg-[#1D4ED8]'
+                    : 'bg-[#DC2626] hover:bg-[#B91C1C]'
+                }`}
+              >
+                Confirm
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {/* Edit Mobile Modal */}
+      {mobileModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-[#131B2E] border border-[#24304A] rounded-2xl w-full max-w-sm p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">
+                Edit Mobile — {mobileModal.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMobileModal(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <input
+              value={editMobileValue}
+              onChange={(e) => setEditMobileValue(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-xs text-white"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileModal(null)}
+                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveMobile}
+                className="px-4 py-2 rounded-lg bg-[#EC4899] hover:bg-[#DB2777] text-white text-xs font-bold cursor-pointer"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* History Modal */}
+      {historyModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-[#131B2E] border border-[#24304A] rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">
+                Coin History — {historyModal.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setHistoryModal(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {historyModal.history.map((h) => (
+                <div
+                  key={h.id}
+                  className="p-3 rounded-lg bg-[#0D111C] border border-[#1E273B] flex items-center justify-between text-xs"
+                >
+                  <div>
+                    <div className="font-semibold text-slate-200">{h.note}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{h.date}</div>
+                  </div>
+                  <span
+                    className={`font-bold ${
+                      h.type === 'GIVE' ? 'text-emerald-400' : 'text-rose-400'
+                    }`}
+                  >
+                    {h.type === 'GIVE' ? '+' : '-'}
+                    {h.amount.toLocaleString()}
+                  </span>
+                </div>
+              ))}
+              {historyModal.history.length === 0 && (
+                <div className="text-center text-slate-500 text-xs py-6">
+                  No transactions yet.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-[#131B2E] text-slate-100 text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-[#EC4899]/40">
+          {toast}
         </div>
       )}
     </div>

@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import {
   Activity,
   Award,
   BarChart3,
   Building2,
+  ChevronDown,
   ChevronRight,
   Coins,
   CreditCard,
@@ -18,25 +20,27 @@ import {
   HelpCircle,
   History,
   Image,
+  KeyRound,
   Languages,
   Layers,
+  LogOut,
   MapPin,
   Megaphone,
   MessageSquare,
   Music,
   Palette,
   Radio,
+  Server,
   Settings,
   Shield,
-  ShieldAlert,
   ShoppingBag,
   Smile,
   Sparkles,
+  User,
   UserCheck,
   UserCog,
   Users,
   Video,
-  Wallet,
   X,
 } from 'lucide-react';
 import type { AdminSession, NavSectionId } from '../../types/admin';
@@ -44,17 +48,26 @@ import type { AdminSession, NavSectionId } from '../../types/admin';
 interface AdminSidebarProps {
   session: AdminSession;
   activeSection: NavSectionId;
+  activeMenuKey: string;
   mobileOpen: boolean;
-  onSelectSection: (id: NavSectionId) => void;
+  onSelectItem: (menuKey: string, target: NavSectionId) => void;
+  onLogout: () => void;
   onCloseMobile: () => void;
+}
+
+interface SidebarSubItem {
+  key: string;
+  label: string;
+  target: NavSectionId;
 }
 
 interface SidebarItem {
   key: string;
   label: string;
-  target: NavSectionId;
+  target?: NavSectionId;
   icon: typeof Activity;
-  hasArrow?: boolean;
+  children?: SidebarSubItem[];
+  isLogout?: boolean;
 }
 
 interface SidebarGroup {
@@ -66,23 +79,57 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     heading: 'DASHBOARD',
     items: [
-      { key: 'dash', label: 'Dashboard', target: 'dashboard', icon: Activity },
+      { key: 'dashboard', label: 'Dashboard', target: 'dashboard', icon: Activity },
     ],
   },
   {
     heading: 'USER MANAGEMENT',
     items: [
-      { key: 'user', label: 'User', target: 'users-all', icon: Users, hasArrow: true },
-      { key: 'host', label: 'Host', target: 'agency-hosts', icon: Headphones, hasArrow: true },
-      { key: 'agency', label: 'Agency', target: 'agency-earnings', icon: Building2, hasArrow: true },
-      { key: 'coin-seller', label: 'Coin Seller', target: 'coin-resellers', icon: Coins, hasArrow: true },
+      {
+        key: 'user-group',
+        label: 'User',
+        icon: Users,
+        children: [
+          { key: 'user-real', label: 'Real', target: 'users-all' },
+          { key: 'user-fake', label: 'Fake', target: 'users-online' },
+        ],
+      },
+      {
+        key: 'host-group',
+        label: 'Host',
+        icon: Headphones,
+        children: [
+          { key: 'host-list', label: 'Host', target: 'agency-hosts' },
+          { key: 'host-request', label: 'Host Request', target: 'approval-center' },
+        ],
+      },
+      {
+        key: 'agency-group',
+        label: 'Agency',
+        icon: Building2,
+        children: [
+          { key: 'agency-list', label: 'Agency', target: 'agency-hosts' },
+          { key: 'agency-history', label: 'Agency History', target: 'agency-earnings' },
+          { key: 'agency-redeem', label: 'Agency Redeem', target: 'finance-withdraw' },
+        ],
+      },
+      { key: 'coin-seller', label: 'Coin Seller', target: 'coin-resellers', icon: Coins },
     ],
   },
   {
     heading: 'BD MANAGEMENT',
     items: [
       { key: 'bd-regions', label: 'BD Regions', target: 'regional-dashboard', icon: MapPin },
-      { key: 'bd', label: 'BD', target: 'country-localization', icon: Globe, hasArrow: true },
+      {
+        key: 'bd-group',
+        label: 'BD',
+        icon: Server,
+        children: [
+          { key: 'bd-main', label: 'Bd', target: 'country-localization' },
+          { key: 'bd-redeem', label: 'Bd Redeem', target: 'finance-withdraw' },
+          { key: 'bd-payment', label: 'Bd Payment Method', target: 'payment-gateways' },
+        ],
+      },
     ],
   },
   {
@@ -100,7 +147,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     items: [
       { key: 'plan', label: 'Plan', target: 'finance-recharge', icon: CreditCard },
       { key: 'plan-history', label: 'Plan History', target: 'diamond-ledger', icon: History },
-      { key: 'redeem', label: 'User Redeem', target: 'finance-withdraw', icon: Wallet },
+      { key: 'user-redeem', label: 'User Redeem', target: 'finance-withdraw', icon: KeyRound },
       { key: 'currency', label: 'Currency', target: 'payment-gateways', icon: DollarSign },
     ],
   },
@@ -108,14 +155,22 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     heading: 'GAMING',
     items: [
       { key: 'game', label: 'Game', target: 'games-ludo', icon: Gamepad2 },
-      { key: 'game-history', label: 'Game History', target: 'reports-audit', icon: BarChart3 },
+      { key: 'game-history', label: 'Game History', target: 'reports-audit', icon: Hash },
     ],
   },
   {
     heading: 'ENGAGEMENT',
     items: [
-      { key: 'gift', label: 'Gift', target: 'gifts-catalog', icon: Gift, hasArrow: true },
-      { key: 'reaction', label: 'Reaction', target: 'comm-notices', icon: Sparkles },
+      {
+        key: 'gift-group',
+        label: 'Gift',
+        icon: Gift,
+        children: [
+          { key: 'gift-category', label: 'Category', target: 'gifts-catalog' },
+          { key: 'gift-list', label: 'Gift', target: 'gifts-catalog' },
+        ],
+      },
+      { key: 'reaction', label: 'Reaction', target: 'comm-notices', icon: Smile },
       { key: 'suggested-msg', label: 'Suggested Message', target: 'comm-support', icon: MessageSquare },
     ],
   },
@@ -123,7 +178,15 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     heading: 'CONTENT MANAGEMENT',
     items: [
       { key: 'banner', label: 'Banner', target: 'growth-marketing', icon: FileImage },
-      { key: 'broadcast', label: 'Broadcast', target: 'rooms-live', icon: Radio, hasArrow: true },
+      {
+        key: 'broadcast-group',
+        label: 'Broadcast',
+        icon: Radio,
+        children: [
+          { key: 'broadcast-gift', label: 'Broadcast Gift', target: 'rooms-live' },
+          { key: 'broadcast-game', label: 'Broadcast Game', target: 'rooms-all' },
+        ],
+      },
       { key: 'theme', label: 'Theme', target: 'cosmetics-studio', icon: Palette },
       { key: 'song', label: 'Song', target: 'rooms-all', icon: Music },
       { key: 'hashtag', label: 'Hashtag', target: 'moments-all', icon: Hash },
@@ -134,21 +197,30 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     heading: 'STORE & FEATURES',
     items: [
-      { key: 'store', label: 'Store', target: 'cosmetics-studio', icon: ShoppingBag, hasArrow: true },
+      {
+        key: 'store-group',
+        label: 'Store',
+        icon: ShoppingBag,
+        children: [
+          { key: 'store-entry', label: 'Entry Effect', target: 'cosmetics-studio' },
+          { key: 'store-avatar', label: 'Avatar Frame', target: 'cosmetics-studio' },
+          { key: 'store-party', label: 'Party Frame', target: 'cosmetics-studio' },
+          { key: 'store-chat', label: 'Chat Bubble', target: 'cosmetics-studio' },
+        ],
+      },
     ],
   },
   {
     heading: 'MODERATION',
     items: [
       { key: 'reported-user', label: 'Reported User', target: 'users-reports', icon: Flag },
-      { key: 'complain', label: 'Complain Request', target: 'moderation-safety', icon: HelpCircle },
-      { key: 'fraud-risk', label: 'Fraud & Risk', target: 'fraud-risk', icon: ShieldAlert },
+      { key: 'complain-request', label: 'Complain Request', target: 'moderation-safety', icon: HelpCircle },
     ],
   },
   {
     heading: 'LEVEL MANAGEMENT',
     items: [
-      { key: 'level', label: 'Level', target: 'rewards-weekly', icon: Award },
+      { key: 'level', label: 'Level', target: 'rewards-weekly', icon: BarChart3 },
     ],
   },
   {
@@ -166,26 +238,44 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     heading: 'ROLE MANAGEMENT',
     items: [
-      { key: 'roles', label: 'Roles & Admins', target: 'admins-roles', icon: UserCog },
-      { key: 'settings', label: 'System Settings', target: 'system-settings', icon: Settings },
+      { key: 'access-roles', label: 'Access Roles', target: 'admins-roles', icon: Shield },
+      { key: 'staff', label: 'Staff', target: 'admins-hierarchy', icon: UserCog },
+    ],
+  },
+  {
+    heading: 'SYSTEM',
+    items: [
+      { key: 'setting', label: 'Setting', target: 'system-settings', icon: Settings },
+      { key: 'profile', label: 'Profile', target: 'enterprise-control', icon: User },
+      { key: 'logout', label: 'Logout', icon: LogOut, isLogout: true },
     ],
   },
 ];
 
 export function AdminSidebar({
-  activeSection,
+  activeMenuKey,
   mobileOpen,
-  onSelectSection,
+  onSelectItem,
+  onLogout,
   onCloseMobile,
 }: AdminSidebarProps) {
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
+    'user-group': true,
+    'agency-group': false,
+  });
+
+  const toggleMenu = (key: string) => {
+    setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const sidebarBody = (
     <div className="flex flex-col h-full bg-[#101624] text-slate-300 border-r border-[#1E273B] select-none">
-      {/* Brand Header matching reference logo bar */}
+      {/* Brand Header */}
       <div className="h-14 px-4 flex items-center justify-between border-b border-[#1E273B]">
         <button
           type="button"
-          onClick={() => onSelectSection('dashboard')}
-          className="flex items-center gap-2.5 cursor-pointer group"
+          onClick={() => onSelectItem('dashboard', 'dashboard')}
+          className="flex items-center gap-2.5 cursor-pointer"
         >
           <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#EC4899] via-[#A855F7] to-[#22D3EE] flex items-center justify-center shadow-md shadow-[#EC4899]/30">
             <Sparkles className="w-4 h-4 text-white" />
@@ -204,7 +294,7 @@ export function AdminSidebar({
         </button>
       </div>
 
-      {/* Categorized Navigation matching reference screenshot */}
+      {/* Categorized Navigation with Exact Expandable Submenus */}
       <nav className="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4">
         {SIDEBAR_GROUPS.map((group) => (
           <div key={group.heading}>
@@ -214,51 +304,96 @@ export function AdminSidebar({
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon;
-                const isActive =
-                  activeSection === item.target &&
-                  (item.key === 'dash' ||
-                    (item.target !== 'moments-all' &&
-                      item.target !== 'cosmetics-studio' &&
-                      item.target !== 'vip-svip' &&
-                      item.target !== 'gifts-catalog' &&
-                      item.target !== 'growth-marketing' &&
-                      item.target !== 'country-localization') ||
-                    item.key === 'post' ||
-                    item.key === 'store' ||
-                    item.key === 'vip-tier' ||
-                    item.key === 'gift' ||
-                    item.key === 'banner' ||
-                    item.key === 'language');
+                const hasChildren = Boolean(item.children?.length);
+                const isOpen = !!openMenus[item.key];
+                const isDirectActive = activeMenuKey === item.key;
+
+                if (hasChildren) {
+                  return (
+                    <div key={item.key}>
+                      <button
+                        type="button"
+                        onClick={() => toggleMenu(item.key)}
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[12.5px] font-medium text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] transition cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
+                          <Icon className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {isOpen ? (
+                          <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-600" />
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <div className="mt-0.5 space-y-0.5 pl-2">
+                          {item.children!.map((sub) => {
+                            const subActive = activeMenuKey === sub.key;
+                            return (
+                              <button
+                                key={sub.key}
+                                type="button"
+                                onClick={() => {
+                                  onSelectItem(sub.key, sub.target);
+                                  onCloseMobile();
+                                }}
+                                className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition cursor-pointer ${
+                                  subActive
+                                    ? 'bg-[#EC4899]/16 text-[#F472B6] border-l-[3px] border-l-[#EC4899]'
+                                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]'
+                                }`}
+                              >
+                                <span
+                                  className={`w-2 h-2 rounded-full border shrink-0 ${
+                                    subActive
+                                      ? 'border-[#EC4899] bg-[#EC4899]/30'
+                                      : 'border-slate-500'
+                                  }`}
+                                />
+                                <span className="truncate">{sub.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
 
                 return (
                   <button
                     key={item.key}
                     type="button"
                     onClick={() => {
-                      onSelectSection(item.target);
-                      onCloseMobile();
+                      if (item.isLogout) {
+                        onLogout();
+                        return;
+                      }
+                      if (item.target) {
+                        onSelectItem(item.key, item.target);
+                        onCloseMobile();
+                      }
                     }}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[12.5px] font-medium transition cursor-pointer ${
-                      isActive
-                        ? 'bg-[#EC4899]/14 text-[#F472B6] border border-[#EC4899]/30 shadow-sm shadow-[#EC4899]/10'
-                        : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent'
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12.5px] font-medium transition cursor-pointer ${
+                      isDirectActive
+                        ? 'bg-[#EC4899]/16 text-[#F472B6] border-l-[3px] border-l-[#EC4899]'
+                        : item.isLogout
+                          ? 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/10'
+                          : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 truncate">
-                      <Icon
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isActive ? 'text-[#EC4899]' : 'text-slate-500'
-                        }`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.hasArrow && (
-                      <ChevronRight
-                        className={`w-3 h-3 shrink-0 ${
-                          isActive ? 'text-[#F472B6]' : 'text-slate-600'
-                        }`}
-                      />
-                    )}
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isDirectActive
+                          ? 'text-[#EC4899]'
+                          : item.isLogout
+                            ? 'text-slate-500'
+                            : 'text-slate-500'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
@@ -271,12 +406,10 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:block fixed inset-y-0 left-0 z-30 w-60">
         {sidebarBody}
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
@@ -291,3 +424,7 @@ export function AdminSidebar({
     </>
   );
 }
+
+// Keep Award/Globe available if needed later without unused warnings
+void Award;
+void Globe;

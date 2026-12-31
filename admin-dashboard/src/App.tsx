@@ -34,9 +34,29 @@ const IS_SUPABASE_CONFIGURED = Boolean(
 export function App() {
   const [session, setSession] = useState<AdminSession | null>(null);
   const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [activeMenuKey, setActiveMenuKey] = useState<string>('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+
+  const navigateSection = (section: NavSectionId, menuKey?: string) => {
+    setActiveSection(section);
+    if (menuKey) {
+      setActiveMenuKey(menuKey);
+    } else if (section === 'dashboard') {
+      setActiveMenuKey('dashboard');
+    } else if (section === 'coin-resellers') {
+      setActiveMenuKey('coin-seller');
+    } else if (section === 'vip-svip') {
+      setActiveMenuKey('vip-tier');
+    } else if (section === 'cosmetics-studio') {
+      setActiveMenuKey('store-entry');
+    } else if (section === 'users-all') {
+      setActiveMenuKey('user-real');
+    } else if (section === 'users-reports') {
+      setActiveMenuKey('reported-user');
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -142,8 +162,10 @@ export function App() {
       <AdminSidebar
         session={session}
         activeSection={activeSection}
+        activeMenuKey={activeMenuKey}
         mobileOpen={mobileSidebarOpen}
-        onSelectSection={setActiveSection}
+        onSelectItem={(menuKey, target) => navigateSection(target, menuKey)}
+        onLogout={() => setSession(null)}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
