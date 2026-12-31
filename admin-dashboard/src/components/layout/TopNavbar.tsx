@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Bell, Crown, LogOut, Menu, Search, Wifi } from 'lucide-react';
+import {
+  Bell,
+  ChevronDown,
+  Crown,
+  LogOut,
+  Menu,
+  Search,
+  User,
+} from 'lucide-react';
 import type { AdminSession } from '../../types/admin';
 
 interface TopNavbarProps {
@@ -12,6 +20,13 @@ interface TopNavbarProps {
   notificationCount: number;
 }
 
+const LANGUAGES = [
+  { code: 'en', flag: '🇺🇸', label: 'English' },
+  { code: 'bn', flag: '🇧🇩', label: 'বাংলা' },
+  { code: 'hi', flag: '🇮🇳', label: 'हिन्दी' },
+  { code: 'ar', flag: '🇸🇦', label: 'العربية' },
+];
+
 export function TopNavbar({
   session,
   searchQuery,
@@ -22,112 +37,132 @@ export function TopNavbar({
   notificationCount,
 }: TopNavbarProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]);
 
   return (
-    <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
-      {/* Left: Mobile Menu + Global Search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+    <header className="sticky top-0 z-20 bg-[#101624]/95 backdrop-blur-md border-b border-[#1E273B] px-4 lg:px-6 h-14 flex items-center justify-between gap-3">
+      {/* Left: Mobile Menu + Compact Dark Search */}
+      <div className="flex items-center gap-3 flex-1 max-w-md">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#17103D] cursor-pointer"
+          className="lg:hidden p-2 rounded-lg bg-[#161F33] hover:bg-[#1E2942] text-slate-300 cursor-pointer"
           aria-label="Open menu"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-4 h-4" />
         </button>
 
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <div className="relative flex-1 hidden sm:block">
+          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search users, rooms, or reports..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F4F6FC] border border-slate-200/80 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7138F5] focus:bg-white transition"
+            placeholder="Search users, hosts, rooms, transactions..."
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#0D111C] border border-[#1E273B] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-[#EC4899]/60 transition"
           />
         </div>
       </div>
 
-      {/* Right: Online Pill + Mode Badge + Bell + Profile Dropdown (Enterprise Control & Logout) */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5">
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-bold text-emerald-700">
-          <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-          <span>Online Now: 25,842</span>
-        </div>
-
-        <div
-          className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-            session.isDemo
-              ? 'bg-amber-50 border-amber-200 text-amber-700'
-              : 'bg-indigo-50 border-indigo-200 text-[#7138F5]'
-          }`}
-        >
-          <Wifi className="w-3.5 h-3.5" />
-          <span>{session.isDemo ? 'Demo Mode' : 'Supabase Live'}</span>
+      {/* Right: Live Badge + Notification Bell + Language Selector Pill + Rose Admin Avatar */}
+      <div className="flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0D111C] border border-[#1E273B] text-[11px] font-semibold text-emerald-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>{session.isDemo ? 'Live Preview' : 'Supabase Live'}</span>
         </div>
 
         <button
           type="button"
           onClick={onOpenNotifications}
-          className="relative p-2 rounded-xl bg-[#F4F6FC] hover:bg-purple-50 text-slate-600 hover:text-[#7138F5] transition cursor-pointer"
+          className="relative p-1.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-[#EC4899]/50 text-slate-400 hover:text-white transition cursor-pointer"
           aria-label="Notifications"
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="w-4 h-4" />
           {notificationCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-extrabold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EC4899] text-white text-[9px] font-bold flex items-center justify-center">
               {notificationCount}
             </span>
           )}
         </button>
 
-        {/* Clickable Profile Avatar -> Dropdown with Enterprise Control + Logout */}
-        <div className="relative pl-1 border-l border-slate-200">
+        {/* Language Selector Pill (matching top-right of reference screenshot) */}
+        <div className="relative">
           <button
             type="button"
-            onClick={() => setProfileMenuOpen((v) => !v)}
-            className="flex items-center gap-2.5 cursor-pointer rounded-xl p-1 hover:bg-slate-100 transition"
+            onClick={() => {
+              setLangMenuOpen((v) => !v);
+              setProfileMenuOpen(false);
+            }}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-slate-600 text-xs font-medium text-slate-200 cursor-pointer transition"
+          >
+            <span className="text-sm leading-none">{selectedLang.flag}</span>
+            <span className="hidden sm:inline">{selectedLang.label}</span>
+            <ChevronDown className="w-3 h-3 text-slate-400" />
+          </button>
+
+          {langMenuOpen && (
+            <div className="absolute right-0 mt-1.5 w-36 rounded-xl bg-[#131B2E] border border-[#24304A] shadow-2xl py-1 z-40">
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => {
+                    setSelectedLang(lang);
+                    setLangMenuOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 text-left text-xs flex items-center gap-2 cursor-pointer transition ${
+                    selectedLang.code === lang.code
+                      ? 'bg-[#EC4899]/15 text-[#F472B6] font-semibold'
+                      : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <span>{lang.flag}</span>
+                  <span>{lang.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Rose-Magenta Admin Profile Square Badge (matching top-right of reference) */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setProfileMenuOpen((v) => !v);
+              setLangMenuOpen(false);
+            }}
+            className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#EC4899] to-[#BE185D] text-white flex items-center justify-center shadow-md shadow-[#EC4899]/30 hover:brightness-110 transition cursor-pointer"
             aria-label="Admin profile menu"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
-              {session.avatarInitials}
-            </div>
-            <div className="hidden xl:block text-left leading-tight">
-              <div className="text-xs font-bold text-[#17103D]">{session.name}</div>
-              <div className="text-[11px] text-slate-500">{session.role}</div>
-            </div>
+            <User className="w-4 h-4" />
           </button>
 
           {profileMenuOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-[#17103D] text-white shadow-2xl border border-white/10 p-3 space-y-2.5 z-50">
-              <div className="px-2 py-1 border-b border-white/10">
-                <div className="text-xs font-extrabold">{session.name}</div>
-                <div className="text-[11px] text-purple-200/80">{session.role}</div>
-              </div>
-
-              <div className="rounded-xl bg-gradient-to-r from-[#7138F5]/40 to-[#2563EB]/35 border border-white/15 px-3 py-2.5 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-300 shrink-0">
-                  <Crown className="w-4 h-4" />
+            <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[#131B2E] border border-[#24304A] shadow-2xl p-2 z-40">
+              <div className="px-3 py-2 border-b border-[#1E273B]">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                  <Crown className="w-3.5 h-3.5 text-[#EC4899]" />
+                  <span className="truncate">{session.name}</span>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    Enterprise Control
-                  </div>
-                  <div className="text-[10px] text-purple-200/80">
-                    All Modules Live • RBAC
-                  </div>
+                <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                  {session.email}
                 </div>
+                <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-[#EC4899]/15 text-[#F472B6] text-[10px] font-bold">
+                  {session.role}
+                </span>
               </div>
-
               <button
                 type="button"
                 onClick={() => {
                   setProfileMenuOpen(false);
                   onLogout();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-200 text-xs font-bold transition cursor-pointer"
+                className="mt-1 w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-500/10 cursor-pointer transition"
               >
-                <LogOut className="w-4 h-4" />
-                <span>Logout</span>
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
               </button>
             </div>
           )}

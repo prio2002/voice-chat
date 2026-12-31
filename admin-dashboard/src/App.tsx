@@ -138,7 +138,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6FC] text-[#17103D]">
+    <div className="min-h-screen bg-[#0D111C] text-slate-100 admin-dark-shell">
       <AdminSidebar
         session={session}
         activeSection={activeSection}
@@ -147,7 +147,7 @@ export function App() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-60 flex flex-col min-h-screen">
         <TopNavbar
           session={session}
           searchQuery={globalSearch}
@@ -160,13 +160,13 @@ export function App() {
           notificationCount={5}
         />
 
-        <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 lg:p-6 max-w-[1680px] w-full mx-auto">
           {renderActiveSection()}
         </main>
       </div>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#17103D] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-white/10">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#131B2E] text-slate-100 text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-[#EC4899]/40">
           {toast}
         </div>
       )}

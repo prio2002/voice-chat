@@ -2,21 +2,65 @@
 
 @layer base {
   body {
-    background-color: #F4F6FC;
-    color: #17103D;
+    background-color: #0D111C;
+    color: #E2E8F0;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Custom sleek scrollbar for dark purple sidebar */
-.sidebar-scroll::-webkit-scrollbar {
+/* Custom sleek dark scrollbar */
+.sidebar-scroll::-webkit-scrollbar,
+::-webkit-scrollbar {
   width: 5px;
+  height: 5px;
 }
-.sidebar-scroll::-webkit-scrollbar-track {
+.sidebar-scroll::-webkit-scrollbar-track,
+::-webkit-scrollbar-track {
   background: transparent;
 }
-.sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+.sidebar-scroll::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
   border-radius: 9999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 72, 153, 0.45);
+}
+
+/* Seamless dark obsidian adaptation for sub-modules rendered inside the dark admin shell */
+.admin-dark-shell main .bg-white {
+  background-color: #111827 !important;
+}
+.admin-dark-shell main .bg-slate-50,
+.admin-dark-shell main .bg-\[\#F4F6FC\] {
+  background-color: #0F172A !important;
+}
+.admin-dark-shell main .bg-slate-100 {
+  background-color: #1E293B !important;
+}
+.admin-dark-shell main .border-slate-200,
+.admin-dark-shell main .border-slate-200\/80,
+.admin-dark-shell main .border-slate-100 {
+  border-color: #1E293B !important;
+}
+.admin-dark-shell main .text-\[\#17103D\],
+.admin-dark-shell main .text-slate-900,
+.admin-dark-shell main .text-slate-800 {
+  color: #F1F5F9 !important;
+}
+.admin-dark-shell main .text-slate-700,
+.admin-dark-shell main .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+.admin-dark-shell main .text-slate-500 {
+  color: #94A3B8 !important;
+}
+.admin-dark-shell main input,
+.admin-dark-shell main select,
+.admin-dark-shell main textarea {
+  background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+  border-color: #273449 !important;
 }

@@ -1,31 +1,33 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Activity,
-  ArrowRight,
-  BarChart3,
+  ArrowUpRight,
   Calendar,
+  Coins,
   Crown,
-  Diamond,
   Download,
-  Gift,
-  Globe2,
-  PlusCircle,
-  Settings,
+  FileText,
+  Flag,
+  Megaphone,
+  Radio,
+  ShoppingBag,
+  UserCheck,
   UserPlus,
   Users,
+  Video,
   Wallet,
-  Wifi,
 } from 'lucide-react';
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { GROWTH_SERIES, RECENT_ACTIVITIES } from '../../data/demoData';
-import type { AdminSession, DateRangeKey, NavSectionId } from '../../types/admin';
+import { RECENT_ACTIVITIES } from '../../data/demoData';
+import type { AdminSession, NavSectionId } from '../../types/admin';
 
 interface MainDashboardProps {
   session: AdminSession;
@@ -36,378 +38,465 @@ interface MainDashboardProps {
   ) => void;
 }
 
-const TOP_COUNTRIES = [
-  { rank: 1, flag: '🇧🇩', name: 'Bangladesh', pct: 32.4, bar: 'bg-[#2563EB]' },
-  { rank: 2, flag: '🇮🇳', name: 'India', pct: 24.8, bar: 'bg-[#3B82F6]' },
-  { rank: 3, flag: '🇵🇰', name: 'Pakistan', pct: 18.6, bar: 'bg-[#6366F1]' },
-  { rank: 4, flag: '🇮🇩', name: 'Indonesia', pct: 10.2, bar: 'bg-[#7138F5]' },
-  { rank: 5, flag: '🇲🇾', name: 'Malaysia', pct: 7.1, bar: 'bg-[#8B5CF6]' },
-  { rank: 6, flag: '🇸🇦', name: 'Saudi Arabia', pct: 4.9, bar: 'bg-[#A855F7]' },
-  { rank: 7, flag: '🌍', name: 'Others', pct: 1.9, bar: 'bg-slate-400' },
-];
+type ChartMetric = 'user' | 'revenue' | 'rooms' | 'gifts';
+type DatePreset = 'all' | '30d' | '7d';
 
-const RECENT_TXNS = [
-  { id: 1, user: 'Riya_Queen', type: 'Diamond Purchase', amount: '৳500', status: 'Success', time: '2 min ago' },
-  { id: 2, user: 'Gaming_Boy', type: 'Gift Sent', amount: '৳120', status: 'Pending', time: '3 min ago' },
-  { id: 3, user: 'Sweet_Dream', type: 'VIP Purchase', amount: '৳1,000', status: 'Success', time: '5 min ago' },
-  { id: 4, user: 'Bangla_Boss', type: 'Recharge', amount: '৳1,000', status: 'Success', time: '7 min ago' },
-  { id: 5, user: 'Cute_Pakhi', type: 'Gift Sent', amount: '৳200', status: 'Failed', time: '8 min ago' },
-];
-
-const PERFORMERS = {
-  Users: [
-    { rank: 2, name: 'Gaming_Boy', score: '98,320', unit: 'Points', color: 'from-slate-300 to-slate-400', h: 'h-16' },
-    { rank: 1, name: 'Riya_Queen', score: '128,450', unit: 'Points', color: 'from-amber-300 to-amber-500', h: 'h-24' },
-    { rank: 3, name: 'Sweet_Dream', score: '85,210', unit: 'Points', color: 'from-orange-300 to-orange-500', h: 'h-14' },
+const CHART_DATA: Record<
+  DatePreset,
+  Array<{ date: string; user: number; revenue: number; rooms: number; gifts: number }>
+> = {
+  all: [
+    { date: '02-03-2026', user: 3.0, revenue: 1420, rooms: 48, gifts: 640 },
+    { date: '01-04-2026', user: 2.95, revenue: 1890, rooms: 62, gifts: 810 },
+    { date: '02-04-2026', user: 6.0, revenue: 3650, rooms: 124, gifts: 1940 },
+    { date: '03-04-2026', user: 1.05, revenue: 1280, rooms: 54, gifts: 720 },
+    { date: '19-06-2026', user: 2.0, revenue: 2490, rooms: 89, gifts: 1320 },
+    { date: '31-12-2026', user: 1.0, revenue: 2140, rooms: 76, gifts: 1180 },
   ],
-  Hosts: [
-    { rank: 2, name: 'Nadia_Live', score: '৳ 94,200', unit: 'Earned', color: 'from-slate-300 to-slate-400', h: 'h-16' },
-    { rank: 1, name: 'Riya_Queen', score: '৳ 125,450', unit: 'Earned', color: 'from-amber-300 to-amber-500', h: 'h-24' },
-    { rank: 3, name: 'Rafi_Host', score: '৳ 71,800', unit: 'Earned', color: 'from-orange-300 to-orange-500', h: 'h-14' },
+  '30d': [
+    { date: '01-12-2026', user: 2.4, revenue: 1650, rooms: 58, gifts: 790 },
+    { date: '07-12-2026', user: 4.1, revenue: 2540, rooms: 92, gifts: 1280 },
+    { date: '14-12-2026', user: 5.8, revenue: 3820, rooms: 136, gifts: 2150 },
+    { date: '21-12-2026', user: 3.2, revenue: 2790, rooms: 98, gifts: 1520 },
+    { date: '28-12-2026', user: 4.9, revenue: 3410, rooms: 118, gifts: 1890 },
+    { date: '31-12-2026', user: 4.4, revenue: 3180, rooms: 110, gifts: 1740 },
   ],
-  Revenue: [
-    { rank: 2, name: 'India', score: '$42,910', unit: 'Monthly', color: 'from-slate-300 to-slate-400', h: 'h-16' },
-    { rank: 1, name: 'Bangladesh', score: '$61,890', unit: 'Monthly', color: 'from-amber-300 to-amber-500', h: 'h-24' },
-    { rank: 3, name: 'Saudi Arabia', score: '$35,420', unit: 'Monthly', color: 'from-orange-300 to-orange-500', h: 'h-14' },
+  '7d': [
+    { date: '25-12', user: 3.1, revenue: 1840, rooms: 64, gifts: 910 },
+    { date: '26-12', user: 4.2, revenue: 2390, rooms: 82, gifts: 1240 },
+    { date: '27-12', user: 5.5, revenue: 3120, rooms: 108, gifts: 1680 },
+    { date: '28-12', user: 4.8, revenue: 2890, rooms: 96, gifts: 1510 },
+    { date: '29-12', user: 6.0, revenue: 3740, rooms: 129, gifts: 2040 },
+    { date: '30-12', user: 5.2, revenue: 3420, rooms: 116, gifts: 1860 },
+    { date: '31-12', user: 5.7, revenue: 3680, rooms: 122, gifts: 1990 },
   ],
 };
 
+const LIVE_ROOMS_PREVIEW = [
+  { id: 'rm-1', flag: '🇧🇩', title: '✨ ঢাকা রয়্যাল আড্ডা ঘর', host: 'Nadia Islam', seats: '8/8', listeners: 148, tag: 'HOT' },
+  { id: 'rm-2', flag: '🇧🇩', title: '🎵 Midnight Acoustic Lounge', host: 'Rafi Ahmed', seats: '6/8', listeners: 96, tag: 'LIVE' },
+  { id: 'rm-3', flag: '🇧🇩', title: '👑 SVIP Royal Crown Club', host: 'Tanvir Hasan', seats: '7/8', listeners: 112, tag: 'VIP' },
+  { id: 'rm-4', flag: '🇧🇩', title: '🎮 Ludo Star Championship', host: 'Mehedi', seats: '4/8', listeners: 64, tag: 'GAME' },
+];
+
 export function MainDashboard({
-  session,
   globalSearch,
   onNavigate,
-  onQuickAction,
 }: MainDashboardProps) {
-  const [dateRange, setDateRange] = useState<DateRangeKey>('30d');
-  const [chartWindow, setChartWindow] = useState<'7D' | '30D' | '90D' | '1Y'>('30D');
-  const [performerTab, setPerformerTab] = useState<'Users' | 'Hosts' | 'Revenue'>('Users');
+  const [metric, setMetric] = useState<ChartMetric>('user');
+  const [datePreset, setDatePreset] = useState<DatePreset>('all');
 
-  const filteredTxns = RECENT_TXNS.filter((t) => {
+  const kpiCards: Array<{
+    label: string;
+    value: string;
+    trend: string;
+    icon: typeof Users;
+    badgeBg: string;
+    badgeText: string;
+    target: NavSectionId;
+  }> = [
+    {
+      label: 'Total User',
+      value: '25,842',
+      trend: '+14.2%',
+      icon: Users,
+      badgeBg: 'bg-[#EC4899]/15 border-[#EC4899]/30',
+      badgeText: 'text-[#EC4899]',
+      target: 'users-all',
+    },
+    {
+      label: 'Today New User',
+      value: '348',
+      trend: '+8.6%',
+      icon: UserPlus,
+      badgeBg: 'bg-emerald-500/15 border-emerald-500/30',
+      badgeText: 'text-emerald-400',
+      target: 'users-online',
+    },
+    {
+      label: 'Total Active User',
+      value: '4,912',
+      trend: '+11.4%',
+      icon: UserCheck,
+      badgeBg: 'bg-cyan-500/15 border-cyan-500/30',
+      badgeText: 'text-cyan-400',
+      target: 'users-online',
+    },
+    {
+      label: 'Total VIP User',
+      value: '1,284',
+      trend: '+6.1%',
+      icon: Crown,
+      badgeBg: 'bg-fuchsia-500/15 border-fuchsia-500/30',
+      badgeText: 'text-fuchsia-400',
+      target: 'vip-svip',
+    },
+    {
+      label: 'Total Revenue',
+      value: '18,450 $',
+      trend: '+22.8%',
+      icon: Wallet,
+      badgeBg: 'bg-emerald-500/15 border-emerald-500/30',
+      badgeText: 'text-emerald-400',
+      target: 'finance-recharge',
+    },
+    {
+      label: 'Total Post',
+      value: '3,640',
+      trend: '+9.3%',
+      icon: FileText,
+      badgeBg: 'bg-sky-500/15 border-sky-500/30',
+      badgeText: 'text-sky-400',
+      target: 'moments-all',
+    },
+    {
+      label: 'Total Video',
+      value: '1,128',
+      trend: '+5.4%',
+      icon: Video,
+      badgeBg: 'bg-rose-500/15 border-rose-500/30',
+      badgeText: 'text-rose-400',
+      target: 'moments-all',
+    },
+    {
+      label: 'Total Report User',
+      value: '9',
+      trend: '-18.0%',
+      icon: Flag,
+      badgeBg: 'bg-teal-500/15 border-teal-500/30',
+      badgeText: 'text-teal-400',
+      target: 'users-reports',
+    },
+  ];
+
+  const chartSeries = CHART_DATA[datePreset];
+
+  const filteredRooms = useMemo(() => {
     const q = globalSearch.trim().toLowerCase();
-    if (!q) return true;
-    return t.user.toLowerCase().includes(q) || t.type.toLowerCase().includes(q);
-  });
+    if (!q) return LIVE_ROOMS_PREVIEW;
+    return LIVE_ROOMS_PREVIEW.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        r.host.toLowerCase().includes(q) ||
+        r.tag.toLowerCase().includes(q)
+    );
+  }, [globalSearch]);
+
+  const metricLabel: Record<ChartMetric, string> = {
+    user: 'USER',
+    revenue: 'REVENUE ($)',
+    rooms: 'LIVE ROOMS',
+    gifts: 'GIFTS SENT',
+  };
+
+  const handleExportCsv = () => {
+    const rows = [
+      ['Date', 'Users', 'Revenue', 'LiveRooms', 'Gifts'],
+      ...chartSeries.map((r) => [r.date, r.user, r.revenue, r.rooms, r.gifts]),
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `funstar-analytics-${datePreset}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-5">
-      {/* Header + Date Range */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[#17103D] tracking-tight">
-            Dashboard
-          </h1>
-          <p className="text-sm text-slate-500">
-            Welcome back, <span className="font-semibold text-[#7138F5]">{session.name}</span>! Here&apos;s what&apos;s happening with Fun Star today.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs self-start sm:self-auto">
-          <Calendar className="w-4 h-4 text-[#7138F5]" />
-          <select
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value as DateRangeKey)}
-            className="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
-          >
-            <option value="today">Today</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
-            <option value="90d">Last 90 Days</option>
-          </select>
-        </div>
+      {/* Top Title & Breadcrumb Row (exact match to reference) */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-base font-bold text-slate-100 tracking-tight">
+          Dashboard
+        </h1>
+        <span className="text-xs font-medium text-slate-400">Dashboard</span>
       </div>
 
-      {/* 5 Vibrant Gradient KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <GradientKpi
-          title="Total Downloads"
-          value="2,548,320"
-          delta="+12.5%"
-          gradient="from-[#7138F5] to-[#6366F1]"
-          icon={<Download className="w-5 h-5" />}
-          onClick={() => onNavigate('growth-marketing')}
-        />
-        <GradientKpi
-          title="Active Users"
-          value="1,856,720"
-          delta="+15.3%"
-          gradient="from-[#0284C7] to-[#06B6D4]"
-          icon={<Wifi className="w-5 h-5" />}
-          onClick={() => onNavigate('users-all')}
-        />
-        <GradientKpi
-          title="Online Now"
-          value="248,650"
-          delta="+8.2%"
-          gradient="from-[#10B981] to-[#22C55E]"
-          icon={<Users className="w-5 h-5" />}
-          onClick={() => onNavigate('users-online')}
-        />
-        <GradientKpi
-          title="Total Diamonds"
-          value="5,240,500"
-          delta="+15.7%"
-          gradient="from-[#F59E0B] to-[#EA580C]"
-          icon={<Diamond className="w-5 h-5" />}
-          onClick={() => onNavigate('finance-recharge')}
-        />
-        <GradientKpi
-          title="Total Revenue"
-          value="$42,190"
-          delta="+18.7%"
-          gradient="from-[#EC4899] to-[#F43F5E]"
-          icon={<Wallet className="w-5 h-5" />}
-          onClick={() => onNavigate('reports-audit')}
-        />
+      {/* 8 KPI Cards Grid (2 rows x 4 columns matching reference) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        {kpiCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.label}
+              type="button"
+              onClick={() => onNavigate(card.target)}
+              className="group text-left bg-[#111827] hover:bg-[#141D30] border border-[#1E273B] hover:border-[#EC4899]/40 rounded-xl px-4 py-4 flex items-center justify-between transition cursor-pointer shadow-sm"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-extrabold text-white tracking-tight">
+                    {card.value}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      card.trend.startsWith('-')
+                        ? 'bg-emerald-500/10 text-emerald-400'
+                        : 'bg-[#EC4899]/10 text-[#F472B6]'
+                    }`}
+                  >
+                    {card.trend}
+                  </span>
+                </div>
+                <div className="text-[11.5px] font-medium text-slate-400 mt-1">
+                  {card.label}
+                </div>
+              </div>
+
+              <div
+                className={`w-9 h-9 rounded-lg border flex items-center justify-center transition group-hover:scale-105 ${card.badgeBg}`}
+              >
+                <Icon className={`w-4 h-4 ${card.badgeText}`} />
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Middle Row: User Growth Trend (5) + Top Countries (4) + Quick Actions (3) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="text-sm font-extrabold text-[#17103D]">
-              User Growth Trend
+      {/* Hero Smooth Spline Area Chart Section (exact rose-magenta wave matching reference) */}
+      <div className="bg-[#111827] border border-[#1E273B] rounded-xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xs font-bold tracking-wider uppercase text-slate-200">
+              {metricLabel[metric]}
             </h2>
-            <div className="flex items-center gap-1 bg-[#F4F6FC] p-1 rounded-xl">
-              {(['7D', '30D', '90D', '1Y'] as const).map((w) => (
+            <div className="flex items-center gap-1 bg-[#0D111C] border border-[#1E273B] rounded-lg p-0.5">
+              {(
+                [
+                  ['user', 'User'],
+                  ['revenue', 'Revenue'],
+                  ['rooms', 'Rooms'],
+                  ['gifts', 'Gifts'],
+                ] as const
+              ).map(([key, label]) => (
                 <button
-                  key={w}
+                  key={key}
                   type="button"
-                  onClick={() => setChartWindow(w)}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                    chartWindow === w
-                      ? 'bg-[#7138F5] text-white'
-                      : 'text-slate-500 hover:text-[#17103D]'
+                  onClick={() => setMetric(key)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+                    metric === key
+                      ? 'bg-[#EC4899]/20 text-[#F472B6]'
+                      : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {w}
+                  {label}
                 </button>
               ))}
             </div>
           </div>
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={GROWTH_SERIES[chartWindow]}>
-                <defs>
-                  <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7138F5" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#7138F5" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 11 }} tickFormatter={(v) => `${Math.round(v / 1000)}K`} />
-                <Tooltip contentStyle={{ backgroundColor: '#17103D', borderRadius: 12, border: 'none', color: '#fff', fontSize: 12 }} />
-                <Area type="monotone" dataKey="users" stroke="#7138F5" strokeWidth={3} fill="url(#growthFill)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
 
-        {/* Top Countries */}
-        <div className="xl:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-          <div className="flex items-center justify-between mb-3.5">
-            <div className="flex items-center gap-2">
-              <Globe2 className="w-4 h-4 text-[#7138F5]" />
-              <h2 className="text-sm font-extrabold text-[#17103D]">Top Countries</h2>
+          <div className="flex items-center gap-2">
+            {/* Select Date dropdown (matching right side of reference chart) */}
+            <div className="relative flex items-center">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+              <select
+                value={datePreset}
+                onChange={(e) => setDatePreset(e.target.value as DatePreset)}
+                aria-label="Select Date"
+                className="pl-8 pr-3 py-1.5 rounded-lg bg-[#0D111C] border border-[#24304A] text-xs text-slate-300 font-medium focus:outline-none focus:border-[#EC4899]/60 cursor-pointer"
+              >
+                <option value="all">Select Date</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+              </select>
             </div>
-            <button type="button" onClick={() => onNavigate('country-localization')} className="text-[11px] font-bold text-[#7138F5] hover:underline cursor-pointer">
-              Manage →
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0D111C] border border-[#24304A] hover:border-[#EC4899]/50 text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">CSV</span>
             </button>
-          </div>
-          <div className="space-y-2.5">
-            {TOP_COUNTRIES.map((c) => (
-              <div key={c.name} className="flex items-center gap-2.5 text-xs">
-                <span className="w-4 font-bold text-slate-400">{c.rank}</span>
-                <span className="w-28 font-bold text-[#17103D] truncate">
-                  {c.flag} {c.name}
-                </span>
-                <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div className={`h-full rounded-full ${c.bar}`} style={{ width: `${Math.min(100, c.pct * 2.5)}%` }} />
-                </div>
-                <span className="w-11 text-right font-extrabold text-[#17103D]">{c.pct}%</span>
-              </div>
-            ))}
           </div>
         </div>
 
-        {/* Quick Actions 2x3 Grid */}
-        <div className="xl:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-          <div className="flex items-center justify-between mb-3.5">
-            <h2 className="text-sm font-extrabold text-[#17103D]">Quick Actions</h2>
-            <button type="button" onClick={() => onNavigate('enterprise-control')} className="text-[11px] font-bold text-[#7138F5] hover:underline cursor-pointer">
-              View All →
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <QuickTile label="Add User" icon={<UserPlus className="w-4 h-4" />} gradient="from-[#7138F5] to-[#6366F1]" onClick={() => onQuickAction('add-user')} />
-            <QuickTile label="Create Room" icon={<PlusCircle className="w-4 h-4" />} gradient="from-[#0284C7] to-[#06B6D4]" onClick={() => onQuickAction('create-room')} />
-            <QuickTile label="Upload Studio" icon={<Gift className="w-4 h-4" />} gradient="from-[#10B981] to-[#22C55E]" onClick={() => onNavigate('cosmetics-studio')} />
-            <QuickTile label="Add Package" icon={<Diamond className="w-4 h-4" />} gradient="from-[#F59E0B] to-[#EA580C]" onClick={() => onNavigate('finance-recharge')} />
-            <QuickTile label="View Reports" icon={<BarChart3 className="w-4 h-4" />} gradient="from-[#EC4899] to-[#F43F5E]" onClick={() => onNavigate('reports-audit')} />
-            <QuickTile label="System Settings" icon={<Settings className="w-4 h-4" />} gradient="from-[#6D28D9] to-[#4F46E5]" onClick={() => onQuickAction('settings')} />
-          </div>
+        <div className="h-[320px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={chartSeries}
+              margin={{ top: 12, right: 16, left: -12, bottom: 4 }}
+            >
+              <defs>
+                <linearGradient id="funStarRoseFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#EC4899" stopOpacity={0.46} />
+                  <stop offset="55%" stopColor="#9D174D" stopOpacity={0.18} />
+                  <stop offset="100%" stopColor="#0D111C" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#1E273B"
+                strokeOpacity={0.45}
+              />
+              <XAxis
+                dataKey="date"
+                tick={{ fill: '#64748B', fontSize: 10 }}
+                axisLine={{ stroke: '#1E273B' }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: '#64748B', fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#131B2E',
+                  borderColor: '#EC4899',
+                  borderRadius: '10px',
+                  fontSize: '12px',
+                  color: '#F8FAFC',
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey={metric}
+                stroke="#EC4899"
+                strokeWidth={2.2}
+                fill="url(#funStarRoseFill)"
+                activeDot={{
+                  r: 5,
+                  fill: '#EC4899',
+                  stroke: '#FDF2F8',
+                  strokeWidth: 2,
+                }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Bottom Row: Recent Transactions (5) + Top Performers Podium (4) + Live Activity (3) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        {/* Recent Transactions */}
-        <div className="xl:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs overflow-x-auto">
-          <div className="flex items-center justify-between mb-3.5">
-            <h2 className="text-sm font-extrabold text-[#17103D]">Recent Transactions</h2>
-            <button type="button" onClick={() => onNavigate('finance-recharge')} className="text-xs font-bold text-[#7138F5] hover:underline cursor-pointer">
-              View All →
+      {/* Advanced Operations Row: Live Rooms Monitor + Recent Activity + Quick Shortcuts */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        {/* Live Voice Rooms Monitor */}
+        <div className="xl:col-span-2 bg-[#111827] border border-[#1E273B] rounded-xl p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Radio className="w-4 h-4 text-[#EC4899]" />
+              <h3 className="text-sm font-bold text-slate-100">
+                Live Voice Rooms Monitor
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('rooms-live')}
+              className="text-xs font-semibold text-[#F472B6] hover:text-[#EC4899] flex items-center gap-1 cursor-pointer"
+            >
+              <span>Manage All</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <table className="w-full text-left border-collapse min-w-[440px] text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 text-slate-400 text-[11px]">
-                <th className="py-2">#</th>
-                <th className="py-2">User</th>
-                <th className="py-2">Type</th>
-                <th className="py-2">Amount</th>
-                <th className="py-2">Status</th>
-                <th className="py-2 text-right">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredTxns.map((t) => (
-                <tr key={t.id} className="hover:bg-[#F4F6FC]/60">
-                  <td className="py-2.5 text-slate-400 font-bold">{t.id}</td>
-                  <td className="py-2.5 font-bold text-[#17103D]">{t.user}</td>
-                  <td className="py-2.5 text-slate-600">{t.type}</td>
-                  <td className="py-2.5 font-extrabold text-[#17103D]">{t.amount}</td>
-                  <td className="py-2.5">
-                    <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${t.status === 'Success' ? 'bg-emerald-50 text-[#10B981]' : t.status === 'Pending' ? 'bg-blue-50 text-[#2563EB]' : 'bg-red-50 text-[#EF4444]'}`}>
-                      {t.status}
-                    </span>
-                  </td>
-                  <td className="py-2.5 text-right text-slate-400">{t.time}</td>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#1E273B] text-[11px] uppercase text-slate-500">
+                  <th className="py-2 pr-3 font-semibold">Room</th>
+                  <th className="py-2 px-3 font-semibold">Host</th>
+                  <th className="py-2 px-3 font-semibold">Mics</th>
+                  <th className="py-2 px-3 font-semibold">Listeners</th>
+                  <th className="py-2 pl-3 font-semibold text-right">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#1E273B]/70 text-xs">
+                {filteredRooms.map((room) => (
+                  <tr
+                    key={room.id}
+                    className="hover:bg-white/[0.02] transition"
+                  >
+                    <td className="py-2.5 pr-3 font-semibold text-slate-200">
+                      <span className="mr-1.5">{room.flag}</span>
+                      {room.title}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-400">{room.host}</td>
+                    <td className="py-2.5 px-3 text-emerald-400 font-semibold">
+                      {room.seats}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-200 font-semibold">
+                      {room.listeners}
+                    </td>
+                    <td className="py-2.5 pl-3 text-right">
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EC4899]/15 text-[#F472B6] border border-[#EC4899]/30">
+                        {room.tag}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* Top Performers Podium */}
-        <div className="xl:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-1.5">
-              <Crown className="w-4 h-4 text-amber-500" />
-              <h2 className="text-sm font-extrabold text-[#17103D]">Top Performers</h2>
+        {/* Quick Control & Recent Activity */}
+        <div className="bg-[#111827] border border-[#1E273B] rounded-xl p-4 flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Activity className="w-4 h-4 text-[#EC4899]" />
+              <h3 className="text-sm font-bold text-slate-100">
+                Quick Admin Controls
+              </h3>
             </div>
-            <div className="flex gap-1 bg-[#F4F6FC] p-1 rounded-xl">
-              {(['Users', 'Hosts', 'Revenue'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setPerformerTab(tab)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${performerTab === tab ? 'bg-[#7138F5] text-white' : 'text-slate-500'}`}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('vip-svip')}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-[#EC4899]/40 text-xs font-semibold text-slate-200 cursor-pointer transition"
+              >
+                <Crown className="w-3.5 h-3.5 text-amber-400" />
+                <span>SVIP 1–18</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('cosmetics-studio')}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-[#EC4899]/40 text-xs font-semibold text-slate-200 cursor-pointer transition"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Shop & Bag</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('coin-resellers')}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-[#EC4899]/40 text-xs font-semibold text-slate-200 cursor-pointer transition"
+              >
+                <Coins className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Coin Sellers</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('comm-notices')}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-[#0D111C] border border-[#1E273B] hover:border-[#EC4899]/40 text-xs font-semibold text-slate-200 cursor-pointer transition"
+              >
+                <Megaphone className="w-3.5 h-3.5 text-[#EC4899]" />
+                <span>Broadcast</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="border-t border-[#1E273B] pt-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Recent Activity
+            </div>
+            <div className="space-y-2">
+              {RECENT_ACTIVITIES.slice(0, 3).map((act) => (
+                <div
+                  key={act.id}
+                  className="flex items-start justify-between gap-2 text-xs"
                 >
-                  {tab}
-                </button>
+                  <span className="text-slate-300 truncate">{act.title}</span>
+                  <span className="text-[10px] text-slate-500 shrink-0">
+                    {act.timeAgo}
+                  </span>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 items-end pt-4">
-            {PERFORMERS[performerTab].map((p) => (
-              <div key={p.name} className="flex flex-col items-center text-center">
-                <div className="text-lg">{p.rank === 1 ? '👑' : '⭐'}</div>
-                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#7138F5] to-[#2563EB] text-white font-extrabold text-xs flex items-center justify-center shadow-md mb-1.5">
-                  {p.name.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="text-xs font-extrabold text-[#17103D] truncate w-full">{p.name}</div>
-                <div className="text-xs font-extrabold text-[#7138F5]">{p.score}</div>
-                <div className="text-[10px] text-slate-400 mb-2">{p.unit}</div>
-                <div className={`w-full ${p.h} rounded-t-xl bg-gradient-to-b ${p.color} flex items-center justify-center text-white font-extrabold text-sm shadow-inner`}>
-                  {p.rank}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Live Activity */}
-        <div className="xl:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-          <div className="flex items-center justify-between mb-3.5">
-            <div className="flex items-center gap-1.5">
-              <Activity className="w-4 h-4 text-[#7138F5]" />
-              <h2 className="text-sm font-extrabold text-[#17103D]">Live Activity</h2>
-            </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#10B981] text-[10px] font-extrabold">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-              Live
-            </span>
-          </div>
-          <div className="space-y-2.5">
-            {RECENT_ACTIVITIES.map((ev) => (
-              <div key={ev.id} className="flex items-start gap-2.5 p-2 rounded-xl bg-[#F4F6FC]/80">
-                <span className="w-2 h-2 rounded-full bg-[#7138F5] mt-1.5 shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#17103D] truncate">{ev.title}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{ev.detail}</div>
-                  <div className="text-[10px] text-slate-400">{ev.timeAgo}</div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </div>
     </div>
-  );
-}
-
-function GradientKpi({
-  title,
-  value,
-  delta,
-  gradient,
-  icon,
-  onClick,
-}: {
-  title: string;
-  value: string;
-  delta: string;
-  gradient: string;
-  icon: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`text-left rounded-2xl p-4 bg-gradient-to-br ${gradient} text-white shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer`}
-    >
-      <div className="flex items-center justify-between mb-2">
-        <span className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">{icon}</span>
-        <ArrowRight className="w-4 h-4 text-white/80" />
-      </div>
-      <div className="text-[11px] font-semibold text-white/85">{title}</div>
-      <div className="text-xl font-extrabold tracking-tight mt-0.5">{value}</div>
-      <div className="text-[11px] font-bold text-white/90 mt-0.5">↑ {delta}</div>
-    </button>
-  );
-}
-
-function QuickTile({
-  label,
-  icon,
-  gradient,
-  onClick,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  gradient: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-xl p-3 bg-gradient-to-br ${gradient} text-white flex flex-col items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer min-h-[72px]`}
-    >
-      {icon}
-      <span className="text-[11px] font-extrabold text-center leading-tight">{label}</span>
-    </button>
   );
 }
