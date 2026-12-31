@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../settings/presentation/help_feedback_screen.dart';
 import '../../settings/presentation/language_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../social/presentation/cp_friend_star_screen.dart';
@@ -110,88 +111,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _openFeedbackSheet() {
-    final ctrl = TextEditingController();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF0C182D),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Feedback',
-                style: TextStyle(
-                  color: _textWhite,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: ctrl,
-                maxLines: 3,
-                style: const TextStyle(color: _textWhite),
-                decoration: InputDecoration(
-                  hintText: 'আপনার মতামত বা সমস্যার কথা লিখুন...',
-                  hintStyle: TextStyle(
-                    color: _textMuted.withValues(alpha: 0.7),
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFF13233F),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: _goldBright.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.14),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () {
-                  Navigator.of(sheetCtx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('আপনার ফিডব্যাক সফলভাবে পাঠানো হয়েছে!'),
-                    ),
-                  );
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: _goldBright,
-                  foregroundColor: const Color(0xFF14110A),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Submit Feedback',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const HelpFeedbackScreen()));
   }
 
   @override
