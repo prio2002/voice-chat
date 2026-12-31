@@ -14,6 +14,7 @@ import '../../store/presentation/medal_screen.dart';
 import '../../svip/presentation/svip_screen.dart';
 import '../../tasks/presentation/daily_tasks_screen.dart';
 import '../domain/user_profile_model.dart';
+import 'level_screen.dart';
 import 'profile_customization_provider.dart';
 
 /// Fun Star Profile Screen matching the dark emerald-aurora & glowing gold luxury design:
@@ -241,117 +242,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   'Submit Feedback',
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _openLevelSheet(UserProfileModel profile) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF0C182D),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'My Level (লেভেল প্রোগ্রেস)',
-                style: TextStyle(
-                  color: _textWhite,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF102A49),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: const Color(0xFF38BDF8)
-                              .withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          const Text(
-                            'Wealth Level',
-                            style: TextStyle(
-                              color: Color(0xFF7DD3FC),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Lv.${profile.wealthLevel}',
-                            style: const TextStyle(
-                              color: _textWhite,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2D1635),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: const Color(0xFFF472B6)
-                              .withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          const Text(
-                            'Charm Level',
-                            style: TextStyle(
-                              color: Color(0xFFF9A8D4),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Lv.${profile.charmLevel}',
-                            style: const TextStyle(
-                              color: _textWhite,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -805,7 +695,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ],
                               ),
                             ),
-                            onTap: () => _openLevelSheet(profile),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const LevelScreen(),
+                              ),
+                            ),
                           ),
                           _LuxuryMenuRow(
                             leading: const _GlowingIcon(
