@@ -4,9 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../auth/presentation/auth_providers.dart';
-import '../../profile/presentation/profile_customization_provider.dart';
 import '../data/social_rankings_store.dart';
+import 'create_family_screen.dart';
 
 /// Fun Star Cyber-Neon Esports "FAMILY HONOR" Ranking Screen matching the exact reference UI:
 /// - Full-bleed neon arena backdrop with pink lightning & cyan speed streaks
@@ -116,123 +115,9 @@ class _FamilyHonorScreenState extends ConsumerState<FamilyHonorScreen> {
   }
 
   void _openCreateFamilySheet() {
-    final nameCtrl = TextEditingController();
-    final mottoCtrl = TextEditingController();
-    final user = ref.read(authControllerProvider).user;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF121C42),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 18,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Create My Family (নতুন ফ্যামিলি তৈরি করুন)',
-                style: TextStyle(
-                  color: Color(0xFFFDE047),
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: nameCtrl,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: 'Family Name',
-                  labelStyle: const TextStyle(color: Colors.white70),
-                  hintText: 'e.g. Royal Bengal Squad',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFF38BDF8)),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: mottoCtrl,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: 'Family Motto (Optional)',
-                  labelStyle: const TextStyle(color: Colors.white70),
-                  hintText: 'Together we shine on Fun Star!',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () async {
-                  final famName = nameCtrl.text.trim();
-                  if (famName.isEmpty) return;
-                  await ref.read(socialRankingsProvider.notifier).createFamily(
-                        name: famName,
-                        ownerName: user?.displayName ?? 'Fun Star Host',
-                        motto: mottoCtrl.text.trim(),
-                      );
-                  ref
-                      .read(profileCustomizationProvider.notifier)
-                      .setFamily(famName);
-                  if (sheetCtx.mounted) {
-                    Navigator.of(sheetCtx).pop();
-                  }
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('"$famName" ফ্যামিলি সফলভাবে তৈরি হয়েছে!'),
-                    ),
-                  );
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFFACC15),
-                  foregroundColor: const Color(0xFF1E1B18),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Create My Family',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const CreateFamilyScreen()));
   }
 
   @override
@@ -393,7 +278,8 @@ class _FamilyHonorScreenState extends ConsumerState<FamilyHonorScreen> {
                             vertical: 9,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF142152).withValues(alpha: 0.85),
+                            color: const Color(0xFF142152)
+                                .withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: const Color(0xFF38BDF8)
@@ -463,7 +349,8 @@ class _FamilyHonorScreenState extends ConsumerState<FamilyHonorScreen> {
                             vertical: 38,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF131D46).withValues(alpha: 0.85),
+                            color: const Color(0xFF131D46)
+                                .withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: const Color(0xFF38BDF8)
@@ -610,8 +497,9 @@ class _FamilyTop1SquadHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final famName = top1?.name ?? 'FUN STAR TOP1';
-    final ownerInitial =
-        (top1?.ownerName.isNotEmpty == true) ? top1!.ownerName[0].toUpperCase() : 'F';
+    final ownerInitial = (top1?.ownerName.isNotEmpty == true)
+        ? top1!.ownerName[0].toUpperCase()
+        : 'F';
 
     return Column(
       children: [
@@ -723,7 +611,11 @@ class _FamilyTop1SquadHero extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0C4A6E), Color(0xFF0369A1), Color(0xFF0C4A6E)],
+                  colors: [
+                    Color(0xFF0C4A6E),
+                    Color(0xFF0369A1),
+                    Color(0xFF0C4A6E),
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFF38BDF8), width: 2),
@@ -789,10 +681,9 @@ class _NeonSquadAvatar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: (isLeader
-                    ? const Color(0xFF38BDF8)
-                    : const Color(0xFF6366F1))
-                .withValues(alpha: 0.55),
+            color:
+                (isLeader ? const Color(0xFF38BDF8) : const Color(0xFF6366F1))
+                    .withValues(alpha: 0.55),
             blurRadius: 12,
           ),
         ],
@@ -1002,25 +893,28 @@ class _CyberFamilyBannerCard extends StatelessWidget {
     final colors = rank == 1
         ? const [Color(0xFF4C1D95), Color(0xFF9333EA), Color(0xFF3B82F6)]
         : rank == 2
-            ? const [Color(0xFF0369A1), Color(0xFF2563EB), Color(0xFF38BDF8)]
-            : rank == 3
-                ? const [Color(0xFF065F46), Color(0xFF10B981), Color(0xFF0D9488)]
-                : const [Color(0xFF1E293B), Color(0xFF334155)];
+        ? const [Color(0xFF0369A1), Color(0xFF2563EB), Color(0xFF38BDF8)]
+        : rank == 3
+        ? const [Color(0xFF065F46), Color(0xFF10B981), Color(0xFF0D9488)]
+        : const [Color(0xFF1E293B), Color(0xFF334155)];
 
     final rankColor = rank == 1
         ? const Color(0xFFFDE047)
         : rank == 2
-            ? const Color(0xFF7DD3FC)
-            : rank == 3
-                ? const Color(0xFF6EE7B7)
-                : Colors.white70;
+        ? const Color(0xFF7DD3FC)
+        : rank == 3
+        ? const Color(0xFF6EE7B7)
+        : Colors.white70;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: colors),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.4),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.35),
+          width: 1.4,
+        ),
         boxShadow: [
           BoxShadow(
             color: colors.first.withValues(alpha: 0.45),
@@ -1062,9 +956,7 @@ class _CyberFamilyBannerCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.32),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: rankColor.withValues(alpha: 0.6),
-                    ),
+                    border: Border.all(color: rankColor.withValues(alpha: 0.6)),
                   ),
                   child: Text(
                     family.name,
@@ -1080,7 +972,11 @@ class _CyberFamilyBannerCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    for (var m = 0; m < math.min(5, family.memberCount + 2); m++)
+                    for (
+                      var m = 0;
+                      m < math.min(5, family.memberCount + 2);
+                      m++
+                    )
                       Padding(
                         padding: const EdgeInsets.only(right: 4),
                         child: CircleAvatar(
@@ -1089,8 +985,8 @@ class _CyberFamilyBannerCard extends StatelessWidget {
                           child: Text(
                             m == 0
                                 ? (family.ownerName.isNotEmpty
-                                    ? family.ownerName[0].toUpperCase()
-                                    : 'L')
+                                      ? family.ownerName[0].toUpperCase()
+                                      : 'L')
                                 : '${m + 1}',
                             style: const TextStyle(
                               color: Colors.white,
