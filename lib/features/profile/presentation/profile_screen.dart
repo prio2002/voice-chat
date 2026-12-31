@@ -10,6 +10,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../social/presentation/cp_friend_star_screen.dart';
 import '../../social/presentation/family_honor_screen.dart';
+import '../../store/presentation/medal_screen.dart';
 import '../../svip/presentation/svip_screen.dart';
 import '../../tasks/presentation/daily_tasks_screen.dart';
 import '../domain/user_profile_model.dart';
@@ -745,7 +746,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               glowColor: Color(0xFF38BDF8),
                             ),
                             title: 'Medal',
-                            onTap: () => context.push(AppRoutes.store),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const MedalScreen(),
+                              ),
+                            ),
                           ),
                           _LuxuryMenuRow(
                             leading: const _GlowingIcon(
