@@ -2,9 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
-import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/user_settings_service.dart';
 
@@ -18,165 +16,53 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  static const Color _bgGrey = Color(0xFFF3F5F7);
-  static const Color _inkDark = Color(0xFF1E2230);
-  static const Color _teal = Color(0xFF14CE9C);
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_initSettings);
-  }
-
-  Future<void> _initSettings() async {
-    final user = ref.read(authControllerProvider).user;
-    if (user == null) return;
-    final testAccount = TestUsersRegistry.findByUserId(user.id);
-    await ref.read(userSettingsProvider.notifier).loadForUser(
-          userId: user.id,
-          defaultEmail: user.email,
-          defaultPhone: testAccount?.phone,
-        );
-  }
+  static const Color _inkDark = Color(0xFF1F2329);
+  static const Color _teal = Color(0xFF15C994);
 
   void _openTextPage(String title, String body) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            foregroundColor: _inkDark,
-            elevation: 0.5,
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
             ),
-            title: Text(
+            const SizedBox(height: 16),
+            Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: _inkDark,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            centerTitle: true,
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Text(
+            const SizedBox(height: 10),
+            Text(
               body,
               style: const TextStyle(
-                color: Color(0xFF334155),
-                fontSize: 14.5,
-                height: 1.6,
+                color: Color(0xFF4B5563),
+                fontSize: 14,
+                height: 1.55,
               ),
             ),
-          ),
+          ],
         ),
       ),
-    );
-  }
-
-  void _openLanguageSheet() {
-    final current = ref.read(appLanguageProvider);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                'Language (ভাষা নির্বাচন করুন)',
-                style: TextStyle(
-                  color: _inkDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: SupportedLanguages.all.length,
-                itemBuilder: (context, index) {
-                  final lang = SupportedLanguages.all[index];
-                  final selected = lang.code == current.code;
-                  return ListTile(
-                    title: Text(
-                      lang.nativeName,
-                      style: const TextStyle(
-                        color: _inkDark,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(lang.region),
-                    trailing: selected
-                        ? const Icon(Icons.check_circle_rounded, color: _teal)
-                        : null,
-                    onTap: () {
-                      ref.read(appLanguageProvider.notifier).setLanguage(lang);
-                      Navigator.of(sheetCtx).pop();
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _openCurrencySheet() {
-    final current = ref.read(appCurrencyProvider);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text(
-                'Country & Currency (দেশ ও মুদ্রা)',
-                style: TextStyle(
-                  color: _inkDark,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            ...SupportedCurrencies.all.map((curr) {
-              final selected = curr.countryCode == current.countryCode;
-              return ListTile(
-                title: Text(
-                  '${curr.countryName} — ${curr.currencyCode} (${curr.symbol})',
-                  style: const TextStyle(
-                    color: _inkDark,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(curr.paymentMethods.join(' • ')),
-                trailing: selected
-                    ? const Icon(Icons.check_circle_rounded, color: _teal)
-                    : null,
-                onTap: () {
-                  ref.read(appCurrencyProvider.notifier).setCurrency(curr);
-                  Navigator.of(sheetCtx).pop();
-                },
-              );
-            }),
-          ],
-        );
-      },
     );
   }
 
@@ -184,11 +70,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(userSettingsProvider);
     final authState = ref.watch(authControllerProvider);
-    final currentLang = ref.watch(appLanguageProvider);
-    final currentCurrency = ref.watch(appCurrencyProvider);
 
     return Scaffold(
-      backgroundColor: _bgGrey,
+      backgroundColor: const Color(0xFFEFF2F5),
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: _inkDark,
@@ -202,8 +86,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           'Settings',
           style: TextStyle(
             color: _inkDark,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontSize: 18.5,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -217,48 +101,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _SettingsRow(
                   leading: const Icon(
                     Icons.person_rounded,
-                    color: Color(0xFF374151),
+                    color: Color(0xFF2D3138),
                     size: 24,
                   ),
                   title: 'Account',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!settings.isAccountProtected) ...[
-                        const Icon(
-                          Icons.error_rounded,
-                          color: Color(0xFFEF4444),
-                          size: 16,
+                      Text(
+                        authState.user != null
+                            ? '${authState.user!.id.hashCode.abs() % 900000000 + 100000000}'
+                            : '1785349970',
+                        style: const TextStyle(
+                          color: Color(0xFF9CA3AF),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                         ),
-                        const SizedBox(width: 4),
-                        const Text(
-                          'Unprotected',
-                          style: TextStyle(
-                            color: Color(0xFFEF4444),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ] else ...[
-                        const Icon(
-                          Icons.verified_user_rounded,
-                          color: Color(0xFF10B981),
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        const Text(
-                          'Protected',
-                          style: TextStyle(
-                            color: Color(0xFF10B981),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                      ),
                       const SizedBox(width: 6),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: Color(0xFFBDBDBD),
+                        color: Color(0xFFCBD5E1),
                       ),
                     ],
                   ),
@@ -268,19 +131,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   leading: Container(
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF1F2937), Color(0xFF0F172A)],
-                      ),
+                      color: const Color(0xFF1F2329),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFF59E0B),
-                        width: 1.2,
+                        color: const Color(0xFF4B5563),
+                        width: 1,
                       ),
                     ),
                     child: const Center(
@@ -301,11 +162,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   leading: const Icon(
                     Icons.admin_panel_settings_rounded,
-                    color: Color(0xFF374151),
+                    color: Color(0xFF2D3138),
                     size: 24,
                   ),
                   title: 'Privacy Settings',
@@ -315,31 +176,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 56, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   leading: const Icon(
                     Icons.cleaning_services_rounded,
-                    color: Color(0xFF374151),
-                    size: 22,
+                    color: Color(0xFF2D3138),
+                    size: 23,
                   ),
                   title: 'Clean Cache',
                   trailing: Text(
-                    '(${settings.cacheSizeMb.toStringAsFixed(settings.cacheSizeMb == 0 ? 0 : 1)}MB)',
+                    settings.cacheSizeMb <= 0
+                        ? '(0B)'
+                        : '(${settings.cacheSizeMb.toStringAsFixed(1)}MB)',
                     style: const TextStyle(
-                      color: Color(0xFF1E2230),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  onTap: () async {
-                    await ref.read(userSettingsProvider.notifier).cleanCache();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('ক্যাশ সফলভাবে পরিষ্কার করা হয়েছে!'),
-                        ),
-                      );
-                    }
+                  onTap: () {
+                    ref.read(userSettingsProvider.notifier).cleanCache();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Cache cleared (0B)'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
                   },
                 ),
               ],
@@ -348,101 +210,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 10),
 
-          // Section 2: Notifications, Room & 3D Effects, Language, Currency
-          Container(
-            color: Colors.white,
-            child: Column(
-              children: [
-                _SettingsRow(
-                  leading: const Icon(
-                    Icons.notifications_active_rounded,
-                    color: Color(0xFF7C3AED),
-                    size: 23,
-                  ),
-                  title: 'Notifications & Sound',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NotificationSoundSettingsScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
-                _SettingsRow(
-                  leading: const Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Color(0xFFEC4899),
-                    size: 23,
-                  ),
-                  title: 'Room & 3D Effects',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const RoomEffectsSettingsScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
-                _SettingsRow(
-                  leading: const Icon(
-                    Icons.translate_rounded,
-                    color: Color(0xFF0284C7),
-                    size: 23,
-                  ),
-                  title: 'Language (ভাষা)',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        currentLang.nativeName,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Color(0xFFBDBDBD),
-                      ),
-                    ],
-                  ),
-                  onTap: _openLanguageSheet,
-                ),
-                const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
-                _SettingsRow(
-                  leading: const Icon(
-                    Icons.currency_exchange_rounded,
-                    color: Color(0xFF16A34A),
-                    size: 23,
-                  ),
-                  title: 'Country & Currency',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${currentCurrency.currencyCode} (${currentCurrency.symbol})',
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Color(0xFFBDBDBD),
-                      ),
-                    ],
-                  ),
-                  onTap: _openCurrencySheet,
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // Section 3: Policies, About Us, Version, Contact Us
+          // Section 2: Policies, About Us, Contact Us (exact 5 rows)
           Container(
             color: Colors.white,
             child: Column(
@@ -453,12 +221,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'Term of Service',
                     'Fun Star Terms of Service\n\n'
                         '1. Respect all voice room hosts, speakers, and listeners.\n'
-                        '2. Diamonds are virtual in-app currency and non-transferable.\n'
+                        '2. Coins and Diamonds are virtual in-app items and non-transferable.\n'
                         '3. Harassment, hate speech, or fraud results in account suspension.\n'
                         '4. You are responsible for keeping your login credentials secure.',
                   ),
                 ),
-                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 18, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   title: 'Privacy Policy',
                   onTap: () => _openTextPage(
@@ -469,7 +237,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         '• You can update your email, phone, password, or request deletion anytime.',
                   ),
                 ),
-                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 18, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   title: 'Community Policy',
                   onTap: () => _openTextPage(
@@ -480,36 +248,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         '• Report violating users or rooms directly to our moderation team.',
                   ),
                 ),
-                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 18, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   title: 'About Us',
                   onTap: () => _openTextPage(
                     'About Us',
                     'Fun Star — Social Voice Chat & Gaming Platform\n\n'
-                        'Version: 1.0.15 (Build 114)\n'
+                        'Version: 3.5.3\n'
                         'Connect with friends through live voice rooms, Ludo games, Moments, animated 3D frames & vehicles, and virtual gifts.',
                   ),
                 ),
-                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
-                _SettingsRow(
-                  title: 'App Version',
-                  trailing: const Text(
-                    'v1.0.15 (Latest)',
-                    style: TextStyle(
-                      color: Color(0xFF10B981),
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('আপনি Fun Star-এর সর্বশেষ ভার্সন v1.0.15 ব্যবহার করছেন!'),
-                      ),
-                    );
-                  },
-                ),
-                const Divider(height: 1, indent: 18, color: Color(0xFFF1F5F9)),
+                const Divider(height: 1, indent: 18, color: Color(0xFFF3F4F6)),
                 _SettingsRow(
                   title: 'Contact Us',
                   onTap: () => _openTextPage(
@@ -524,11 +273,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          const SizedBox(height: 36),
+          const SizedBox(height: 44),
 
-          // Prominent Emerald-Teal Logout Pill Button
+          // Mint-Emerald Logout Pill Button
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 30),
             child: SizedBox(
               height: 50,
               child: FilledButton(
@@ -551,40 +300,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 child: const Text(
                   'Logout',
-                  style: TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Center(
             child: Text(
-              '—  Version: 1.0.8  —',
+              '—  Version: 3.5.3  —',
               style: TextStyle(
                 color: Color(0xFF9CA3AF),
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 36),
         ],
       ),
     );
   }
 }
 
-/// Account Security Screen: Phone, Email, Password, Google, Facebook.
 class AccountSettingsScreen extends ConsumerWidget {
   const AccountSettingsScreen({super.key});
 
   static const Color _inkDark = Color(0xFF1E2230);
 
-  void _openEditPhoneSheet(BuildContext context, WidgetRef ref, String current) {
+  void _openEditPhoneSheet(
+    BuildContext context,
+    WidgetRef ref,
+    String current,
+  ) {
     final controller = TextEditingController(text: current);
     showModalBottomSheet<void>(
       context: context,
@@ -630,7 +379,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                   if (phone.length < 10) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('সঠিক ফোন নম্বর লিখুন (কমপক্ষে ১০ সংখ্যা)।'),
+                        content: Text(
+                          'সঠিক ফোন নম্বর লিখুন (কমপক্ষে ১০ সংখ্যা)।',
+                        ),
                       ),
                     );
                     return;
@@ -660,7 +411,11 @@ class AccountSettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _openEditEmailSheet(BuildContext context, WidgetRef ref, String current) {
+  void _openEditEmailSheet(
+    BuildContext context,
+    WidgetRef ref,
+    String current,
+  ) {
     final controller = TextEditingController(text: current);
     showModalBottomSheet<void>(
       context: context,
@@ -1075,7 +830,9 @@ class SvipSettingsScreen extends ConsumerWidget {
 
   void _showPrivilegeNotice(BuildContext context, String label) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label — SVIP মেম্বারশিপ সক্রিয় হলে ব্যবহার করা যাবে।')),
+      SnackBar(
+        content: Text('$label — SVIP মেম্বারশিপ সক্রিয় হলে ব্যবহার করা যাবে।'),
+      ),
     );
   }
 
@@ -1104,10 +861,11 @@ class SvipSettingsScreen extends ConsumerWidget {
         children: [
           const _SectionHeader('SVIP Settings'),
           _SvipSwitchTile(
-            badges: const [_SvipPill('SVIP2', [Color(0xFF94A3B8), Color(0xFF475569)])],
+            badges: const [
+              _SvipPill('SVIP2', [Color(0xFF94A3B8), Color(0xFF475569)]),
+            ],
             title: 'Hide visitor records',
-            subtitle:
-                "When you turn on the switch, no visiting records will be left when you visit other people's profiles.",
+            subtitle: "When you turn on the switch, no visiting records will be left when you visit other people's profiles.",
             value: settings.hideVisitorRecords,
             onChanged: ctrl.setHideVisitorRecords,
           ),
@@ -1118,14 +876,15 @@ class SvipSettingsScreen extends ConsumerWidget {
               _SvipPill('M1', [Color(0xFF16A34A), Color(0xFF059669)]),
             ],
             title: 'Avoid Disturbing',
-            subtitle:
-                'After turning it on, only users I follow can chat with me privately.',
+            subtitle: 'After turning it on, only users I follow can chat with me privately.',
             value: settings.avoidDisturbing,
             onChanged: ctrl.setAvoidDisturbing,
           ),
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           _SvipSwitchTile(
-            badges: const [_SvipPill('SVIP4', [Color(0xFF22C55E), Color(0xFF15803D)])],
+            badges: const [
+              _SvipPill('SVIP4', [Color(0xFF22C55E), Color(0xFF15803D)]),
+            ],
             title: 'Hide Online Status',
             subtitle:
                 'When you enter a room, others will not be able to see you.',
@@ -1134,10 +893,11 @@ class SvipSettingsScreen extends ConsumerWidget {
           ),
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           _SvipSwitchTile(
-            badges: const [_SvipPill('SVIP10', [Color(0xFFF59E0B), Color(0xFFB45309)])],
+            badges: const [
+              _SvipPill('SVIP10', [Color(0xFFF59E0B), Color(0xFFB45309)]),
+            ],
             title: 'Invisible in Games',
-            subtitle:
-                'Hide your identity on game leaderboards and in winning displays.',
+            subtitle: 'Hide your identity on game leaderboards and in winning displays.',
             value: settings.invisibleInGames,
             onChanged: ctrl.setInvisibleInGames,
           ),
@@ -1153,29 +913,39 @@ class SvipSettingsScreen extends ConsumerWidget {
                     _SvipPill('M1', [Color(0xFF16A34A), Color(0xFF059669)]),
                   ],
                   title: 'View visitor records',
-                  onTap: () => _showPrivilegeNotice(context, 'View visitor records'),
+                  onTap: () =>
+                      _showPrivilegeNotice(context, 'View visitor records'),
                 ),
                 const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP1', [Color(0xFFA16207), Color(0xFF713F12)])],
+                  badges: const [
+                    _SvipPill('SVIP1', [Color(0xFFA16207), Color(0xFF713F12)]),
+                  ],
                   title: 'Profile background',
                   onTap: () => context.push(AppRoutes.profileDetail),
                 ),
                 const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP3', [Color(0xFF9333EA), Color(0xFF6B21A8)])],
+                  badges: const [
+                    _SvipPill('SVIP3', [Color(0xFF9333EA), Color(0xFF6B21A8)]),
+                  ],
                   title: 'Customized theme',
-                  onTap: () => _showPrivilegeNotice(context, 'Customized theme'),
+                  onTap: () =>
+                      _showPrivilegeNotice(context, 'Customized theme'),
                 ),
                 const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP5', [Color(0xFF0EA5E9), Color(0xFF0369A1)])],
+                  badges: const [
+                    _SvipPill('SVIP5', [Color(0xFF0EA5E9), Color(0xFF0369A1)]),
+                  ],
                   title: 'Special ID',
                   onTap: () => _showPrivilegeNotice(context, 'Special ID'),
                 ),
                 const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP6', [Color(0xFFFACC15), Color(0xFFCA8A04)])],
+                  badges: const [
+                    _SvipPill('SVIP6', [Color(0xFFFACC15), Color(0xFFCA8A04)]),
+                  ],
                   title: 'Dynamic Avatar(Gif)',
                   onTap: () => context.push(AppRoutes.profileDetail),
                 ),
@@ -1189,13 +959,17 @@ class SvipSettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP7', [Color(0xFFF59E0B), Color(0xFFEA580C)])],
+                  badges: const [
+                    _SvipPill('SVIP7', [Color(0xFFF59E0B), Color(0xFFEA580C)]),
+                  ],
                   title: 'Unban account',
                   onTap: () => _showPrivilegeNotice(context, 'Unban account'),
                 ),
                 const Divider(height: 1, indent: 16, color: Color(0xFFF1F5F9)),
                 _SvipLinkTile(
-                  badges: const [_SvipPill('SVIP9', [Color(0xFFEF4444), Color(0xFFB91C1C)])],
+                  badges: const [
+                    _SvipPill('SVIP9', [Color(0xFFEF4444), Color(0xFFB91C1C)]),
+                  ],
                   title: 'Ban account',
                   onTap: () => _showPrivilegeNotice(context, 'Ban account'),
                 ),
@@ -1337,10 +1111,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
               _SvipPill('M1', [Color(0xFF16A34A), Color(0xFF059669)]),
             ],
             title: 'Avoid Disturbing',
-            subtitle:
-                'After turning it on, only users I follow can chat with me privately.',
+            subtitle: 'After turning it on, only users I follow can chat with me privately.',
             value: settings.avoidDisturbing,
-            onChanged: ref.read(userSettingsProvider.notifier).setAvoidDisturbing,
+            onChanged: ref
+                .read(userSettingsProvider.notifier)
+                .setAvoidDisturbing,
           ),
         ],
       ),
@@ -1369,10 +1144,7 @@ class _SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 14),
-            ],
+            if (leading != null) ...[leading!, const SizedBox(width: 14)],
             Expanded(
               child: Text(
                 title,
