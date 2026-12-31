@@ -1,58 +1,45 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/app_languages.dart';
 import '../../../core/router/app_router.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../profile/domain/user_profile_model.dart';
+import '../../social/data/invite_friends_service.dart';
 
-class _TaskItem {
-  _TaskItem({
-    required this.id,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.iconColor,
-    required this.target,
-    required this.rewardPoints,
-    this.progress = 0,
-    this.route,
+class _CashLevelTier {
+  const _CashLevelTier({
+    required this.level,
+    required this.rewardUsd,
+    required this.targetRechargeUsd,
+    required this.frameDays,
   });
 
-  final String id;
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color iconColor;
-  final int target;
-  final int rewardPoints;
-  int progress;
-  bool claimed = false;
-  final String? route;
-
-  bool get isCompleted => progress >= target;
+  final int level;
+  final String rewardUsd;
+  final String targetRechargeUsd;
+  final int frameDays;
 }
 
-class _ExchangeReward {
-  const _ExchangeReward({
-    required this.id,
-    required this.name,
-    required this.emoji,
-    required this.cost,
-    required this.colors,
+class _CashRankEntry {
+  const _CashRankEntry({
+    required this.rank,
+    required this.maskedName,
+    required this.amount,
+    required this.avatarAsset,
   });
 
-  final String id;
-  final String name;
-  final String emoji;
-  final int cost;
-  final List<Color> colors;
+  final int rank;
+  final String maskedName;
+  final String amount;
+  final String avatarAsset;
 }
 
-/// Original Fun Star Daily Task Center (দৈনিক টাস্ক সেন্টার).
-///
-/// Combines a live Task Points balance, 7-day check-in streak, reward exchange
-/// shelf, Daily Tasks with progress bars, and Novice Tasks.
+/// Fun Star "Earn Cash" ("INVITE FRIEND EARN UP TO 4000$ Monthly") screen
+/// matching the exact Golden Luxury reference screenshot.
 class DailyTasksScreen extends ConsumerStatefulWidget {
   const DailyTasksScreen({super.key});
 
@@ -61,460 +48,436 @@ class DailyTasksScreen extends ConsumerStatefulWidget {
 }
 
 class _DailyTasksScreenState extends ConsumerState<DailyTasksScreen> {
-  static const List<int> _checkInRewards = [10, 20, 50, 30, 40, 60, 150];
+  static const Color _bgEspresso = Color(0xFF281607);
+  static const Color _goldPanelTop = Color(0xFFFFD369);
+  static const Color _goldPanelBottom = Color(0xFFF3A724);
+  static const Color _brownCard = Color(0xFF6B3E16);
+  static const Color _brownDark = Color(0xFF472309);
+  static const Color _crimsonPill = Color(0xFFD91E48);
+  static const Color _goldBright = Color(0xFFFFE57F);
+  static const Color _inkBrown = Color(0xFF4A2508);
 
-  static const List<_ExchangeReward> _exchangeItems = [
-    _ExchangeReward(
-      id: 'room-lock',
-      name: 'রুম লক',
-      emoji: '🔐',
-      cost: 10,
-      colors: [Color(0xFFFF7A59), Color(0xFFFFB347)],
+  int _selectedLevelIndex = 0;
+  int _countdownSeconds = (3 * 86400) + (9 * 3600) + (16 * 60) + 47;
+  Timer? _countdownTimer;
+
+  static const List<_CashLevelTier> _levels = [
+    _CashLevelTier(
+      level: 1,
+      rewardUsd: '0.20',
+      targetRechargeUsd: '1.00',
+      frameDays: 1,
     ),
-    _ExchangeReward(
-      id: 'gold-crown',
-      name: 'গোল্ডেন মুকুট',
-      emoji: '👑',
-      cost: 800,
-      colors: [Color(0xFFFFD54F), Color(0xFFF59E0B)],
+    _CashLevelTier(
+      level: 2,
+      rewardUsd: '0.40',
+      targetRechargeUsd: '3.00',
+      frameDays: 3,
     ),
-    _ExchangeReward(
-      id: 'fire-dragon',
-      name: 'জ্বলন্ত ড্রাগন',
-      emoji: '🐉',
-      cost: 1000,
-      colors: [Color(0xFFEF4444), Color(0xFFF97316)],
+    _CashLevelTier(
+      level: 3,
+      rewardUsd: '0.60',
+      targetRechargeUsd: '6.00',
+      frameDays: 5,
     ),
-    _ExchangeReward(
-      id: 'aurora-vip',
-      name: 'Aurora ব্যাজ',
-      emoji: '💎',
-      cost: 500,
-      colors: [Color(0xFF7C4DFF), Color(0xFF00D4FF)],
+    _CashLevelTier(
+      level: 4,
+      rewardUsd: '0.80',
+      targetRechargeUsd: '10.00',
+      frameDays: 7,
+    ),
+    _CashLevelTier(
+      level: 5,
+      rewardUsd: '2.00',
+      targetRechargeUsd: '25.00',
+      frameDays: 15,
     ),
   ];
 
-  int _points = 500;
-  int _checkedInDays = 2; // Day 1 & Day 2 already done
-  bool _checkedInToday = false;
-  final Set<String> _redeemedIds = {};
-
-  late final List<_TaskItem> _dailyTasks = [
-    _TaskItem(
-      id: 'stay-5',
-      title: 'যেকোনো রুমে ৫ মিনিট থাকুন',
-      subtitle: 'লাইভ ভয়েস রুমে আড্ডা দিন',
-      icon: Icons.schedule_rounded,
-      iconColor: const Color(0xFFFF9800),
-      target: 5,
-      progress: 5,
-      rewardPoints: 30,
-      route: AppRoutes.home,
+  static const List<_CashRankEntry> _rankings = [
+    _CashRankEntry(
+      rank: 1,
+      maskedName: '******',
+      amount: '10369.00',
+      avatarAsset: 'assets/images/moments/moment_rafi.jpg',
     ),
-    _TaskItem(
-      id: 'stay-15',
-      title: 'যেকোনো রুমে ১৫ মিনিট থাকুন',
-      subtitle: 'বন্ধুদের সাথে ভয়েস রুমে সময় কাটান',
-      icon: Icons.timer_rounded,
-      iconColor: const Color(0xFFF59E0B),
-      target: 15,
-      progress: 6,
-      rewardPoints: 50,
-      route: AppRoutes.home,
+    _CashRankEntry(
+      rank: 2,
+      maskedName: '******',
+      amount: '10251.60',
+      avatarAsset: 'assets/images/moments/moment_tanvir.jpg',
     ),
-    _TaskItem(
-      id: 'mic-5',
-      title: '৫ মিনিট রুমে মাইকে থাকুন',
-      subtitle: 'যেকোনো সিটে বসে কথা বলুন',
-      icon: Icons.mic_rounded,
-      iconColor: const Color(0xFF7C4DFF),
-      target: 5,
-      progress: 0,
-      rewardPoints: 40,
-      route: AppRoutes.home,
+    _CashRankEntry(
+      rank: 3,
+      maskedName: '******',
+      amount: '9510.40',
+      avatarAsset: 'assets/images/moments/moment_nadia.jpg',
     ),
-    _TaskItem(
-      id: 'chat-1',
-      title: 'রুমে চ্যাট করুন',
-      subtitle: 'যেকোনো রুমে একটি মেসেজ পাঠান',
-      icon: Icons.chat_bubble_rounded,
-      iconColor: const Color(0xFF06B6D4),
-      target: 1,
-      progress: 0,
-      rewardPoints: 20,
-      route: AppRoutes.home,
-    ),
-    _TaskItem(
-      id: 'follow-2',
-      title: 'আরও ২ জনকে ফলো করুন',
-      subtitle: 'মুহূর্ত পেজ থেকে নতুন বন্ধু ফলো করুন',
-      icon: Icons.person_add_alt_1_rounded,
-      iconColor: const Color(0xFFEC4899),
-      target: 2,
-      progress: 1,
-      rewardPoints: 30,
-      route: AppRoutes.moments,
-    ),
-    _TaskItem(
-      id: 'recharge-10',
-      title: '১০ ডায়মন্ড রিচার্জ করুন',
-      subtitle: 'ওয়ালেট থেকে ডায়মন্ড টপ-আপ করুন',
-      icon: Icons.diamond_rounded,
-      iconColor: const Color(0xFF3B82F6),
-      target: 10,
-      progress: 0,
-      rewardPoints: 60,
-      route: AppRoutes.wallet,
-    ),
-    _TaskItem(
-      id: 'pk-5',
-      title: '৫টি PK রাউন্ড সম্পন্ন করুন',
-      subtitle: 'রুমের PK ব্যাটেলে অংশ নিন',
-      icon: Icons.flash_on_rounded,
-      iconColor: const Color(0xFFFF4D8D),
-      target: 5,
-      progress: 0,
-      rewardPoints: 80,
-      route: AppRoutes.home,
-    ),
-    _TaskItem(
-      id: 'gift-1',
-      title: 'রুমে গিফট সেন্ড করুন',
-      subtitle: 'পছন্দের হোস্টকে একটি গিফট দিন',
-      icon: Icons.card_giftcard_rounded,
-      iconColor: const Color(0xFF10B981),
-      target: 1,
-      progress: 0,
-      rewardPoints: 40,
-      route: AppRoutes.home,
+    _CashRankEntry(
+      rank: 4,
+      maskedName: '******',
+      amount: '8732.20',
+      avatarAsset: 'assets/images/moments/moment_mehedi.jpg',
     ),
   ];
 
-  late final List<_TaskItem> _noviceTasks = [
-    _TaskItem(
-      id: 'album-1',
-      title: 'অ্যালবামে ছবি আপলোড করুন',
-      subtitle: 'প্রোফাইল আরও সুন্দর করে সাজান',
-      icon: Icons.photo_library_rounded,
-      iconColor: const Color(0xFF8B5CF6),
-      target: 1,
-      progress: 0,
-      rewardPoints: 40,
-      route: AppRoutes.profileDetail,
-    ),
-    _TaskItem(
-      id: 'friend-1',
-      title: 'একজন নতুন বন্ধু বানান',
-      subtitle: 'একে অপরকে ফলো করে বন্ধু হন',
-      icon: Icons.groups_rounded,
-      iconColor: const Color(0xFF0EA5E9),
-      target: 1,
-      progress: 0,
-      rewardPoints: 30,
-      route: AppRoutes.moments,
-    ),
-    _TaskItem(
-      id: 'profile-1',
-      title: 'প্রোফাইল তথ্য পূরণ করুন',
-      subtitle: 'ছবি ও বায়ো যুক্ত করে বোনাস জিতুন',
-      icon: Icons.verified_user_rounded,
-      iconColor: const Color(0xFF22C55E),
-      target: 1,
-      progress: 1,
-      rewardPoints: 50,
-      route: AppRoutes.profileDetail,
-    ),
-  ];
-
-  void _handleCheckIn() {
-    if (_checkedInToday) return;
-    final dayIdx = _checkedInDays.clamp(0, 6);
-    final reward = _checkInRewards[dayIdx];
-    setState(() {
-      _checkedInToday = true;
-      _checkedInDays = (_checkedInDays + 1).clamp(1, 7);
-      _points += reward;
+  @override
+  void initState() {
+    super.initState();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_countdownSeconds > 0) _countdownSeconds--;
+      });
     });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _copyInviteAndShare(InviteFriendsState inviteState) {
+    final text =
+        '💵 Join Fun Star with my code ${inviteState.inviteCode} and earn up to \$4000 Monthly!\n'
+        'Link: ${inviteState.inviteLink}';
+    Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('🎉 দৈনিক চেক-ইন সফল! +$reward স্কোর যোগ হয়েছে!'),
+        content: Text('Invite link & code (${inviteState.inviteCode}) copied!'),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  void _redeemReward(_ExchangeReward item) {
-    if (_redeemedIds.contains(item.id)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${item.name} ইতিমধ্যেই আনলক করা আছে!')),
-      );
-      return;
-    }
-    if (_points < item.cost) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'আরও ${item.cost - _points} স্কোর প্রয়োজন। দৈনিক টাস্ক সম্পন্ন করুন!',
+  void _showHowToGuide() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF331807),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _goldBright, width: 1.3),
+        ),
+        title: const Text(
+          'How to get cash',
+          style: TextStyle(
+            color: _goldBright,
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
           ),
         ),
-      );
-      return;
-    }
-    setState(() {
-      _points -= item.cost;
-      _redeemedIds.add(item.id);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('✨ অভিনন্দন! ${item.emoji} ${item.name} বিনিময় সফল!'),
+        content: const Text(
+          '1. Share your personal Fun Star invite link with friends.\n'
+          '2. When your invited friends recharge, your level increases automatically.\n'
+          '3. Claim cash rewards up to \$4,000/month and withdraw anytime!',
+          style: TextStyle(
+            color: Color(0xFFFFF3D6),
+            fontSize: 13.5,
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text(
+              'Got it',
+              style: TextStyle(color: _goldBright, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  void _handleTaskAction(_TaskItem task) {
-    if (task.claimed) return;
-    if (task.isCompleted) {
-      setState(() {
-        task.claimed = true;
-        _points += task.rewardPoints;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('🎁 +${task.rewardPoints} স্কোর সংগ্রহ করা হয়েছে!'),
+  void _showWithdrawDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF331807),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _goldBright, width: 1.3),
         ),
-      );
-      return;
-    }
-
-    // Advance progress by 1 for instant interactive feedback + navigate if needed
-    setState(() {
-      task.progress = (task.progress + 1).clamp(0, task.target);
-    });
-    if (task.isCompleted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('✅ "${task.title}" সম্পন্ন! এখন "সংগ্রহ" বাটনে ট্যাপ করুন।'),
+        title: const Text(
+          'Withdraw Cash',
+          style: TextStyle(
+            color: _goldBright,
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+          ),
         ),
-      );
-    } else if (task.route != null) {
-      context.go(task.route!);
-    }
+        content: const Text(
+          'Your current withdrawable cash balance is 0.00 USD.\nInvite friends to reach Lv.1 and unlock instant withdrawals.',
+          style: TextStyle(
+            color: Color(0xFFFFF3D6),
+            fontSize: 13.5,
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text(
+              'Close',
+              style: TextStyle(color: _goldBright, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final strings = ref.watch(appStringsProvider);
+    final authUser = ref.watch(authControllerProvider).user;
+    final numericId = authUser != null
+        ? UserProfileModel.numericIdFromUserId(authUser.id)
+        : '66099951';
+    final inviteState = ref.watch(inviteFriendsProvider(numericId));
+    final selectedTier = _levels[_selectedLevelIndex];
 
-    return Directionality(
-      textDirection: strings.textDirection,
+    final days = _countdownSeconds ~/ 86400;
+    final hours = (_countdownSeconds % 86400) ~/ 3600;
+    final mins = (_countdownSeconds % 3600) ~/ 60;
+    final secs = _countdownSeconds % 60;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F6FA),
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1E1B3A),
-          elevation: 0,
-          centerTitle: true,
-          title: Text(
-            strings.t('daily_tasks'),
-            style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-            ),
+        backgroundColor: _bgEspresso,
+        body: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + 28,
           ),
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
-              children: [
-                // 1. Hero Points Banner (Aurora Indigo -> Cyan)
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF5B35F5), Color(0xFF00B8D9)],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.28),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Row(
+          child: Column(
+            children: [
+              // 1. Top Hero Banner (Get Coins | Get Cash + INVITE FRIEND EARN UP To 4000$ Monthly)
+              _buildHeroHeader(context),
+
+              // 2. Section 1: Golden Panel — Reward Rules
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _GoldenSectionPanel(
+                  title: 'Reward Rules',
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 14),
+                      // Countdown Strip
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFF39C38), Color(0xFFE67E22)],
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              'আমার স্কোর (My Points)',
+                            const Text(
+                              'Countdown:',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.88),
-                                fontSize: 13,
+                                color: Colors.white,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                const Text('💎', style: TextStyle(fontSize: 26)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '$_points',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                            const SizedBox(width: 8),
+                            _CountdownBox(value: '$days'),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 4),
+                              child: Text(
+                                'Days',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                              ],
+                              ),
+                            ),
+                            _CountdownBox(
+                              value: hours.toString().padLeft(2, '0'),
+                            ),
+                            const _CountdownColon(),
+                            _CountdownBox(
+                              value: mins.toString().padLeft(2, '0'),
+                            ),
+                            const _CountdownColon(),
+                            _CountdownBox(
+                              value: secs.toString().padLeft(2, '0'),
                             ),
                           ],
                         ),
                       ),
-                      Container(
-                        width: 68,
-                        height: 68,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.2),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.45),
-                            width: 2,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.workspace_premium_rounded,
-                          color: Color(0xFFFFE082),
-                          size: 38,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
 
-                // 2. Reward Exchange Shelf (বিনিময়)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 12,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Text(
-                            'পুরস্কার বিনিময়',
-                            style: TextStyle(
-                              color: Color(0xFF1E1B3A),
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Spacer(),
-                          Text(
-                            '💎 স্কোর দিয়ে আনলক করুন',
-                            style: TextStyle(
-                              color: Color(0xFF7C4DFF),
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 12),
+
+                      // Subtitle
+                      const Text(
+                        'Invite friends to recharge and you can get the\nfollowing rewards ⓘ',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: _inkBrown,
+                          fontSize: 12.5,
+                          height: 1.35,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // 3-Column Level / Recharge / Reward Summary Table
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Column(
+                          children: [
+                            Container(
+                              color: const Color(0xFFF5A946),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: const Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Current\nLevel',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: _inkBrown,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      'Total Friend\nRecharge',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: _inkBrown,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      'Total Cash\nReward',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: _inkBrown,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              color: const Color(0xFFA66024),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: const Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Lv.0',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      '0 USD',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      '0 USD',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Interactive Level Selector Strip (Lv.1 $0.20 .. Lv.5 $2.00)
                       SizedBox(
-                        height: 138,
+                        height: 48,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          itemCount: _exchangeItems.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 10),
-                          itemBuilder: (_, idx) {
-                            final item = _exchangeItems[idx];
-                            final owned = _redeemedIds.contains(item.id);
-                            return Container(
-                              width: 110,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8F9FC),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: const Color(0xFFE7E9F2),
-                                ),
-                              ),
+                          itemCount: _levels.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final tier = _levels[index];
+                            final active = index == _selectedLevelIndex;
+                            return GestureDetector(
+                              onTap: () =>
+                                  setState(() => _selectedLevelIndex = index),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
-                                    width: 44,
-                                    height: 44,
-                                    alignment: Alignment.center,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 1.5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      gradient:
-                                          LinearGradient(colors: item.colors),
-                                      borderRadius: BorderRadius.circular(14),
+                                      color: active
+                                          ? _crimsonPill
+                                          : const Color(0xFF8B572A),
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      item.emoji,
-                                      style: const TextStyle(fontSize: 22),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    item.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFF1E1B3A),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Text(
-                                    '💎 ${item.cost}',
-                                    style: const TextStyle(
-                                      color: Color(0xFFEC4899),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 26,
-                                    child: ElevatedButton(
-                                      onPressed: () => _redeemReward(item),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: owned
-                                            ? const Color(0xFF22C55E)
-                                            : const Color(0xFFFF9800),
-                                        foregroundColor: Colors.white,
-                                        padding: EdgeInsets.zero,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                        ),
+                                      'Lv.${tier.level}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
                                       ),
-                                      child: Text(
-                                        owned ? 'আনলকড' : 'বিনিময়',
-                                        style: const TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? _crimsonPill
+                                          : const Color(0xFFB8792E),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '\$ ${tier.rewardUsd}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ),
@@ -524,316 +487,894 @@ class _DailyTasksScreenState extends ConsumerState<DailyTasksScreen> {
                           },
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
 
-                // 3. 7-Day Daily Check-in Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 12,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'দৈনিক চেক-ইন (Daily Check-in)',
-                        style: TextStyle(
-                          color: Color(0xFF1E1B3A),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
+                      const SizedBox(height: 12),
+
+                      // Selected Level Reward Box (Lv.X Reward)
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFB86A14), Color(0xFF7A3B08)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFFFE599),
+                            width: 1.2,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'প্রতিদিন সাইন ইন করে ফ্রি স্কোর ও বোনাস জিতুন',
-                        style: TextStyle(
-                          color: Color(0xFF7B809A),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: List.generate(7, (i) {
-                          final done = i < _checkedInDays;
-                          final isGift = i == 2 || i == 6;
-                          return Column(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: done
-                                      ? const LinearGradient(
-                                          colors: [
-                                            Color(0xFF7C4DFF),
-                                            Color(0xFF00D4FF),
-                                          ],
-                                        )
-                                      : null,
-                                  color: done
-                                      ? null
-                                      : const Color(0xFFF1F3F9),
-                                  border: Border.all(
-                                    color: done
-                                        ? Colors.transparent
-                                        : const Color(0xFFDDE1EE),
-                                  ),
-                                ),
-                                child: isGift
-                                    ? const Text(
-                                        '🎁',
-                                        style: TextStyle(fontSize: 18),
-                                      )
-                                    : Text(
-                                        '+${_checkInRewards[i]}',
-                                        style: TextStyle(
-                                          color: done
-                                              ? Colors.white
-                                              : const Color(0xFF3A3F58),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
+                        child: Column(
+                          children: [
+                            // Crimson "Lv.1 Reward" header ribbon
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                                vertical: 4,
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                'Day ${i + 1}',
-                                style: TextStyle(
-                                  color: done
-                                      ? const Color(0xFF7C4DFF)
-                                      : const Color(0xFF8C92A8),
-                                  fontSize: 10,
+                              decoration: const BoxDecoration(
+                                color: _crimsonPill,
+                                borderRadius: BorderRadius.vertical(
+                                  bottom: Radius.circular(10),
+                                ),
+                              ),
+                              child: Text(
+                                'Lv.${selectedTier.level} Reward',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _RewardSquareItem(
+                                  emoji: '💵',
+                                  label: '${selectedTier.rewardUsd}USD',
+                                ),
+                                const SizedBox(width: 18),
+                                _RewardSquareItem(
+                                  emoji: '👑',
+                                  label: 'Frame*${selectedTier.frameDays}days',
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.28),
+                                borderRadius: const BorderRadius.vertical(
+                                  bottom: Radius.circular(10.8),
+                                ),
+                              ),
+                              child: Text(
+                                'Friend Recharge:  0.00 USD / ${selectedTier.targetRechargeUsd} USD',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Color(0xFFFFF3D6),
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ],
-                          );
-                        }),
+                            ),
+                          ],
+                        ),
                       ),
+
                       const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 46,
-                        child: DecoratedBox(
+
+                      // Glossy Orange-Red CTA Button: "Invite friends to get cash"
+                      GestureDetector(
+                        onTap: () => _copyInviteAndShare(inviteState),
+                        child: Container(
+                          height: 48,
                           decoration: BoxDecoration(
-                            gradient: _checkedInToday
-                                ? const LinearGradient(
-                                    colors: [
-                                      Color(0xFF9CA3AF),
-                                      Color(0xFF6B7280),
-                                    ],
-                                  )
-                                : const LinearGradient(
-                                    colors: [
-                                      Color(0xFF00C9A7),
-                                      Color(0xFF00B4D8),
-                                    ],
-                                  ),
-                            borderRadius: BorderRadius.circular(99),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFF922B), Color(0xFFF03E1A)],
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: const Color(0xFFFFE599),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFEA580C)
+                                    .withValues(alpha: 0.45),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
-                          child: ElevatedButton(
-                            onPressed: _checkedInToday ? null : _handleCheckIn,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(99),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('💵', style: TextStyle(fontSize: 22)),
+                              SizedBox(width: 8),
+                              Text(
+                                'Invite friends to get cash',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              _checkedInToday
-                                  ? 'আজকের চেক-ইন সম্পন্ন ✓'
-                                  : 'চেক-ইন করে পুরস্কার নিন',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+              ),
 
-                // 4. Daily Tasks Section
-                _buildTaskGroupCard('দৈনিক কর্ম (Daily Tasks)', _dailyTasks),
-                const SizedBox(height: 14),
+              const SizedBox(height: 24),
 
-                // 5. Novice Tasks Section
-                _buildTaskGroupCard('নতুন ইউজার টাস্ক (Novice Tasks)', _noviceTasks),
-              ],
-            ),
+              // 3. Section 2: Golden Panel — How to get cash
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _GoldenSectionPanel(
+                  title: 'How to get cash',
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: GestureDetector(
+                      onTap: _showHowToGuide,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          height: 148,
+                          width: double.infinity,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                'assets/images/ui/invite_treasure_hero.jpg',
+                                fit: BoxFit.cover,
+                              ),
+                              Container(
+                                color: Colors.black.withValues(alpha: 0.35),
+                              ),
+                              Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text(
+                                      'INVITE FRIEND EARN',
+                                      style: TextStyle(
+                                        color: _goldBright,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: _goldBright,
+                                          width: 1.6,
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        color: Colors.white,
+                                        size: 32,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              // 4. Section 3: Dark Mahogany "My Cash" Card
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF421C09), Color(0xFF6B3212)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFE5B54D).withValues(alpha: 0.65),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          const Text('💵', style: TextStyle(fontSize: 16)),
+                          const SizedBox(width: 6),
+                          const Text(
+                            'My Cash',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: _showWithdrawDialog,
+                            child: const Text(
+                              'History >',
+                              style: TextStyle(
+                                color: Color(0xFFD6B484),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Text(
+                            '0.00 USD',
+                            style: TextStyle(
+                              color: Color(0xFFFFF3D6),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: _showWithdrawDialog,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFF28A),
+                                    Color(0xFFF5B82E),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(999),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFF5B82E)
+                                        .withValues(alpha: 0.4),
+                                    blurRadius: 10,
+                                  ),
+                                ],
+                              ),
+                              child: const Text(
+                                'Withdraw',
+                                style: TextStyle(
+                                  color: Color(0xFF3B1505),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // 5. Section 4: Golden Panel — Invite Record
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _GoldenSectionPanel(
+                  title: 'Invite Record',
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _BrownStatTile(
+                              icon: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFDBEAFE),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.person_rounded,
+                                  color: Color(0xFF1E3A8A),
+                                  size: 24,
+                                ),
+                              ),
+                              value: '${inviteState.invitedFriends.length}',
+                              label: 'Total Friends',
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _BrownStatTile(
+                              icon: const CircleAvatar(
+                                radius: 19,
+                                backgroundColor: Color(0xFFFACC15),
+                                child: Text(
+                                  '💵',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                              ),
+                              value: '0.00 USD',
+                              label: 'Total Rewards',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF9C6924),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          '◀   12/28/2026 - 1/3/2027   ▶',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF9C6924)
+                              .withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'Friend Weekly Recharge:  💵 0.00 USD',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        width: 54,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF5EEAD4), Color(0xFF14B8A6)],
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.inventory_2_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'no content',
+                        style: TextStyle(
+                          color: _inkBrown.withValues(alpha: 0.75),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // 6. Section 5: Golden Panel — Ranking
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _GoldenSectionPanel(
+                  title: 'Ranking',
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      ..._rankings.map(
+                        (entry) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                child: Text(
+                                  '${entry.rank}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: _inkBrown,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              CircleAvatar(
+                                radius: 19,
+                                backgroundImage: AssetImage(entry.avatarAsset),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  entry.maskedName,
+                                  style: const TextStyle(
+                                    color: _inkBrown,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  const Text(
+                                    '💵',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
+                                  Text(
+                                    entry.amount,
+                                    style: const TextStyle(
+                                      color: Color(0xFF78350F),
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTaskGroupCard(String heading, List<_TaskItem> tasks) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
+  Widget _buildHeroHeader(BuildContext context) {
+    final topPad = MediaQuery.paddingOf(context).top;
+    return SizedBox(
+      height: 235 + topPad,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/ui/invite_treasure_hero.jpg',
+            fit: BoxFit.cover,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.3, 0.8, 1.0],
+                colors: [
+                  Colors.black.withValues(alpha: 0.45),
+                  Colors.transparent,
+                  Colors.transparent,
+                  _bgEspresso,
+                ],
+              ),
+            ),
+          ),
+
+          // Top Nav Bar: Back Button + Get Coins | Get Cash Toggle
+          Positioned(
+            top: topPad + 8,
+            left: 12,
+            right: 12,
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.42),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                      size: 19,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC2A1205),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: _goldBright.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: () => context.push(AppRoutes.inviteFriends),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6.5,
+                              ),
+                              child: Text(
+                                'Get Coins',
+                                style: TextStyle(
+                                  color: Color(0xFFE7D3B0),
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 6.5,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFFFEA85), Color(0xFFF5A623)],
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Text(
+                              'Get Cash',
+                              style: TextStyle(
+                                color: Color(0xFF3B1505),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 34),
+              ],
+            ),
+          ),
+
+          // Ornate Black & Gold Plaque: INVITE FRIEND EARN UP To 4000$ Monthly
+          Positioned(
+            top: topPad + 60,
+            left: 18,
+            right: 18,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xEB100A05),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: _goldBright, width: 2.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFF5A623).withValues(alpha: 0.55),
+                    blurRadius: 18,
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'INVITE FRIEND EARN',
+                    style: TextStyle(
+                      color: Color(0xFFFFE57F),
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'UP\nTo',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          height: 1.0,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
+                        '4000\$',
+                        style: TextStyle(
+                          color: Color(0xFFFFB703),
+                          fontSize: 34,
+                          height: 1.0,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _crimsonPill,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: _goldBright, width: 1),
+                        ),
+                        child: const Text(
+                          'Monthly',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _GoldenSectionPanel extends StatelessWidget {
+  const _GoldenSectionPanel({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                _DailyTasksScreenState._goldPanelTop,
+                _DailyTasksScreenState._goldPanelBottom,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFFFF3B0), width: 1.4),
+          ),
+          child: child,
+        ),
+        Positioned(
+          top: 0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 6.5),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF5C240A), Color(0xFF331104)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: _DailyTasksScreenState._goldBright,
+                width: 2.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Color(0xFFFFF8DC),
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CountdownBox extends StatelessWidget {
+  const _CountdownBox({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFF9C541A),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        value,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _CountdownColon extends StatelessWidget {
+  const _CountdownColon();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 3),
+      child: Text(
+        ':',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class _RewardSquareItem extends StatelessWidget {
+  const _RewardSquareItem({required this.emoji, required this.label});
+
+  final String emoji;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFB91C1C), Color(0xFF6B0F1A)],
+            ),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFFE57F), width: 1.5),
+          ),
+          alignment: Alignment.center,
+          child: Text(emoji, style: const TextStyle(fontSize: 30)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFFFFF3D6),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BrownStatTile extends StatelessWidget {
+  const _BrownStatTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final Widget icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _DailyTasksScreenState._brownCard,
+            _DailyTasksScreenState._brownDark,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          icon,
+          const SizedBox(height: 8),
           Text(
-            heading,
+            value,
             style: const TextStyle(
-              color: Color(0xFF1E1B3A),
+              color: Color(0xFFFFF3D6),
               fontSize: 16,
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 10),
-          ...tasks.map((task) {
-            final ratio = (task.progress / task.target).clamp(0.0, 1.0);
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: task.iconColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(task.icon, color: task.iconColor, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                task.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF1E1B3A),
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '(${task.progress}/${task.target})',
-                              style: const TextStyle(
-                                color: Color(0xFF7B809A),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          task.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF8C92A8),
-                            fontSize: 11.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(99),
-                                child: LinearProgressIndicator(
-                                  value: ratio,
-                                  minHeight: 5,
-                                  backgroundColor: const Color(0xFFECEEF6),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    task.iconColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '💎 +${task.rewardPoints}',
-                              style: const TextStyle(
-                                color: Color(0xFFEC4899),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 72,
-                    height: 32,
-                    child: ElevatedButton(
-                      onPressed: task.claimed
-                          ? null
-                          : () => _handleTaskAction(task),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: task.claimed
-                            ? const Color(0xFFE5E7EB)
-                            : task.isCompleted
-                                ? const Color(0xFF22C55E)
-                                : const Color(0xFF00B4D8),
-                        foregroundColor: task.claimed
-                            ? const Color(0xFF6B7280)
-                            : Colors.white,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                      child: Text(
-                        task.claimed
-                            ? 'সম্পন্ন'
-                            : task.isCompleted
-                                ? 'সংগ্রহ'
-                                : 'যাওয়া',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFFD6B484),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
