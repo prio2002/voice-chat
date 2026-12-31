@@ -11,14 +11,16 @@ import '../../auth/data/test_users_registry.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../store/presentation/animated_store_previews.dart';
 import '../../store/presentation/badge_detail_screen.dart';
+import '../../store/presentation/medal_screen.dart';
 import '../domain/user_profile_model.dart';
 import 'profile_customization_provider.dart';
 import 'profile_modify_screen.dart';
 import 'widgets/profile_background_media.dart';
+import 'widgets/profile_showcase_sections.dart';
 
 /// Original Fun Star Full Profile Showcase Screen (`/profile/detail`).
 /// Designed in Fun Star's Midnight-Aurora Indigo-Cyan aesthetic with:
-/// Cover Photo picker, About Me, Family Club, CP Partner card, Close Friends (0/9),
+/// Cover Photo picker, About Me, Family Club, CP Partner card, Close Friends (9/9),
 /// Photo Album upload, Entrance Vehicle, Avatar Frames, Honor Medals, and Gift Wall.
 class ProfileDetailScreen extends ConsumerStatefulWidget {
   const ProfileDetailScreen({super.key});
@@ -31,7 +33,6 @@ class ProfileDetailScreen extends ConsumerStatefulWidget {
 class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
   static const Color _inkDark = Color(0xFF171A2B);
   static const Color _inkMuted = Color(0xFF7B8196);
-  static const Color _softBg = Color(0xFFF3F4FA);
 
   int _selectedSectionTab = 0; // 0 = Profile, 1 = Moments
 
@@ -1088,494 +1089,24 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
                   sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // --- About Me ---
-                        const _SectionTitle(title: 'About Me'),
-                        const SizedBox(height: 10),
-                        InkWell(
-                          onTap: () => _openEditBioSheet(profile),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _softBg,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: profile.bio.isEmpty
-                                  ? MainAxisAlignment.center
-                                  : MainAxisAlignment.spaceBetween,
-                              children: [
-                                if (profile.bio.isEmpty) ...[
-                                  const Icon(
-                                    Icons.edit_rounded,
-                                    size: 16,
-                                    color: AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Text(
-                                    'Edit Bio',
-                                    style: TextStyle(
-                                      color: _inkMuted,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ] else ...[
-                                  Expanded(
-                                    child: Text(
-                                      profile.bio,
-                                      style: const TextStyle(
-                                        color: _inkDark,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  const Icon(
-                                    Icons.edit_rounded,
-                                    size: 16,
-                                    color: AppColors.primary,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
+                    child: ProfileShowcaseSections(
+                      profile: profile,
+                      custom: custom,
+                      onEditBio: () => _openEditBioSheet(profile),
+                      onOpenFamily: _openFamilyPicker,
+                      onOpenCp: _openCpInviteSheet,
+                      onOpenFriends: () => context.push(AppRoutes.friends),
+                      onTapFriendCard: _openInviteCloseFriendSheet,
+                      onAddPhoto: _addAlbumPhoto,
+                      onOpenVehicle: () => context.push(AppRoutes.store),
+                      onOpenFrame: _openFramePicker,
+                      onOpenMedal: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MedalScreen(),
                         ),
-                        const SizedBox(height: 22),
-
-                        // --- Family ---
-                        _SectionTitle(
-                          title: 'Family',
-                          actionLabel:
-                              custom.familyName == null ? 'Join >' : 'Change >',
-                          onActionTap: _openFamilyPicker,
-                        ),
-                        const SizedBox(height: 10),
-                        InkWell(
-                          onTap: _openFamilyPicker,
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 18,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _softBg,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: custom.familyName == null
-                                ? const Text(
-                                    'Not in a Family yet — Tap to join a Club',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: _inkMuted,
-                                      fontSize: 13.5,
-                                    ),
-                                  )
-                                : Row(
-                                    children: [
-                                      const CircleAvatar(
-                                        backgroundColor: AppColors.primary,
-                                        child: Icon(
-                                          Icons.groups_rounded,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          custom.familyName!,
-                                          style: const TextStyle(
-                                            color: _inkDark,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.chevron_right_rounded,
-                                        color: _inkMuted,
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-
-                        // --- CP (Aurora Partner Showcase Card) ---
-                        _SectionTitle(
-                          title: 'CP',
-                          actionLabel: 'CP Center >',
-                          onActionTap: _openCpInviteSheet,
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 18,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF6D28D9),
-                                Color(0xFFEC4899),
-                                Color(0xFFF43F5E),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFEC4899)
-                                    .withValues(alpha: 0.28),
-                                blurRadius: 14,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Column(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor: const Color(0xFF281B5B),
-                                    backgroundImage: custom.avatarBytes != null
-                                        ? MemoryImage(custom.avatarBytes!)
-                                        : null,
-                                    child: custom.avatarBytes == null
-                                        ? Text(
-                                            _initials(profile.displayName),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  SizedBox(
-                                    width: 88,
-                                    child: Text(
-                                      profile.displayName,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.2),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.favorite_rounded,
-                                      color: Color(0xFFFFE042),
-                                      size: 28,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    'CP Lv.1',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              InkWell(
-                                onTap: _openCpInviteSheet,
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      width: 56,
-                                      height: 56,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.white
-                                            .withValues(alpha: 0.16),
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 1.8,
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        custom.cpPartnerName == null
-                                            ? Icons.add_rounded
-                                            : Icons.favorite_rounded,
-                                        color: Colors.white,
-                                        size: 28,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    SizedBox(
-                                      width: 88,
-                                      child: Text(
-                                        custom.cpPartnerName ?? 'Invite CP',
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-
-                        // --- Close Friends (0/9) ---
-                        _SectionTitle(
-                          title: 'Friend (${custom.closeFriends.length}/9)',
-                          actionLabel: 'Friend Center >',
-                          onActionTap: () => context.push(AppRoutes.friends),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 118,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              // Invite Slot Card
-                              InkWell(
-                                onTap: _openInviteCloseFriendSheet,
-                                borderRadius: BorderRadius.circular(16),
-                                child: Container(
-                                  width: 96,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        AppColors.primary
-                                            .withValues(alpha: 0.14),
-                                        AppColors.secondary
-                                            .withValues(alpha: 0.18),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 22,
-                                        backgroundColor: Colors.white,
-                                        child: Icon(
-                                          Icons.add_rounded,
-                                          color: AppColors.primary,
-                                          size: 24,
-                                        ),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        'Invite',
-                                        style: TextStyle(
-                                          color: AppColors.primary,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              ...custom.closeFriends.map(
-                                (friend) => Container(
-                                  width: 96,
-                                  margin: const EdgeInsets.only(left: 10),
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: _softBg,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 22,
-                                        backgroundColor: AppColors.primary,
-                                        child: Text(
-                                          friend[0].toUpperCase(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        friend,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: _inkDark,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-
-                        // --- Photos Album ---
-                        const _SectionTitle(title: 'Photos'),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 88,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              InkWell(
-                                onTap: _addAlbumPhoto,
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  width: 88,
-                                  height: 88,
-                                  decoration: BoxDecoration(
-                                    color: _softBg,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.25),
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.add_photo_alternate_rounded,
-                                    color: AppColors.primary,
-                                    size: 28,
-                                  ),
-                                ),
-                              ),
-                              ...custom.albumPhotos.map(
-                                (bytes) => Container(
-                                  width: 88,
-                                  height: 88,
-                                  margin: const EdgeInsets.only(left: 10),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Image.memory(
-                                      bytes,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-
-                        // --- Vehicle Showcase ---
-                        const _SectionTitle(title: 'Vehicle'),
-                        const SizedBox(height: 10),
-                        _ShowcaseItemCard(
-                          icon: custom.equippedVehicle.icon,
-                          colors: custom.equippedVehicle.colors,
-                          title: custom.equippedVehicle.name,
-                          subtitle: custom.equippedVehicle.category,
-                          actionLabel: '+ Buy / Change',
-                          onTap: () => context.push(AppRoutes.store),
-                        ),
-                        const SizedBox(height: 18),
-
-                        // --- Frame Showcase ---
-                        const _SectionTitle(title: 'Frame'),
-                        const SizedBox(height: 10),
-                        _ShowcaseItemCard(
-                          icon: Icons.filter_tilt_shift_rounded,
-                          colors: custom.equippedFrame.colors,
-                          title: custom.equippedFrame.name,
-                          subtitle: 'Avatar Frame',
-                          actionLabel: '+ Equip',
-                          onTap: _openFramePicker,
-                        ),
-                        const SizedBox(height: 18),
-
-                        // --- Medal / Year Badges Showcase ---
-                        _SectionTitle(
-                          title: 'Medal',
-                          actionLabel: 'More >',
-                          onActionTap: () => context.push(AppRoutes.store),
-                        ),
-                        const SizedBox(height: 10),
-                        _ShowcaseItemCard(
-                          icon: custom.equippedBadge.icon,
-                          colors: custom.equippedBadge.colors,
-                          title: custom.equippedBadge.title,
-                          subtitle: 'Year ${custom.equippedBadge.yearLabel}',
-                          actionLabel: '+ Get',
-                          onTap: () => context.push(AppRoutes.store),
-                        ),
-                        const SizedBox(height: 22),
-
-                        // --- Gift Wall ---
-                        const _SectionTitle(title: 'Gift'),
-                        const SizedBox(height: 10),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 22,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _softBg,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Column(
-                            children: [
-                              Icon(
-                                Icons.card_giftcard_rounded,
-                                color: Color(0xFFB0B5C4),
-                                size: 32,
-                              ),
-                              SizedBox(height: 6),
-                              Text(
-                                'No gifts received yet — Join voice rooms to collect gifts!',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: _inkMuted,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -1729,14 +1260,13 @@ class _SectionTab extends StatelessWidget {
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 5),
-          Container(
+          const SizedBox(height: 4),
+          SizedBox(
             width: 24,
-            height: 3.5,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-            ),
+            height: 6,
+            child: selected
+                ? CustomPaint(painter: _MintSmilePainter())
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -1744,124 +1274,26 @@ class _SectionTab extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.title,
-    this.actionLabel,
-    this.onActionTap,
-  });
-
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onActionTap;
+class _MintSmilePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF2DD4BF)
+      ..strokeWidth = 3.2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(2, 1)
+      ..quadraticBezierTo(
+        size.width / 2,
+        size.height + 2,
+        size.width - 2,
+        1,
+      );
+    canvas.drawPath(path, paint);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: Color(0xFF171A2B),
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        if (actionLabel != null && onActionTap != null)
-          InkWell(
-            onTap: onActionTap,
-            child: Text(
-              actionLabel!,
-              style: const TextStyle(
-                color: Color(0xFF7B8196),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _ShowcaseItemCard extends StatelessWidget {
-  const _ShowcaseItemCard({
-    required this.icon,
-    required this.colors,
-    required this.title,
-    required this.subtitle,
-    required this.actionLabel,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final List<Color> colors;
-  final String title;
-  final String subtitle;
-  final String actionLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3F4FA),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: colors),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: Colors.white, size: 30),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF171A2B),
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Color(0xFF7B8196),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              actionLabel,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
